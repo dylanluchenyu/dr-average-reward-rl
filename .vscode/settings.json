@@ -1,0 +1,19 @@
+{
+  "python.defaultInterpreterPath": "/opt/miniconda3/envs/dr-amdp/bin/python",
+  "python.condaPath": "/opt/miniconda3/bin/conda",
+  "python.terminal.activateEnvironment": true,
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": [
+    "tests"
+  ],
+  "python.testing.cwd": "${workspaceFolder}/Lu",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/Lu",
+    "${workspaceFolder}/Chen"
+  ],
+  "terminal.integrated.env.osx": {
+    "MPLCONFIGDIR": "/private/tmp/dr-amdp-matplotlib",
+    "XDG_CACHE_HOME": "/private/tmp/dr-amdp-xdg-cache"
+  }
+}

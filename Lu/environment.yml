@@ -1,0 +1,14 @@
+name: dr-amdp
+channels:
+  - defaults
+dependencies:
+  - python=3.11.15
+  - pip
+  - pip:
+      - numpy==1.26.4
+      - scipy==1.11.4
+      - matplotlib==3.8.4
+      - pytest==8.3.5
+variables:
+  MPLCONFIGDIR: /private/tmp/dr-amdp-matplotlib
+  XDG_CACHE_HOME: /private/tmp/dr-amdp-xdg-cache

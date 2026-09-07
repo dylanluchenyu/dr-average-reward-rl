@@ -1,0 +1,3950 @@
+
+===== PAGE 1 =====
+Distributionally Robust Average-Reward Reinforcement Learning:
+Finite-Sample Guarantees under Weak Communication
+Abstract
+In this paper, we study the sample complexity of learning distributionally robust average-reward
+Markov decision processes (MDPs) in the weakly communicating setting. Building on the robust Bellman
+equation derived in Wang and Si [2], we establish a sample complexity of
+˜︁O
+(︁
+|S||A|,Span(u ∗
+δ), ϵ−2)︁
+,
+whereu ∗
+δ denotes the relative value function associated with the robust Bellman equation,SandA
+denote the state and action spaces, respectively, andϵdenotes the target accuracy of the learned policy.
+This guarantee covers KL andf k-divergence balls, as well as Wasserstein and total-variation balls. Our
+results apply to bothS-rectangular andSA-rectangular uncertainty sets. We further derive explicit
+upper bounds on Span(u ∗
+δ) in terms of system primitives, including|S||A|and the uncertainty radiusδ.
+To our knowledge, these results provide the first finite-sample convergence guarantees for distributionally
+robust average-reward reinforcement learning in weakly communicating MDPs.
+1 Introduction
+Reinforcement learning (RL) is a core machine learning framework in which agents maximize long-term
+rewards through interacting with their environments. RL has achieved tremendous success across a wide
+range of areas—from robotics training and control systems to
+However, RL faces a significant challenge: when the interactive environment is affected by various exogenous
+factors (such as malicious attackers or environmental noise), the interaction between the agent and the
+environment fails to faithfully represent the kernel dynamics of the actual environment.
+To address this challenge, the distributionally robust Markov decision process (DR-MDP) framework has
+been proposed by
+2 Literature Review
+3 Preliminaries and Problem Formulation
+3.1 Controlled Dynamics and Two Performance Criteria
+We briefly review the classical finite tabular MDP framework and introduce the notation used throughout
+the paper. For a finite setX, let ∆(X) denote the probability simplex overX. LetSandAbe finite state
+and action spaces, respectively, and letP:={p s,a ∈∆(S) : (s, a)∈ S × A}be the controlled transition
+kernel, wherep s,a(x) denotes the probability of transitioning to statexafter actionais selected in states.
+Unlike the standard formulation with a state-action rewardr(s, a), we consider a transition-dependent reward
+function
+r:S × A × S →[0,1].
+1
+
+===== PAGE 2 =====
+Thus, if actionais selected in statesand the next stateX∼p s,a is realized, the one-step reward is
+r(s, a, X). Consequently, the same next-state distribution determines both the expected immediate reward
+and the continuation value. The range [0,1] is a normalization used throughout the finite-sample analysis.
+A finite discounted MDP (DMDP) is specified by the tuple
+Mγ = (S,A, P, r, γ),
+whereγ∈(0,1) is the discount factor. An average-reward MDP (AMDP), on the other hand, is specified by
+M= (S,A, P, r),
+without a discount factor. We refer toPas the nominal transition kernel, since it will serve as the center of
+the uncertainty sets introduced below.
+Forp∈∆(S) andf:S →R, writep[f] := ∑︁
+x∈S p(x)f(x). This shorthand simplifies the expectations that
+appear repeatedly in the Bellman operators below, allowing each backup to be written as a single expectation
+of the one-step reward plus a continuation value.
+For MDPs and their distributionally robust variants (to be introduced), we consider the class Π :={π:
+S →∆(A)}of stationary Markov randomized policies. This choice is motivated by Wiesemann et al. [10,
+Proposition 2.3], who establish stationary optimality in theirS-rectangular robust MDP setting and show
+that randomization can be necessary. The class accommodates both theSA-rectangular andS-rectangular
+MDPs. Hereπ(a|s) denotes the probability of selecting actionain states. Unless stated otherwise, all
+policies considered below belong to Π. Forπ∈Π, the induced nominal transition kernel isP π(x|s) :=∑︁
+a∈A π(a|s)p s,a(x).
+These dynamics support two performance criteria, which differ in how they weight rewards over time.
+Discounted criterion.In a discounted MDP (DMDP), the discount factorγ∈(0,1) assigns progressively
+less weight to later rewards. The discounted value ofπ∈Π is
+vπ
+γ (s) := Eπ
+P
+[︄∞∑︂
+t=0
+γtr(St, At, St+1)|S 0 =s
+]︄
+.
+The non-robust optimal discounted Bellman operator is
+T ∗
+γ (v)(s) := max
+a∈A
+ps,a[r(s, a,·) +γv].
+Average-reward criterion.An average-reward MDP (AMDP) evaluates sustained performance through
+the reward per time step over an increasing horizon. The average reward, or gain, ofπ∈Π is
+gπ(s) := lim sup
+T→∞
+Eπ
+P
+[︄
+1
+T
+T−1∑︂
+t=0
+r(St, At, St+1)|S 0 =s
+]︄
+.
+The dependence onsallows the long-run gain to vary with the initial state. We return to the conditions for
+a common optimal gain after introducing transition uncertainty.
+3.2 Distributional Robustness and Rectangularity
+A distributionally robust MDP (DR-MDP) accounts for uncertainty in the transition kernel. HerePremains
+the reference, or nominal, kernel, whilePdenotes an uncertainty set of possible transition kernels centered
+aroundP. For either criterion, the robust objective maximizes overπ∈Π the infimum of the policy’s
+performance overQ∈ P, for each initial state. Performance underQis evaluated by replacingPwithQin
+2
+
+===== PAGE 3 =====
+the corresponding expectation above. Thus, the controller seeks the best worst-case performance, giving the
+DR-DMDP and DR-AMDP formulations for the discounted and average-reward criteria, respectively.
+Rectangularity specifies which transition distributions the adversary can choose independently, and hence
+determines the local controller–adversary game. We distinguish theSA-rectangular andS-rectangular for-
+mulations.
+SA-rectangular model.In this formulation, uncertainty factors over state-action pairs:
+P=
+∏︂
+(s,a)∈S×A
+Ps,a.
+Each state-action transition distribution is constrained separately, so the adversary can minimize every
+action’s one-step payoff independently. The resulting payoff is linear in the controller’s action probabilities,
+and a single maximizing action suffices. We study optimal Bellman operators because they characterize the
+discounted and relative value functions that are central to our algorithms and their analysis. The optimal
+discounted Bellman operator is
+T ∗
+γ (V)(s) := max
+a∈A
+inf
+qs,a∈Ps,a
+qs,a[r(s, a,·) +γV].(3.1)
+Removing the discount factor gives the optimal average-reward Bellman operator:
+T ∗(V)(s) := max
+a∈A
+inf
+qs,a∈Ps,a
+qs,a[r(s, a,·) +V].(3.2)
+S-rectangular model.In this formulation, uncertainty factors over states:
+P=
+∏︂
+s∈S
+Ps,
+so the action-indexed transition distributions are jointly constrained at each state. The controller chooses an
+action distributionϕ∈∆(A), and the adversary responds with a jointly feasible collectionq s ∈ P s. Coupling
+across actions can prevent their individual worst cases from being attained simultaneously, so randomization
+can improve the controller’s worst-case payoff. The local game therefore retains the maximization overϕ.
+Forϕ∈∆(A), define the discounted Bellman operator
+T ϕ
+γ (V)(s) := inf
+qs∈Ps
+∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +γV)].
+The optimal discounted Bellman operator is
+T ∗
+γ (V)(s) := max
+ϕ∈∆(A)
+T ϕ
+γ (V)(s).(3.3)
+The corresponding optimal average-reward Bellman operator is
+T ∗(V)(s) := max
+ϕ∈∆(A)
+inf
+qs∈Ps
+∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +V)].(3.4)
+Under either rectangularity structure, the optimal discounted valueV ∗
+γ is the fixed point of the corresponding
+T ∗
+γ in (3.1) or (3.3):
+V ∗
+γ =T ∗
+γ (V ∗
+γ ).
+3
+
+===== PAGE 4 =====
+For average reward, writing down the operator in (3.2) or (3.4) does not by itself guarantee a Bellman
+equation with a constant gain. That property depends on the long-run structure of the model.
+3.3 Long-Run Structure: Weak Communication, Gain, and Bias Span
+For everyγ∈(0,1), the discounted Bellman operator in (3.1) or (3.3) is aγ-contraction and therefore admits
+a unique fixed point without any assumption. The average-reward problem does not enjoy this automatic
+fixed-point structure. In a general finite MDP, different closed communicating classes may support different
+optimal gains. We study uncertainty sets with radiusδ, specified below, and useg ∗
+δ andu ∗
+δ to denote the
+corresponding robust gain and relative value function. Their existence is not automatic: they must satisfy
+the constant-gain Bellman equation
+T ∗(u∗
+δ) =u ∗
+δ +g ∗
+δ1.(3.5)
+The existence of a solution to (3.5) is central to our development. It brings the long-run control problem
+into a Bellman framework, identifies the scalar gain that we aim to learn, and provides the relative value
+function that connects the average-reward problem to its discounted surrogate. In particular, our discounted
+reduction relies on comparing (1−γ)V ∗
+γ withg ∗
+δ1through the span ofu ∗
+δ. Without a solution to (3.5), there
+is no common scalar Bellman target for this comparison, and the subsequent finite-sample analysis cannot
+be established through our approach.
+In ordinary finite MDPs, weak communication is a standard sufficient condition for this constant-gain Bell-
+man structure. Wang and Si [2] further establish an analogous result for robust MDPs under suitable
+weak-communication conditions. This motivates the central structural question of this paper: under what
+conditions on the nominal dynamics and the uncertainty set does the robust average-reward Bellman oper-
+ator in (3.2) or (3.4) admit a solution to (3.5)? Section 4 answers this question for the uncertainty regimes
+considered in this paper. We first recall the standard notion of weak communication.
+Definition 1.An MDP is weakly communicating if there exists a partitionS=C∪Tsuch that every
+pair of states inCcommunicates and every state inTis transient under every stationary policyπ∈Π. A
+statex∈ Sis accessible froms∈ Sif there existπ∈Π andn≥0 such thatP n
+π (x|s)>0. Two states
+communicate if each is accessible from the other.
+WithinC, the controller can use suitable policies to reach one state from another; states inTremain transient
+under every stationary policy. This structure supports a common optimal gain in the nominal MDP without
+requiring every stationary policy to induce an irreducible chain.
+In a weakly communicating nominal MDP,g ∗ represents the common long-run reward, while the biasu ∗
+captures state-dependent transient effects. For weakly communicating MDPs with a generative model,
+Zurek and Chen [11, Theorem 1] obtain the minimax-optimal sample complexity ˜︁O
+(︁
+|S||A|(Span(u ∗)+1)/ε 2)︁
+for learning anε-optimal policy. This motivates seeking an analogous span-dependent characterization
+for distributionally robust average-reward MDPs. So based on this, we provide the defintion of span for
+completeness.
+Definition 2.For any vectorV∈R |S|, define
+Span(V) := max
+s∈S
+V(s)−min
+s∈S
+V(s).
+As shown in Section 4, Span(u∗
+δ) controls both the statistical error of the empirical discounted surrogate and
+its approximation error to the robust constant gain.
+3.4 Uncertainty Sets and Robust Bellman Oracles
+The uncertainty set specifies how the adversary may perturb the nominal transition distributions and there-
+fore determines the corresponding robust Bellman update. We consider KL andf k-divergence balls to build
+4
+
+===== PAGE 5 =====
+on the finite-sample analysis of DR average-reward reinforcement learning in [1]. We additionally study TV
+and Wasserstein balls, which have been considered in finite-sample DR-RL [12] and in model-free robust
+average-reward reinforcement learning [13]. TV controls the amount of probability mass that may be reallo-
+cated, whereas Wasserstein also incorporates the geometry of the state space through a transportation cost.
+These four families allow us to study both divergence-based and metric-based transition uncertainty under
+the two rectangularity structures introduced above.
+Following [1], we define the smallest positive nominal transition probability by
+p∧ := min{p s,a(x) : (s, a, x)∈ S × A × S, p s,a(x)>0}.
+This quantity measures the least observable transition in the nominal support. Undernsamples fromp s,a,
+a transition toxis observednp s,a(x) times in expectation, so uniform relative-error control over all positive
+transition probabilities is governed bynp ∧. In the KL andf k cases,p ∧ also enters the radius restrictions used
+later to ensure that feasible adversarial kernels retain the positive transitions needed for communication.
+For each uncertainty family, we present itsSA-rectangular andS-rectangular formulations together with
+the corresponding dual robust Bellman representations. These dual forms are the main tool for our later
+statistical comparison between the population operatorT ∗
+γ and the empirical operator ˆ︁T ∗
+γ . In particular,
+they make the dependence of each robust Bellman backup on the nominal centerp s,a explicit, allowing us
+to control the effect of replacingp s,a by its empirical estimateˆ︁ps,a.
+Since the same one-step discounted term appears repeatedly in all of the dual representations below, for
+notational brevity, for fixedγ∈(0,1) andV:S →R, we write
+zs,a(x) :=r(s, a, x) +γV(x), x∈ S.
+The dependence ofz s,a onγandVis suppressed when it is clear from context.
+Kullback-Leibler (KL) Divergence Uncertainty Set.The KL divergence between two probability
+measuresp, q∈∆(S) isD KL(q∥p) := ∑︁
+x∈S q(x) log q(x)
+p(x).
+For theSA-rectangular model, the KL-divergence uncertainty set with radiusδis
+P=
+∏︂
+(s,a)∈S×A
+Ps,a(δ),P s,a(δ) :={q∈∆(S) :q≪p s,a, D KL(q∥ps,a)≤δ}.
+Lemma 1.Under the KL-divergenceSA-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand
+anyV:S →R, the operator(3.1)satisfies
+T ∗
+γ (V)(s) = max
+a∈A
+sup
+λ≥0
+[︂
+−λδ−λlog
+(︁
+ps,a[e−zs,a/λ]
+)︁]︂
+.
+This dual representation follows from the KL-divergence duality in Hu and Hong [5].
+For theS-rectangular model, the KL-divergence uncertainty set with radiusδis
+P=
+∏︂
+s∈S
+Ps(δ),P s(δ) :=
+{︄
+qs :q s,a ∈∆(S), q s,a ≪p s,a, a∈ A,
+∑︂
+a∈A
+DKL(qs,a∥ps,a)≤ |A|δ
+}︄
+.
+Lemma 2.Under the KL-divergenceS-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand
+anyV:S →R, the operator(3.3)satisfies
+T ∗
+γ (V)(s) = max
+ϕ∈∆(A)
+sup
+λ>0
+{︄
+−λ|A|δ−λ
+∑︂
+a∈A
+logp s,a
+[︃
+exp
+(︃
+− ϕ(a)zs,a
+λ
+)︃]︃}︄
+.
+This dual representation follows from theϕ-divergence duality in Shapiro [6, Section 3.2].
+5
+
+===== PAGE 6 =====
+fk-Divergence Uncertainty Set.Fork∈(1,∞), define
+fk(t) := tk −kt+k−1
+k(k−1) , t≥0,
+and letk ∗ :=k/(k−1) denote the conjugate exponent. Thef k-divergence betweenq, p∈∆(S) withq≪p
+isD fk(q∥p) := ∑︁
+x∈S p(x)fk
+(︂
+q(x)
+p(x)
+)︂
+.
+For theSA-rectangular model, thef k-divergence uncertainty set with radiusδis
+P=
+∏︂
+(s,a)∈S×A
+Ps,a(δ),P s,a(δ) :={q∈∆(S) :q≪p s,a, D fk(q∥ps,a)≤δ}.
+Lemma 3.Under thef k-divergenceSA-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand
+anyV:S →R, the operator(3.1)satisfies
+T ∗
+γ (V)(s) = max
+a∈A
+sup
+θ∈R
+[︂
+θ−
+(︁
+1 +k(k−1)δ
+)︁1/k(︁
+ps,a[(θ−z s,a)k∗
++ ]
+)︁1/k∗ ]︂
+.
+This dual representation follows from theϕ-divergence duality in Shapiro [6, Section 3.2].
+For theS-rectangular model, thef k-divergence uncertainty set with radiusδis
+P=
+∏︂
+s∈S
+Ps(δ),P s(δ) :=
+{︄
+qs :q s,a ∈∆(S), q s,a ≪p s,a, a∈ A,
+∑︂
+a∈A
+Dfk(qs,a∥ps,a)≤ |A|δ
+}︄
+.
+Lemma 4.Under thef k-divergenceS-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand
+anyV:S →R, the operator(3.3)satisfies
+T ∗
+γ (V)(s) = max
+ϕ∈∆(A)
+sup
+θ∈R|A|
+{︄∑︂
+a∈A
+θa − |A|1/k(︁
+1 +k(k−1)δ
+)︁1/k
+(︄∑︂
+a∈A
+ps,a
+[︂
+(θa −ϕ(a)z s,a)k∗
++
+]︂)︄1/k∗ }︄
+.
+This dual representation follows from theϕ-divergence duality in Shapiro [6, Section 3.2].
+The divergence-based sets above constrain each adversarial distribution to the nominal support. The follow-
+ing metric-based sets allow probability mass to move outside that support.
+Total-Variation (TV) Uncertainty Set.The total-variation distance betweenq, p∈∆(S) is
+dTV(q, p) := 1
+2 ∥q−p∥ 1 = 1
+2
+∑︂
+x∈S
+|q(x)−p(x)|.
+For theSA-rectangular model, the TV uncertainty set with radiusδis
+P=
+∏︂
+(s,a)∈S×A
+Ps,a(δ),P s,a(δ) :={q∈∆(S) :d TV(q, ps,a)≤δ}.
+Lemma 5.Under the TVSA-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand any
+V:S →R, the operator(3.1)satisfies
+T ∗
+γ (V)(s) = max
+a∈A
+sup
+µ≥0
+{︂
+ps,a[zs,a −µ]−δSpan(z s,a −µ)
+}︂
+,
+whereµis a nonnegative vector onS.
+6
+
+===== PAGE 7 =====
+This dual representation follows from Iyengar [7, Lemma 6].
+For theS-rectangular model, the TV uncertainty set with radiusδis
+P=
+∏︂
+s∈S
+Ps(δ),P s(δ) :=
+{︄
+qs :q s,a ∈∆(S), a∈ A,
+∑︂
+a∈A
+dTV(qs,a, ps,a)≤ |A|δ
+}︄
+.
+Lemma 6.Under the TVS-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand any
+V:S →R, the operator(3.3)satisfies
+T ∗
+γ (V)(s) = max
+ϕ∈∆(A)
+sup
+µ∈(R|S|
++ )A
+{︄∑︂
+a∈A
+ps,a[ϕ(a)zs,a −µ a]− |A|δmax
+a∈A
+Span(ϕ(a)zs,a −µ a)
+}︄
+,
+where eachµ a is a nonnegative vector onS.
+Wasserstein Uncertainty Set.Fix a metricρ:S ×S →[0,∞) andℓ∈[1,∞). Theℓ-Wasserstein distance
+betweenq, p∈∆(S) is
+Wℓ(q, p) := inf
+ξ∈Γ(q,p)
+⎛
+⎝ ∑︂
+x,y∈S
+ρ(x, y)ℓξ(x, y)
+⎞
+⎠
+1/ℓ
+,
+where Γ(q, p) is the set of couplings ofqandp.
+For theSA-rectangular model, the Wasserstein uncertainty set with radiusδis
+P=
+∏︂
+(s,a)∈S×A
+Ps,a(δ),P s,a(δ) :={q∈∆(S) :W ℓ(q, ps,a)≤δ}.
+Lemma 7.Under the WassersteinSA-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand
+anyV:S →R, the operator(3.1)satisfies
+T ∗
+γ (V)(s) = max
+a∈A
+sup
+λ≥0
+{︃
+−λδℓ +p s,a
+[︃
+inf
+y∈S
+(︁
+zs,a(y) +λρ(·, y) ℓ)︁]︃}︃
+.
+This dual representation follows from the Wasserstein duality in Gao and Kleywegt [8].
+For theS-rectangular model, the Wasserstein uncertainty set with radiusδis
+P=
+∏︂
+s∈S
+Ps(δ),P s(δ) :=
+{︄
+qs :q s,a ∈∆(S), a∈ A,
+∑︂
+a∈A
+Wℓ(qs,a, ps,a)ℓ ≤ |A|δ ℓ
+}︄
+.
+Lemma 8.Under the WassersteinS-rectangular uncertainty set with anyδ∈(0,∞), for anys∈ Sand
+anyV:S →R, the operator(3.3)satisfies
+T ∗
+γ (V)(s) = max
+ϕ∈∆(A)
+sup
+λ≥0
+{︄
+−λ|A|δℓ +
+∑︂
+a∈A
+ps,a
+[︃
+inf
+y∈S
+(︁
+ϕ(a)zs,a(y) +λρ(·, y) ℓ)︁]︃}︄
+.
+4 Structural Properties and Learning Guarantees
+4.1 Assumptions and Properties
+Consider the following two uncertainty regimes. Under both assumptions, we can conclude the existence of
+a solution to the optimal average-reward Bellman equation (3.5) with a unique constant gain. These results
+will help us use the bias span to bound the error of the empirical DR-DMDP and the robust average-reward
+learning algorithm.
+7
+
+===== PAGE 8 =====
+Assumption 1.The nominal MDPM= (S,A, P, r)is weakly communicating. The uncertainty set is based
+on either KL divergence orf k divergence and has eitherSA-rectangular orS-rectangular structure. For the
+fk divergence, letk∈(1,∞). In all cases, assume that the radius satisfies
+δ <
+⎧
+⎪⎪⎪⎪⎪⎪⎪⎪⎨
+⎪⎪⎪⎪⎪⎪⎪⎪⎩
+log
+(︃ 1
+1−p ∧
+)︃
+, SA-rec KL divergence uncertainty set,
+p∧
+k , SA-recf k-divergence uncertainty set,
+1
+|A| log
+(︃ 1
+1−p ∧
+)︃
+, S-rec KL divergence uncertainty set,
+p∧
+|A|k , S-recf k-divergence uncertainty set.
+Here, the radius restrictions are sufficient for adversarial transition kernels to be weakly communicating, and
+for the optimal average-reward Bellman equation (3.5) to admit a solution with a unique constant gain. The
+detailed discussion of these results are shown in Propositions 1 and 2.
+Assumption 2.The uncertainty set is based on either total variation or Wasserstein distance. It has either
+SA-rectangular orS-rectangular structure, and its radius satisfiesδ >0.
+Related results for metric-based uncertainty sets appear in Corollary 7.1 of Wang and Si [2]. Under Assump-
+tion 2, the uncertainty set contains a feasible full-support transition kernel. Although this kernel need not
+be worst case, its feasibility yields a uniform span bound for the discounted robust values which implies the
+existence of a solution to the optimal average-reward Bellman equation (3.5) with a constant gain. Further
+details are provided in Proposition 3.
+Proposition 1.Under Assumption 1, every adversarial transition kernelQ∈ Pis weakly communicating.
+Proposition 2.Under Assumption 1, the optimal average-reward Bellman equation(3.5)admits a solution
+(u∗
+δ, g∗
+δ)with a unique constant gain:
+T ∗(u∗
+δ) =u ∗
+δ +g ∗
+δ1.
+Proposition 3.Under Assumption 2, the optimal average-reward Bellman equation(3.5)admits a solution
+(u∗
+δ, g∗
+δ)with a unique constant gain:
+T ∗(u∗
+δ) =u ∗
+δ +g ∗
+δ1.
+The proofs of these propositions are included in Appendix A. Besides existence, uniqueness of the constant
+gain is guaranteed by Lemma 11.
+4.2 Empirical DR-DMDP
+Following prior work Chen et al. [1], we first construct an empirical DR-DMDP model from the empirical
+transition distributions and solve its discounted Bellman equation in Algorithm 1. The construction uses
+empirical counterparts of theSA-rectangular andS-rectangular operators (3.1) and (3.3).
+8
+
+===== PAGE 9 =====
+Algorithm 1Empirical DR-DMDP
+Input:discount factorγ∈(0,1), sample sizen≥1, an uncertainty-set family, and anSA-rectangular or
+S-rectangular structure.
+For every (s, a)∈ S × A, drawnindependent samples fromp s,a and formˆ︁ps,a.
+SA-rectangular:construct ˆ︁Ps,a aroundˆ︁ps,a with radiusδ, and set
+ˆ︁P=
+∏︂
+(s,a)∈S×A
+ˆ︁Ps,a.
+Compute ˆ︁V ∗
+γ from
+ˆ︁V ∗
+γ (s) = max
+a∈A
+inf
+qs,a∈ ˆ︁Ps,a
+qs,a
+[︂
+r(s, a,·) +γ ˆ︁V ∗
+γ
+]︂
+, s∈ S,
+and letˆ︁π∗(· |s) put unit mass on any maximizing action.
+S-rectangular:construct ˆ︁Ps jointly around (ˆ︁ps,a)a∈A with radiusδ, and set
+ˆ︁P=
+∏︂
+s∈S
+ˆ︁Ps.
+Compute ˆ︁V ∗
+γ from
+ˆ︁V ∗
+γ (s) = max
+ϕ∈∆(A)
+inf
+qs∈ ˆ︁Ps
+∑︂
+a∈A
+qs,a
+[︂
+ϕ(a)
+(︁
+r(s, a,·) +γ ˆ︁V ∗
+γ
+)︁]︂
+, s∈ S,
+and letˆ︁π∗(· |s) be any maximizingϕ.
+returnˆ︁π∗ and ˆ︁V ∗
+γ .
+With the existence of a solution to the optimal average-reward Bellman equation (3.5) from Propositions 2
+and 3, we can derive the following error bound.
+Theorem 1.Suppose either Assumption 1 or Assumption 2 holds, and let(u ∗
+δ, g∗
+δ)be any solution of
+the corresponding optimal average-reward Bellman equation(3.5)with constant gain. Fixβ∈(0,1)and
+γ∈(0,1). If
+n≥ 16
+p∧
+log
+(︃2|S|2|A|
+β
+)︃
+,
+then the output of Algorithm 1 satisfies, with probability at least1−β,
+⃦⃦⃦ˆ︁V ∗
+γ −V ∗
+γ
+⃦⃦⃦
+∞
+≤ 18
+1−γ
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+max{1,Span(u ∗
+δ)}.
+Remark.Unlike the setting of Chen et al. [1], which usesr(s, a), we considerr(s, a, s ′). Consequently,
+the bound involves max{1,Span(u ∗
+δ)}rather than only Span(u ∗
+δ). The proof of this theorem is included in
+Appendix F.
+4.3 Robust Average-Reward Learning
+Similar to Chen et al. [1], we reduce robust average-reward learning to the empirical DR-DMDP problem.
+With the calibrated discountγ n = 1−n −1/2, Algorithm 2 yields, with high probability, anϵ-accurate estimate
+of the robust constant gain using ˜︁O
+(︁
+|S||A|p −1
+∧ ϵ−2 max{1,Span(u ∗
+δ)}2)︁
+samples. It also returns an optimal
+policy for the auxiliary empirical DR-DMDP.
+9
+
+===== PAGE 10 =====
+Algorithm 2Reduction to DR-DMDP
+Input:sample sizen≥2, an uncertainty-set family, and anSA-rectangular orS-rectangular structure.
+Set
+γn := 1− 1√n .
+Run Algorithm 1 with discount factorγ n, sample sizen, and the selected uncertainty-set family and
+rectangularity structure to obtainˆ︁π∗ and ˆ︁V ∗
+γn.
+returnˆ︁π∗ and (1−γ n) ˆ︁V ∗
+γn = ˆ︁V ∗
+γn /√n.
+Theorem 2.Suppose either Assumption 1 or Assumption 2 holds. Let(u ∗
+δ, g∗
+δ)be any solution of the
+corresponding optimal average-reward Bellman equation(3.5)with constant gain. Fixβ∈(0,1). If
+n≥ 16
+p∧
+log
+(︃2|S|2|A|
+β
+)︃
+,
+then the output of Algorithm 2 satisfies, with probability at least1−β,
+⃦⃦⃦⃦
+1√n
+ˆ︁V ∗
+γn −g ∗
+δ1
+⃦⃦⃦⃦
+∞
+≤20
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+max{1,Span(u ∗
+δ)}.
+The following results make the bias-span dependence in Theorem 2 explicit. Metric-based and divergence-
+based uncertainty sets require separate analyses because they have fundamentally different support proper-
+ties. A positive-radius TV or Wasserstein uncertainty set can move probability mass outside the nominal
+support and therefore contains a feasible full-support transition kernel. This yields bias-span bounds con-
+trolled directly by the radiusδ, leading to the following metric-based guarantee. The proofs are included in
+Appendix F.
+Theorem 3.Suppose Assumption 2 holds. Fixβ∈(0,1). In the Wasserstein case, let
+c:= max
+x,y∈S
+ρ(x, y)>0.
+If
+n≥ 16
+p∧
+log
+(︃2|S|2|A|
+β
+)︃
+,
+then, for either theSA-rectangular orS-rectangular structure, with probability at least1−β, the output of
+Algorithm 2 satisfies ⃦⃦⃦⃦
+1√n
+ˆ︁V ∗
+γn −g ∗
+δ1
+⃦⃦⃦⃦
+∞
+≤ 20
+δ
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+for TV uncertainty sets with0< δ≤1, and
+⃦⃦⃦⃦
+1√n
+ˆ︁V ∗
+γn −g ∗
+δ1
+⃦⃦⃦⃦
+∞
+≤20
+(︂c
+δ
+)︂ℓ
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+for Wasserstein uncertainty sets with0< δ≤c.
+Remark.The bias-span bounds underlying these inequalities are tight. Examples attaining them are given
+in the remark following the proof of Theorem 3.
+In contrast,q≪pforbids new transitions but does not by itself prevent the adversary from deleting nominal
+ones. The stricter radius restrictions stated in Theorem 4 ensure that
+ps,a(s′)>0 =⇒q s,a(s′)≥ 1
+2 ps,a(s′)≥ 1
+2 p∧.
+Thus every nominal communication path is retained, and paths of length at most|S| −1 give a uniform
+hitting-time bound, which in turn controls the bias span and yields the following guarantee.
+10
+
+===== PAGE 11 =====
+Theorem 4.Suppose Assumption 1 holds. Fixβ∈(0,1). If
+δ≤
+⎧
+⎪⎪⎪⎪⎪⎪⎪⎪⎪⎨
+⎪⎪⎪⎪⎪⎪⎪⎪⎪⎩
+p∧
+8 , SA-rectangular KL,
+p∧
+8|A| , S-rectangular KL,
+p∧
+max{8,4k} , SA-rectangularf k,
+p∧
+|A|max{8,4k} , S-rectangularf k.
+and
+n≥ 16
+p∧
+log
+(︃2|S|2|A|
+β
+)︃
+,
+then, with probability at least1−β, the output of Algorithm 2 satisfies
+⃦⃦⃦⃦
+1√n
+ˆ︁V ∗
+γn −g ∗
+δ1
+⃦⃦⃦⃦
+∞
+≤20 max
+{︄
+1, 2
+2−p ∧
+[︄(︃2
+p∧
+)︃|S|−1
+−1
+]︄}︄√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+.
+Remark.For every 0< p ∧ ≤1/2, there exists a weakly communicating one-action nominal MDP such that,
+for every sufficiently smallδ >0,
+Span(u∗
+δ)≥ p−(|S|−1)
+∧ −1
+1−p ∧
+.
+For fixedp ∧, this lower bound and the upper bound in Theorem 4 both grow exponentially in|S|, with
+respective bases 1/p ∧ and 2/p∧. Therefore, the example shows that an exponential dependence of the bias-
+span bound on the number of states is unavoidable. The example is given after the upper-bound argument
+in the proof of Theorem 4.
+5 Numerical Experiments
+6 Further Discussion
+7 Conclusion
+References
+[1] Zijun Chen, Shengbo Wang, and Nian Si. Sample complexity of distributionally robust average-reward
+reinforcement learning.arXiv preprint arXiv:2505.10007v3, 2026.
+[2] Shengbo Wang and Nian Si. Bellman optimality of average-reward robust Markov decision processes
+with a constant gain.arXiv preprint arXiv:2509.14203v3, 2025.
+[3] Maurice Sion. On general minimax theorems.Pacific Journal of Mathematics, 8(1):171–176, 1958.
+[4] Paul Milgrom and Ilya Segal. Envelope theorems for arbitrary choice sets.Econometrica, 70(2):583–
+601, 2002.
+[5] Zhaolin Hu and L. Jeff Hong. Kullback–Leibler divergence constrained distributionally robust opti-
+mization. Optimization Online technical report, 2013.
+[6] Alexander Shapiro. Distributionally robust stochastic programming.SIAM Journal on Optimization,
+27(4):2258–2275, 2017.
+11
+
+===== PAGE 12 =====
+[7] Garud N. Iyengar. Robust dynamic programming.Mathematics of Operations Research, 30(2):257–280,
+2005.
+[8] Rui Gao and Anton Kleywegt. Distributionally robust stochastic optimization with Wasserstein dis-
+tance.Mathematics of Operations Research, 48(2):603–655, 2023.
+[9] Luhao Zhang, Jincheng Yang, and Rui Gao. A short and general duality proof for Wasserstein distri-
+butionally robust optimization.arXiv preprint arXiv:2205.00362v4, 2024.
+[10] Wolfram Wiesemann, Daniel Kuhn, and Ber¸ c Rustem. Robust Markov decision processes.Mathematics
+of Operations Research, 38(1):153–183, 2013.
+[11] Matthew Zurek and Yudong Chen. Span-agnostic optimal sample complexity and oracle inequalities
+for average-reward RL. InProceedings of the Thirty Eighth Conference on Learning Theory, volume
+291 ofProceedings of Machine Learning Research, pages 6156–6209, 2025.
+[12] Zaiyan Xu, Kishan Panaganti, and Dileep Kalathil. Improved sample complexity bounds for distribu-
+tionally robust reinforcement learning. InProceedings of the 26th International Conference on Artificial
+Intelligence and Statistics, volume 206 ofProceedings of Machine Learning Research, pages 9728–9754,
+2023.
+[13] Yue Wang, Alvaro Velasquez, George K. Atia, Ashley Prater-Bennette, and Shaofeng Zou. Model-free
+robust average-reward reinforcement learning. InProceedings of the 40th International Conference on
+Machine Learning, volume 202 ofProceedings of Machine Learning Research, pages 36431–36469, 2023.
+A Basic Properties
+This appendix provides results underlying Propositions 1–3. We first show that the inf–sup equation has a
+solution, justify exchanging the infimum and maximum, and prove uniqueness of the constant gain when the
+rewards depend on the realized next state. We then apply these results to KL- andf k-divergence uncertainty
+sets and treat TV and Wasserstein uncertainty sets by taking a limit of normalized discounted values.
+Definition 3.The adversary is weakly communicating if, for everyQ∈ P, the MDP with transition kernel
+Qis weakly communicating in the sense of Definition 1.
+The preceding definition is identical to the adversary-side definition in Wang and Si [2, Definition 3]. The
+inf–sup equation in the following lemma is adapted from Wang and Si [2, Theorem 6] to rewards that depend
+on the realized next state.
+Lemma 9.Suppose thatP= ∏︁
+s∈S Ps isS-rectangular, the adversary is weakly communicating, and every
+Ps is compact. Then there exists(u ′, α′)∈R S ×[0,1]such that
+u′(s) = inf
+qs∈Ps
+max
+ϕ∈∆(A)
+∑︂
+a∈A
+∑︂
+s′∈S
+ϕ(a)qs,a(s′)
+[︁
+r(s, a, s′)−α ′ +u ′(s′)
+]︁
+, s∈ S.(IS)
+Proof.For a controller policyπandQ∈ P, write
+vπ,Q
+γ (s) := Eπ
+Q
+[︄∞∑︂
+t=0
+γtr(St, At, St+1)
+⃓⃓⃓S0 =s
+]︄
+.
+FixQ={q s,a}s,a ∈ Pand define
+¯rQ(s, a) :=
+∑︂
+s′∈S
+qs,a(s′)r(s, a, s′).
+12
+
+===== PAGE 13 =====
+For every controller policyπ, conditional expectation gives
+Eπ
+Q
+[︄∞∑︂
+t=0
+γtr(St, At, St+1)
+⃓⃓⃓S0 =s
+]︄
+= Eπ
+Q
+[︄∞∑︂
+t=0
+γt¯rQ(St, At)
+⃓⃓⃓S0 =s
+]︄
+.
+Thus, onceQis fixed, this is an ordinary discounted MDP, and the stationaryε-optimality argument in the
+proof of Wang and Si [2, Theorem 6] applies.
+The finite-cover construction and Lemmas 5–8 in Appendix D of Wang and Si [2] concern only induced
+transition kernels, communicating classes, and hitting times, and hence remain valid when the reward is
+r(s, a, s′). They yield a finite cover{G Qk }k∈B ′ ofP, classesC Qk, andδ ′ >0 such that, forQ∈G Qk and
+y∈C Qk, some˜︁π∈Π satisfies
+max
+w∈S
+E˜︁π
+Q[τy |S 0 =w]≤ |S|
+δ′ .
+Moreover, with
+Tk := inf{t≥0 :S t ∈C Qk },
+Wang and Si [2, Lemma 6] and the finite cover give
+max
+k∈B ′
+sup
+Q∈GQk , π∈Π
+w∈S
+Eπ
+Q[Tk |S 0 =w]<∞.
+Forγ∈(0,1), letV ′
+γ solve
+V ′
+γ(s) = inf
+qs∈Ps
+max
+ϕ∈∆(A)
+∑︂
+a∈A
+∑︂
+s′∈S
+ϕ(a)qs,a(s′)
+[︁
+r(s, a, s′) +γV ′
+γ(s′)
+]︁
+.(D)
+Fixε >0. For eachs∈ S, chooseq ε,s ={q ε,s,a}a∈A ∈ P s such that
+max
+ϕ∈∆(A)
+∑︂
+a,s′
+ϕ(a)qε,s,a(s′)
+[︁
+r(s, a, s′) +γV ′
+γ(s′)
+]︁
+≤V ′
+γ(s) + (1−γ)ε.
+ByS-rectangularity, the statewise choices formQ ε ∈ P. Discounted fixed-point comparison gives, simulta-
+neously for alls∈ S,
+V ′
+γ(s)≤max
+π∈Π
+vπ,Qε
+γ (s)≤V ′
+γ(s) +ε.
+The first inequality follows becauseQ ε is feasible in the infimum in (D), while (1−γ)εaccumulates to at
+mostε. The fixed-kernel reduction then gives a stationaryπ ε ∈Π satisfying
+max
+π∈Π
+vπ,Qε
+γ (s)≤v πε,Qε
+γ (s) +ε, s∈ S.
+Choosek∈B ′ withQ ε ∈G Qk and let
+s∨ ∈arg max
+s∈S
+V ′
+γ(s), s ∧ ∈arg min
+s∈S
+V ′
+γ(s),
+y∨ ∈arg max
+y∈CQk
+vπε,Qε
+γ (y). (Y)
+For the fixed kernelQ ε, stationary optimality implies that max π∈Π vπ,Qε
+γ also dominates the value of every
+history-dependent controller policy. Hence, for every controller policyπ,
+Span(V ′
+γ)≤v πε,Qε
+γ (s∨)−v π,Qε
+γ (s∧) + 2ε
+=v πε,Qε
+γ (s∨)−v πε,Qε
+γ (y∨)
+⏞ ⏟⏟ ⏞
+ξ2
++v πε,Qε
+γ (y∨)−v π,Qε
+γ (s∧)
+⏞ ⏟⏟ ⏞
+ξ1
++2ε. (1)
+13
+
+===== PAGE 14 =====
+Upper-boundingξ 1.Fixy∈C Qk. By Wang and Si [2, Lemma 8], there exists˜︁π∈Π such that
+max
+w∈S
+E˜︁π
+Qε[τy |S 0 =w]≤ |S|
+δ′ .
+Letπfollow˜︁πuntilτ y andπ ε thereafter. Then, for everyx∈ S,
+vπ,Qε
+γ (x) = Eπ
+Qε
+[︄τy−1∑︂
+t=0
+γtr(St, At, St+1)
+⃓⃓⃓S0 =x
+]︄
++ Eπ
+Qε
+[︂
+γτy vπε,Qε
+γ (y)
+⃓⃓⃓S0 =x
+]︂
+≥v πε,Qε
+γ (y)Eπ
+Qε[γτy |S 0 =x].
+(2)
+The first sum includes the reward on the transition enteringy. Hence
+vπε,Qε
+γ (y)−v π,Qε
+γ (x)
+≤v πε,Qε
+γ (y)
+(︁
+1−E π
+Qε[γτy |S 0 =x]
+)︁
+= (1−γ)v πε,Qε
+γ (y) Eπ
+Qε
+[︃1−γ τy
+1−γ
+⃓⃓⃓S0 =x
+]︃
+≤E π
+Qε[τy |S 0 =x].
+The last inequality follows from 0≤v πε,Qε
+γ (y)≤(1−γ) −1 and (1−γ t)/(1−γ) = ∑︁t−1
+j=0 γj ≤t. Sinceπand
+˜︁πagree beforeτy,
+Eπ
+Qε[τy |S 0 =x] = E ˜︁π
+Qε[τy |S 0 =x].
+Takingx=s ∧ andy=y ∨ therefore gives
+ξ1 ≤E π
+Qε[τy∨ |S 0 =s ∧] = E˜︁π
+Qε[τy∨ |S 0 =s ∧]≤ |S|
+δ′ .(3)
+Upper-boundingξ 2.LetT k := inf{t≥0 :S t ∈C Qk }. Then
+ξ2 =v πε,Qε
+γ (s∨)−v πε,Qε
+γ (y∨)
+= Eπε
+Qε
+[︄Tk−1∑︂
+t=0
+γtr(St, At, St+1) +
+∞∑︂
+t=Tk
+γtr(St, At, St+1)
+⃓⃓⃓S0 =s ∨
+]︄
+−v πε,Qε
+γ (y∨)
+(i)
+= Eπε
+Qε
+[︄Tk−1∑︂
+t=0
+γtr(St, At, St+1) +γ Tk vπε,Qε
+γ (STk)
+⃓⃓⃓S0 =s ∨
+]︄
+−v πε,Qε
+γ (y∨)
+(ii)
+≤E πε
+Qε
+[︄Tk−1∑︂
+t=0
+γtr(St, At, St+1)
+⃓⃓⃓S0 =s ∨
+]︄
+≤E πε
+Qε[Tk |S 0 =s ∨].
+(4)
+Here(i)follows from the strong Markov property, while(ii)follows fromS Tk ∈C Qk, the choice ofy ∨ in (Y),
+and nonnegativity of the discounted value. Consequently,
+ξ2 ≤max
+k∈B ′
+sup
+Q∈GQk , π∈Π
+w∈S
+Eπ
+Q[Tk |S 0 =w]<∞.(5)
+Combining (1)–(5), lettingε↓0, and applying the uniform entrance-time bound yields
+sup
+γ∈(0,1)
+Span(V ′
+γ)≤ |S|
+δ′ + max
+k∈B ′
+sup
+Q∈GQk , π∈Π
+w∈S
+Eπ
+Q[Tk |S 0 =w]<∞.(6)
+14
+
+===== PAGE 15 =====
+Fixs 0 ∈ Sand set
+hγ :=V ′
+γ −V ′
+γ(s0)1, α γ := (1−γ)V ′
+γ(s0).
+Sincer(s, a, s ′)∈[0,1], (D) gives 0≤V ′
+γ(s)≤(1−γ) −1 and hence 0≤α γ ≤1. By (6), along someγ n ↑1,
+hγn →u ′, α γn →α ′ ∈[0,1].
+The normalized form of (D) is
+hγ(s) = inf
+qs∈Ps
+max
+ϕ∈∆(A)
+∑︂
+a,s′
+ϕ(a)qs,a(s′)
+[︁
+r(s, a, s′)−α γ +γh γ(s′)
+]︁
+.
+Moreover,
+max
+s∈S
+sup
+ϕ∈∆(A)
+qs∈Ps
+⃓⃓⃓⃓⃓⃓⃓⃓⃓
+∑︂
+a,s′
+ϕ(a)qs,a(s′)
+[︁
+r(s, a, s′)−α γn +γ nhγn(s′)
+]︁
+−
+∑︂
+a,s′
+ϕ(a)qs,a(s′)
+[︁
+r(s, a, s′)−α ′ +u ′(s′)
+]︁
+⃓⃓⃓⃓⃓⃓⃓⃓⃓
+≤ |α γn −α ′|+ max
+s′∈S
+|γnhγn(s′)−u ′(s′)| − →0.
+The normalization-and-subsequence argument in Wang and Si [2, Theorem 4] now allows passage to the
+limit in (D), giving (IS).
+The following lemma adapts Wang and Si [2, Theorem 7(1)] to rewards that depend on the realized next
+state.
+Lemma 10.Suppose that(u ′, α′)solves the inf–sup equation in Lemma 9. Assume that the controller action
+set is compact and convex and that everyP s is convex. Then(u ′, α′)satisfies the optimal average-reward
+Bellman equation(3.5)defined in the preliminaries.
+Proof.For fixeds∈ S, let
+Fs(ϕ, qs) :=
+∑︂
+a∈A
+∑︂
+s′∈S
+ϕ(a)qs,a(s′)
+[︁
+r(s, a, s′)−α ′ +u ′(s′)
+]︁
+.
+The functionF s is linear and continuous in each argument. SinceAis finite, the controller action set ∆(A)
+is compact and convex; together with the convexity ofP s, this satisfies the conditions of Sion’s minimax
+theorem [3, Corollary 3.3]. Hence,
+inf
+qs∈Ps
+max
+ϕ∈∆(A)
+Fs(ϕ, qs) = max
+ϕ∈∆(A)
+inf
+qs∈Ps
+Fs(ϕ, qs).
+Combining this equality with the inf–sup equation in Lemma 9 gives the claimed Bellman equation (3.5).
+Below, we show that if the optimal average-reward Bellman equation (3.5) admits a solution, then the
+constant gain must be unique.
+Lemma 11.For either theSA-rectangular orS-rectangular optimal average-reward Bellman operatorT ∗
+in(3.2)or(3.4), suppose that(u, α)and(v, β)are two solutions of(3.5):
+T ∗(u) =u+α1,T ∗(v) =v+β1.
+Thenα=β. Thus only the constant gain is necessarily unique; the relative value function need not be
+unique.
+15
+
+===== PAGE 16 =====
+Proof.For both theSA-rectangular andS-rectangular operators (3.2) and (3.4),
+u≤v=⇒ T ∗(u)≤ T ∗(v),T ∗(v+c1) =T ∗(v) +c1, c∈R.
+The termr(s, a, s ′) is unchanged when the relative value function is compared or shifted, so it does not affect
+these properties.
+Let
+c:= max
+s∈S
+{u(s)−v(s)},¯s∈arg max
+s∈S
+{u(s)−v(s)}.
+Thenu≤v+c1andu(¯s) =v(¯s) +c. Monotonicity and additive homogeneity give
+u+α1=T ∗(u)≤ T ∗(v+c1) =v+ (β+c)1.
+Evaluating at ¯syieldsα≤β. Interchanging the two solutions givesβ≤α, and thereforeα=β.
+Proof of Proposition 1.FixQ∈ P. For every (s, a), the definition of the divergence-based uncertainty sets
+givesq s,a ≪p s,a. Thus,
+ps,a(s′) = 0 =⇒q s,a(s′) = 0.
+Conversely, letp s,a(s′)>0 and suppose thatq s,a(s′) = 0. In the KL case, applying the log-sum inequality
+toS \ {s ′}gives
+DKL(qs,a∥ps,a) =q s,a(s′) log
+(︃qs,a(s′)
+ps,a(s′)
+)︃
++
+∑︂
+x̸=s′
+qs,a(x) log
+(︃qs,a(x)
+ps,a(x)
+)︃
+≥q s,a(s′) log
+(︃qs,a(s′)
+ps,a(s′)
+)︃
++
+(︁
+1−q s,a(s′)
+)︁
+log
+(︃1−q s,a(s′)
+1−p s,a(s′)
+)︃
+= log
+(︃ 1
+1−p s,a(s′)
+)︃
+≥log
+(︃ 1
+1−p ∧
+)︃
+.
+Consequently, in theSA-rectangular case,
+δ≥D KL(qs,a∥ps,a)≥log
+(︃ 1
+1−p ∧
+)︃
+,
+whereas in theS-rectangular case,
+|A|δ≥
+∑︂
+b∈A
+DKL(qs,b∥ps,b)≥D KL(qs,a∥ps,a)≥log
+(︃ 1
+1−p ∧
+)︃
+.
+Both conclusions contradict the corresponding KL radius condition in Assumption 1.
+In thef k-divergence case, convexity oft↦→t k gives
+tk ≥1 +k(t−1), f k(t) = tk −kt+k−1
+k(k−1) ≥0, t≥0,
+andf k(0) = 1/k. Therefore,
+Dfk(qs,a∥ps,a) =
+∑︂
+x∈S
+ps,a(x)fk
+(︃qs,a(x)
+ps,a(x)
+)︃
+≥p s,a(s′)fk
+(︃qs,a(s′)
+ps,a(s′)
+)︃
+= ps,a(s′)
+k ≥ p∧
+k .
+Thus, in theSA-rectangular case,
+δ≥D fk(qs,a∥ps,a)≥ p∧
+k ,
+16
+
+===== PAGE 17 =====
+while in theS-rectangular case,
+|A|δ≥
+∑︂
+b∈A
+Dfk(qs,b∥ps,b)≥D fk(qs,a∥ps,a)≥ p∧
+k .
+These conclusions contradict the correspondingf k-divergence radius condition in Assumption 1. Hence
+supp(qs,a) = supp(ps,a),(s, a)∈ S × A.
+Therefore, for everyπ∈Π,
+∑︂
+a∈A
+π(a|s)p s,a(s′)>0⇐ ⇒
+∑︂
+a∈A
+π(a|s)q s,a(s′)>0, s, s ′ ∈ S.
+Thus the transition kernels induced byPandQunderπhave the same directed graph. The partition
+witnessing weak communication of the nominal MDP also witnesses weak communication for the MDP
+with transition kernelQ. SinceQ∈ Pwas arbitrary, the adversary is weakly communicating according to
+Definition 3.
+Proof of Proposition 2.By Proposition 1 and Definition 3, the adversary is weakly communicating. Under
+Assumption 1, the constraintq≪p s,a defines a closed face of ∆(S). On this face,D KL(q∥ps,a) is continuous
+and convex inq. Likewise,D fk(q∥ps,a) is continuous and convex becausef k is continuous and convex. Hence
+every KL- orf k-divergence setP s,a(δ) is a closed convex subset of the compact simplex ∆(S), and is therefore
+compact and convex.
+In theSA-rectangular case, setP s := ∏︁
+a∈A Ps,a(δ); these statewise products are compact and convex. In
+theS-rectangular case, the two defining functions
+∑︂
+a∈A
+DKL(qs,a∥ps,a) and
+∑︂
+a∈A
+Dfk(qs,a∥ps,a)
+are continuous and convex on a finite product of the same closed support faces. Their sublevel setsP s(δ)
+are therefore compact and convex. Thus, under either structure,P= ∏︁
+s∈S Ps has compact and convex
+statewise sets. Finally, ∆(A) is compact and convex. Lemma 9 therefore yields a solution (u ′, α′) of the
+inf–sup constant-gain equation, and Lemma 10 shows that the same pair solves the optimal average-reward
+Bellman equation (3.5). For theSA-rectangular model,
+max
+ϕ∈∆(A)
+inf
+qs∈∏︁
+a∈A Ps,a
+∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +u ′)]
+= max
+a∈A
+inf
+qs,a∈Ps,a
+qs,a[r(s, a,·) +u ′].
+Thus this is precisely theSA-rectangular operator (3.2) in the preliminaries. Takingu ∗
+δ =u ′ andg ∗
+δ =α ′
+establishes existence. By Lemma 11, every other solution has the same constant gaing ∗
+δ, which proves
+uniqueness.
+Proof of Proposition 3.The argument is the same for theSA-rectangular andS-rectangular formulations.
+Choose any full-supportν∈∆(S) and, forε∈(0,1), set ¯Q={¯qs,a}s,a, where
+¯qs,a := (1−ε)p s,a +εν.
+For total variation,
+dTV(¯qs,a, ps,a) =εd TV(ν, ps,a)− →0,
+whereas, on the finite metric space (S, ρ),
+Wℓ(¯qs,a, ps,a)ℓ ≤εmax
+x,y∈S
+ρ(x, y)ℓ − →0.
+17
+
+===== PAGE 18 =====
+Both distances, as well as their finite action-wise sums, vanish asε↓0. Thus, under either rectangularity
+structure, a common sufficiently smallε >0 gives ¯Q∈ P. Moreover,
+¯q∧ := min
+s,a,s′
+¯qs,a(s′)≥εmin
+s′
+ν(s′)>0.
+Fixγ∈(0,1) and chooses − ∈arg min x V ∗
+γ (x). For every (s, a),
+¯qs,a[V ∗
+γ ]≤¯qs,a(s−) min
+x
+V ∗
+γ (x) +
+(︁
+1−¯qs,a(s−)
+)︁
+max
+x
+V ∗
+γ (x)
+≤¯q∧ min
+x
+V ∗
+γ (x) + (1−¯q∧) max
+x
+V ∗
+γ (x).
+Evaluating the inner infimum inT ∗
+γ from (3.1) or (3.3) at the feasible kernel ¯Qgives, for both rectangularity
+structures,
+max
+s
+V ∗
+γ (s)≤max
+s,a,s′
+r(s, a, s′) +γ
+(︂
+¯q∧ min
+x
+V ∗
+γ (x) + (1−¯q∧) max
+x
+V ∗
+γ (x)
+)︂
+,
+min
+s
+V ∗
+γ (s)≥min
+s,a,s′
+r(s, a, s′) +γmin
+x
+V ∗
+γ (x).
+Subtracting the two inequalities and usingV ∗
+γ =T ∗
+γ (V ∗
+γ ) yields
+Span(V ∗
+γ )≤max
+s,a,s′
+r(s, a, s′)−min
+s,a,s′
+r(s, a, s′)
++γ(1−¯q ∧) Span(V ∗
+γ )
+≤1 +γ(1−¯q ∧) Span(V ∗
+γ ).
+and therefore
+Span(V ∗
+γ )≤ 1
+1−γ(1−¯q ∧) ≤ 1
+¯q∧
+, γ∈(0,1).
+The minimizing kernel need not have full support: feasibility of ¯Qalone is sufficient because the inner
+infimum is no larger than its value at ¯Q.
+Fixs 0 ∈ S. The uniform span bound gives
+⃦⃦V ∗
+γ −V ∗
+γ (s0)1
+⃦⃦
+∞ ≤ 1
+¯q∧
+.
+Boundedness of the reward and the discounted Bellman equation for the operator in (3.1) or (3.3) also give
+0≤V ∗
+γ (s)≤ 1
+1−γ , s∈ S.
+Hence finite dimensionality yields a sequenceγ n ↑1 such that
+V ∗
+γn −V ∗
+γn(s0)1− →u ∗
+δ,(1−γ n)V ∗
+γn(s0)− →g ∗
+δ .
+For theS-rectangular model, the normalized discounted Bellman equation using the operator (3.3) is
+V ∗
+γ (s)−V ∗
+γ (s0) = max
+ϕ∈∆(A)
+inf
+qs∈Ps
+∑︂
+a∈A
+∑︂
+s′∈S
+ϕ(a)qs,a(s′)
+×
+[︂
+r(s, a, s′)−(1−γ)V ∗
+γ (s0) +γ
+(︁
+V ∗
+γ (s′)−V ∗
+γ (s0)
+)︁]︂
+.
+For theSA-rectangular model, using (3.1), the right-hand side is replaced by
+max
+a∈A
+inf
+qs,a∈Ps,a
+∑︂
+s′∈S
+qs,a(s′)
+[︂
+r(s, a, s′)−(1−γ)V ∗
+γ (s0) +γ
+(︁
+V ∗
+γ (s′)−V ∗
+γ (s0)
+)︁]︂
+.
+18
+
+===== PAGE 19 =====
+The corresponding one-stage expressions converge uniformly because
+⃓⃓(1−γ n)V ∗
+γn(s0)−g ∗
+δ
+⃓⃓
++
+⃦⃦γn
+(︁
+V ∗
+γn −V ∗
+γn(s0)1
+)︁
+−u ∗
+δ
+⃦⃦
+∞ − →0.
+Since a max–infimum is 1-Lipschitz with respect to the uniform norm of its objective, passage to the limit
+in the corresponding equation gives (3.5):
+T ∗(u∗
+δ) =u ∗
+δ +g ∗
+δ1
+under either rectangularity structure. Lemma 11 then implies that every other solution has the same constant
+gaing ∗
+δ.
+B Notations and Dual Forms
+Our algorithms replace the nominal transition distributions with estimates obtained from samples. We
+describe the resulting empirical DR-MDP and its Bellman operators, then introduce the event on which
+these estimates remain close to their nominal counterparts. The appendix concludes with proofs of the
+S-rectangular TV and Wasserstein dual forms stated in the preliminaries.
+For each (s, a)∈ S × A, letS (1)
+s,a, . . . , S(n)
+s,a be independent samples drawn fromp s,a. For a sample outcome
+ω, define the empirical transition distribution by
+ˆ︁pω
+s,a(s′) := 1
+n
+n∑︂
+i=1
+1{S(i)
+s,a(ω) =s ′}, s ′ ∈ S.
+For the observed samples, we suppressωand writeˆ︁ps,a. Replacing each nominal centerp s,a in the uncertainty
+sets introduced in the preliminaries byˆ︁ps,a gives the empirical DR-MDP. The uncertainty radiusδand
+the rectangularity structure are unchanged, so the empirical Bellman operators describe the same local
+controller–adversary games with uncertainty centered at the estimated transition distributions.
+SA-rectangular model.The empirical uncertainty set factors over state-action pairs:
+ˆ︁P=
+∏︂
+(s,a)∈S×A
+ˆ︁Ps,a.
+The adversary again minimizes each action’s payoff independently. Replacing the uncertainty sets in the
+optimal discounted Bellman operator (3.1) gives
+ˆ︁T ∗
+γ (V)(s) := max
+a∈A
+inf
+qs,a∈ ˆ︁Ps,a
+qs,a[r(s, a,·) +γV].
+The empirical optimal discounted value ˆ︁V ∗
+γ is its fixed point:
+ˆ︁V ∗
+γ = ˆ︁T ∗
+γ ( ˆ︁V ∗
+γ ).(B.1)
+Removing the discount factor gives the corresponding empirical average-reward Bellman operator, as in (3.2):
+ˆ︁T ∗(V)(s) := max
+a∈A
+inf
+qs,a∈ ˆ︁Ps,a
+qs,a[r(s, a,·) +V].
+S-rectangular model.Here the empirical uncertainty set factors over states:
+ˆ︁P=
+∏︂
+s∈S
+ˆ︁Ps.
+19
+
+===== PAGE 20 =====
+The action-indexed transition distributions remain jointly constrained at each state. For a controller’s action
+distributionϕ∈∆(A), the adversary’s response is described by the empirical discounted Bellman operator
+ˆ︁T ϕ
+γ (V)(s) := inf
+qs∈ ˆ︁Ps
+∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +γV)].
+Maximizing overϕgives the empirical counterpart of the optimal discounted Bellman operator (3.3):
+ˆ︁T ∗
+γ (V)(s) := max
+ϕ∈∆(A)
+ˆ︁T ϕ
+γ (V)(s).
+Its fixed point again determines the empirical optimal discounted value:
+ˆ︁V ∗
+γ = ˆ︁T ∗
+γ ( ˆ︁V ∗
+γ ).(B.2)
+The same local game without discounting gives the empirical average-reward Bellman operator, as in (3.4):
+ˆ︁T ∗(V)(s) := max
+ϕ∈∆(A)
+inf
+qs∈ ˆ︁Ps
+∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +V)].
+Under either rectangularity structure, comparing the empirical and true Bellman operators requires control-
+ling the error in their centers. We therefore introduce the good event Ω n,η, on which all empirical transition
+probabilities are uniformly close to their nominal counterparts in relative error.
+Definition 4.Forη >0, define the good event on which every empirical transition distribution remains
+close to its nominal transition distribution in relative error by
+Ωn,η :=
+⋂︂
+(s,a)∈S×A
+{︄
+ω:
+⃦⃦⃦⃦
+ˆ︁pω
+s,a −p s,a
+ps,a
+⃦⃦⃦⃦
+L∞(ps,a)
+≤η
+}︄
+,
+where ⃦⃦⃦⃦
+ˆ︁pω
+s,a −p s,a
+ps,a
+⃦⃦⃦⃦
+L∞(ps,a)
+:= max
+s′∈supp(ps,a)
+⃓⃓⃓⃓
+ˆ︁pω
+s,a(s′)−p s,a(s′)
+ps,a(s′)
+⃓⃓⃓⃓.
+Proposition 4.For anyβ∈(0,1), choose
+η= 1
+3np∧
+log 2|S|2|A|
+β +
+√︄
+2
+np∧
+log 2|S|2|A|
+β .
+Then the good event satisfies
+P
+(︁
+Ωc
+n,η
+)︁
+≤β.
+This proposition is the same as Chen et al. [1, Lemma A.2], written in the present notation.
+We next prove the twoS-rectangular metric dual representations stated in the preliminaries as Lemmas 6
+and 8.
+Proof of Lemma 6.Fixs∈ Sandϕ∈∆(A), and write
+zs,a(x) :=r(s, a, x) +γV(x), a∈ A, x∈ S.
+The primal problem is
+T ϕ
+γ (V)(s) := inf
+qs
+∑︂
+a∈A
+qs,a[ϕ(a)zs,a]
+s.t.q s,a ∈∆(S), a∈ A,
+∑︂
+a∈A
+∥qs,a −p s,a∥1 ≤2|A|δ.
+(B.3)
+20
+
+===== PAGE 21 =====
+Put
+ys,a :=q s,a −p s,a.
+Sinceq s,a =p s,a +y s,a,
+qs,a ∈∆(S)⇐ ⇒
+⎧
+⎨
+⎩
+ys,a ≥ −p s,a,∑︂
+x∈S
+ys,a(x) = 0, ∥qs,a −p s,a∥1 =∥y s,a∥1.
+Thus the primal problem in (B.3) becomes
+T ϕ
+γ (V)(s) =
+∑︂
+a∈A
+ps,a[ϕ(a)zs,a]
++ min
+y
+∑︂
+a∈A
+∑︂
+x∈S
+ys,a(x)ϕ(a)zs,a(x)
+s.t.
+∑︂
+a∈A
+∥ys,a∥1 ≤2|A|δ,
+∑︂
+x∈S
+ys,a(x) = 0, a∈ A,
+ys,a ≥ −p s,a, a∈ A.
+By theL 1-ball duality of Iyengar [7, Lemma 6] and finite-dimensional linear-programming strong duality,
+introducingµ a ∈R |S|
++ andc a ∈Rgives
+T ϕ
+γ (V)(s) =
+∑︂
+a∈A
+ps,a[ϕ(a)zs,a]
++ sup
+µ∈(R|S|
++ )A
+c∈RA
+{︄
+−
+∑︂
+a∈A
+ps,a[µa]
++ min∑︁
+a∥ys,a∥1≤2|A|δ
+∑︂
+a∈A
+∑︂
+x∈S
+ys,a(x)
+(︁
+ϕ(a)zs,a(x)−µ a(x)−c a
+)︁
+}︄
+.
+min∑︁
+a∥ys,a∥1≤2|A|δ
+∑︂
+a,x
+ys,a(x)
+(︁
+ϕ(a)zs,a(x)−µ a(x)−c a
+)︁
+=−2|A|δmax
+a,x
+⃓⃓ϕ(a)zs,a(x)−µ a(x)−c a
+⃓⃓.
+Hence
+T ϕ
+γ (V)(s) = sup
+µ∈(R|S|
++ )A
+c∈RA
+{︄∑︂
+a∈A
+ps,a[ϕ(a)zs,a −µ a]
+−2|A|δmax
+a∈A
+∥ϕ(a)zs,a −µ a −c a1∥∞
+}︄
+.
+inf
+c∈RA
+max
+a∈A
+∥ϕ(a)zs,a −µ a −c a1∥∞ = 1
+2 max
+a∈A
+Span(ϕ(a)zs,a −µ a).
+Here we use
+inf
+c∈R
+∥v−c1∥ ∞ = 1
+2 Span(v).
+T ϕ
+γ (V)(s) = sup
+µ∈(R|S|
++ )A
+{︄∑︂
+a∈A
+ps,a[ϕ(a)zs,a −µ a]− |A|δmax
+a∈A
+Span(ϕ(a)zs,a −µ a)
+}︄
+,
+which is the claimed dual representation.
+21
+
+===== PAGE 22 =====
+Proof of Lemma 8.Fixs∈ Sandϕ∈∆(A). The primal problem is
+T ϕ
+γ (V)(s) = inf
+qs
+∑︂
+a∈A
+qs,a[ϕ(a)zs,a]
+s.t.q s,a ∈∆(S), a∈ A,
+∑︂
+a∈A
+Wℓ(qs,a, ps,a)ℓ ≤ |A|δ ℓ.
+LetX:=A × Sand define
+¯ps(a, x) := 1
+|A| ps,a(x),¯q s(a, y) := 1
+|A| qs,a(y),
+and
+c((a, x),(b, y)) :=
+{︄
+ρ(x, y)ℓ, a=b,
++∞, a̸=b.
+inf
+ξ∈Γ(¯ps,¯qs)
+∑︂
+a,b∈A
+∑︂
+x,y∈S
+c((a, x),(b, y))ξ((a, x),(b, y)) = 1
+|A|
+∑︂
+a∈A
+Wℓ(qs,a, ps,a)ℓ,
+and ∑︂
+a,y
+¯qs(a, y)ϕ(a)zs,a(y) = 1
+|A|
+∑︂
+a∈A
+qs,a[ϕ(a)zs,a].
+Conversely, every finite-cost coupling must preserve the action coordinate. Hence
+∑︂
+y
+¯qs(a, y) =
+∑︂
+x
+¯ps(a, x) = 1
+|A| , a∈ A,
+soq s,a(y) :=|A|¯qs(a, y) belongs to ∆(S). Thus, the primal problem is|A|times the corresponding product-
+space problem with radiusδ ℓ. We adopt the convention 0·(+∞) = +∞. For eachλ≥0, define
+φλ
+(︁
+(a, x),(b, y)
+)︁
+:=−ϕ(b)z s,b(y)−λc
+(︁
+(a, x),(b, y)
+)︁
+.
+SinceXis finite, the pointwise supremum ofφ λ is measurable. Choosing a maximizing second coordinate
+for each first coordinate yields a coupling that attains the expectation of this pointwise supremum, while
+the reverse inequality holds pointwise. Thusφ λ satisfies the interchangeability principle. By Zhang et al. [9,
+Theorem 2.2], applied to the payoff (a, y)↦→ −ϕ(a)z s,a(y),
+T ϕ
+γ (V)(s) = sup
+λ≥0
+{︄
+−λ|A|δℓ +|A|
+∑︂
+a,x
+¯ps(a, x) inf
+b,y
+(ϕ(b)zs,b(y) +λc((a, x),(b, y)))
+}︄
+.
+Sincec((a, x),(b, y)) = +∞forb̸=a,
+inf
+b,y
+(ϕ(b)zs,b(y) +λc((a, x),(b, y))) = inf
+y∈S
+(︁
+ϕ(a)zs,a(y) +λρ(x, y) ℓ)︁
+.
+Substituting ¯ps(a, x) =|A| −1ps,a(x) gives
+T ϕ
+γ (V)(s) = sup
+λ≥0
+{︄
+−λ|A|δℓ
++
+∑︂
+a∈A
+ps,a
+[︃
+inf
+y∈S
+(︁
+ϕ(a)zs,a(y) +λρ(·, y) ℓ)︁]︃}︄
+,
+which is the claimed dual representation.
+22
+
+===== PAGE 23 =====
+Remark.The proof of Lemma 8 reduces theS-rectangular Wasserstein problem to a standard Wasserstein
+distributionally robust optimization problem on the enlarged spaceA × S. The key step is to assign infinite
+transportation cost between points corresponding to different actions. Consequently, any finite-cost coupling
+is forced to preserve the action coordinate, while transportation within each action incurs exactly the original
+state-space costρ ℓ. Under the uniform action marginal 1/|A|, the resulting Kantorovich cost becomes
+Kc(¯ps,¯qs) = 1
+|A|
+∑︂
+a∈A
+Wℓ(qs,a, ps,a)ℓ.
+Thus, the coupledS-rectangular constraint is represented by a single Wasserstein ball onA × S. Standard
+Wasserstein duality can then be applied directly, and the infinite cross-action cost reduces the inner infimum
+back to an action-wise infimum overy∈ S. Thus, the proof converts the coupling across actions in the
+uncertainty budget into an ordinary Wasserstein dual problem without separating the budget action by
+action.
+C Perturbation Bounds
+Based on the dual forms in Section 3.4, we analyze perturbation bounds for the robust Bellman operator
+in (3.1) or (3.3) under eight uncertainty-set and rectangularity combinations. Specifically, for anyV∈R |S|
+ands∈ S, we aim to bound
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓in terms of 1 + Span(V), thereby quantifying the effect
+of replacing the true transition distributions with their empirical counterparts. The resulting bounds are
+established separately in Corollaries 1–8.
+Lemma 12.For any two probability distributionsp, q∈∆(S)and any bounded vectorh:S →R,
+⃓⃓⃓⃓⃓
+∑︂
+x∈S
+(p(x)−q(x))h(x)
+⃓⃓⃓⃓⃓≤d TV(p, q) Span(h).
+Proof.LetM= max x∈S h(x) andm= min x∈S h(x), and set ¯h(x) =h(x)−(M+m)/2. Then ∑︁
+x(p(x)−
+q(x))¯h(x) = ∑︁
+x(p(x)−q(x))h(x), and
+max
+x∈S
+|¯h(x)|= M−m
+2 = Span(h)
+2 .
+Hence ⃓⃓⃓⃓⃓
+∑︂
+x
+(p−q)(x)h(x)
+⃓⃓⃓⃓⃓≤
+∑︂
+x
+|p(x)−q(x)| | ¯h(x)| ≤ ∥p−q∥ 1
+Span(h)
+2 =d TV(p, q) Span(h).
+The last equality usesd TV(p, q) = 1
+2 ∥p−q∥ 1.
+We will use this inequality repeatedly below.
+Corollary 1.Under theSA-rectangular KL uncertainty set, on the good eventΩ n,η withη≤1/2, for every
+V∈R |S| and everys∈ S, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤3η
+(︁
+1 + Span(V)
+)︁
+.
+Proof of Corollary 1.For everys∈ S, the operator definition (3.1) and its empirical counterpart give
+T ∗
+γ (V)(s)=max
+a∈A
+inf
+q∈Ps,a(δ)
+q[r(s, a,·) +γV],
+ˆ︁T ∗
+γ (V)(s)=max
+a∈A
+inf
+q∈ ˆ︁Ps,a(δ)
+q[r(s, a,·) +γV].
+23
+
+===== PAGE 24 =====
+Using the dual representation in Lemma 1, on Ω n,η, for eacha∈ A, Chen et al.’s Lemma C.1 provides the
+KL primal–dual equivalence, while their Lemma C.6 bounds the change of the resulting dual objective when
+ps,a is replaced byˆ︁ps,a; see Chen et al. [1, Lemmas C.1 and C.6].
+⃓⃓⃓⃓⃓ inf
+q∈ ˆ︁Ps,a(δ)
+q[r(s, a,·) +γV]−inf
+q∈Ps,a(δ)
+q[r(s, a,·) +γV]
+⃓⃓⃓⃓⃓≤3ηSpan(r(s, a,·) +γV).
+Hence ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤max
+a∈A
+⃓⃓⃓⃓⃓ inf
+q∈ ˆ︁Ps,a(δ)
+q[r(s, a,·) +γV]−inf
+q∈Ps,a(δ)
+q[r(s, a,·) +γV]
+⃓⃓⃓⃓⃓
+≤3ηmax
+a∈A
+Span(r(s, a,·) +γV)
+≤3η
+(︁
+1 + Span(V)
+)︁
+.
+Corollary 2.Under theS-rectangular KL uncertainty set, on the good eventΩ n,η withη≤1/2, for every
+V∈R |S| and everys∈ S, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤3η
+(︁
+1 + Span(V)
+)︁
+.
+Proof of Corollary 2.Using the dual representation in Lemma 2, the common term−λ|A|δcancels, and
+hence ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓
+≤max
+ϕ∈∆(A)
+sup
+λ>0
+⃓⃓⃓⃓⃓
+∑︂
+a∈A
+λlogˆ︁ps,a
+[︃
+exp
+(︃
+− ϕ(a)(r(s, a,·) +γV)
+λ
+)︃]︃
+−
+∑︂
+a∈A
+λlogp s,a
+[︃
+exp
+(︃
+− ϕ(a)(r(s, a,·) +γV)
+λ
+)︃]︃⃓⃓⃓⃓⃓
+≤max
+ϕ∈∆(A)
+∑︂
+a∈A
+sup
+λ>0
+⃓⃓⃓⃓λlogˆ︁ps,a
+[︃
+exp
+(︃
+− ϕ(a)(r(s, a,·) +γV)
+λ
+)︃]︃
+−λlogp s,a
+[︃
+exp
+(︃
+− ϕ(a)(r(s, a,·) +γV)
+λ
+)︃]︃⃓⃓⃓⃓.
+On Ωn,η, Lemma C.6 of Chen et al. [1] gives, for everya∈ A,
+sup
+λ>0
+⃓⃓⃓⃓λlogˆ︁ps,a
+[︃
+exp
+(︃
+− ϕ(a)(r(s, a,·) +γV)
+λ
+)︃]︃
+−λlogp s,a
+[︃
+exp
+(︃
+− ϕ(a)(r(s, a,·) +γV)
+λ
+)︃]︃⃓⃓⃓⃓
+≤3ηSpan
+(︁
+ϕ(a)(r(s, a,·) +γV)
+)︁
+= 3η ϕ(a) Span
+(︁
+r(s, a,·) +γV
+)︁
+.
+Therefore, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤3ηmax
+ϕ∈∆(A)
+∑︂
+a∈A
+ϕ(a) Span
+(︁
+r(s, a,·) +γV
+)︁
+≤3ηmax
+a∈A
+Span
+(︁
+r(s, a,·) +γV
+)︁
+≤3η
+(︁
+1 + Span(V)
+)︁
+.
+24
+
+===== PAGE 25 =====
+Corollary 3.Under theSA-rectangularf k-divergence uncertainty set, on the good eventΩ n,η withη≤1/2,
+for everyV∈R |S| and everys∈ S,
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤4η
+(︁
+1 + Span(V)
+)︁
+.
+Proof of Corollary 3.By Lemma 3, it suffices to compare the optimized dual values underp s,a andˆ︁ps,a for
+each action. The proof of Chen et al. [1, Lemma F.6] uses the optimizer localization in their Lemma F.3.
+For the nominal kernel, this localization already follows underδ < p ∧/k: assigning zero mass to a state with
+positive nominal probability incursf k-divergence at leastp ∧/k.
+For the empirical comparison, we retain the positive-part terms along the interpolation betweenp s,a and
+ˆ︁ps,a and use the same envelope argument. Specifically, the one-action specialization of Lemmas 13–17 below,
+withϕ= 1, bounds the difference of the optimized dual values by 2ηSpan(r(s, a,·) +γV) on Ω n,η for every
+δ >0. The caseδ= 0 follows directly from the relative-error bound. Taking the maximum over actions
+therefore gives the stated bound:
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤4ηmax
+a∈A
+Span
+(︁
+r(s, a,·) +γV
+)︁
+≤4η
+(︁
+1 + Span(V)
+)︁
+.
+We next establish the perturbation bound for theS-rectangularf k-divergence uncertainty set through a
+sequence of auxiliary lemmas.
+To this end, we definep t,s,a =tˆ︁ps,a + (1−t)p s,a and study the corresponding dual valueG(t), whereG(0)
+andG(1) are the true and empirical dual values, respectively. Lemma 13 shows that the supremum defining
+G(t) can be restricted to the same compact setXfor allt∈[0,1]. Lemma 14 establishes the existence of
+X ∗(t), the regularity off(θ, t), and a uniform bound onf t(θ, t), while Lemma 15 expressesG(1)−G(0) as
+the integral off t(θ∗(t), t). Lemma 16 gives the identity satisfied by each optimizerθ ∗(t), which is then used
+in Lemma 17 to show that ⃓⃓ft
+(︁
+θ∗(t), t
+)︁⃓⃓≤2ηmax
+a∈A
+Span(zs,a).
+Combining these results yields the perturbation bound in Corollary 4.
+Lemma 13.Fixs∈ S,ϕ∈∆(A),k >1,k ∗ =k/(k−1), andδ >0. Let
+c:=|A| 1/k(︁
+1 +k(k−1)δ
+)︁1/k
+, p t,s,a :=tˆ︁ps,a + (1−t)p s,a,∆ s,a :=ˆ︁ps,a −p s,a.
+Forθ∈R |A| andt∈[0,1], define
+f(θ, t) :=
+∑︂
+a∈A
+θa −c
+(︄∑︂
+a∈A
+pt,s,a
+[︂
+(θa −ϕ(a)z s,a)k∗
++
+]︂)︄1/k∗
+,
+G(t) := sup
+θ∈R|A|
+f(θ, t).
+For everya∈ A, let
+Xs,a := supp(ˆ︁ps,a)∪supp(p s,a),
+La := min
+x∈Xs,a
+ϕ(a)zs,a(x), M a := max
+x∈Xs,a
+ϕ(a)zs,a(x),
+and define
+X:=
+∏︂
+a∈A
+[︃
+La, M a +
+∑︁
+a∈A(Ma −L a)
+c− |A| 1/k
+]︃
+.
+Then, for everyt∈[0,1],
+G(t) = sup
+θ∈X
+f(θ, t).
+25
+
+===== PAGE 26 =====
+Proof.Fixt∈[0,1]. Ifθ a ≤L a, then, for everyx∈ X s,a,
+(︁
+θa −ϕ(a)z s,a(x)
+)︁
++ =
+(︁
+La −ϕ(a)z s,a(x)
+)︁
++ = 0.
+Thus, replacingθ a byL a leaves the second term off(θ, t) unchanged and weakly increases its first term.
+Hence it suffices to considerθ a ≥L a for alla∈ A.
+Suppose that, for somea 0 ∈ A,
+θa0 > M a0 +
+∑︁
+a∈A(Ma −L a)
+c− |A| 1/k .
+For everya∈ Aandx∈ X s,a, (︁
+θa −ϕ(a)z s,a(x)
+)︁
++ ≥(θ a −M a)+.
+Consequently,
+f(θ, t)≤
+∑︂
+a∈A
+Ma +
+∑︂
+a∈A
+(θa −M a)+
+−c
+(︄∑︂
+a∈A
+(θa −M a)k∗
++
+)︄1/k∗
+.
+By H¨ older’s inequality,
+∑︂
+a∈A
+(θa −M a)+ ≤ |A|1/k
+(︄∑︂
+a∈A
+(θa −M a)k∗
++
+)︄1/k∗
+.
+Therefore,
+f(θ, t)≤
+∑︂
+a∈A
+Ma −
+(︁
+c− |A| 1/k)︁
+(︄∑︂
+a∈A
+(θa −M a)k∗
++
+)︄1/k∗
+≤
+∑︂
+a∈A
+Ma −
+(︁
+c− |A| 1/k)︁
+(θa0 −M a0)
+<
+∑︂
+a∈A
+La =f
+(︁
+(La)a∈A, t
+)︁
+.
+Thus no point outsideXcan attain the supremum, which proves the claim.
+Lemma 14.Under the notation of Lemma 13, assume that, for everya∈ Aandt∈(0,1),
+pt,s,a ≥ 1
+2 ps,a,
+⃦⃦⃦⃦
+∆s,a
+pt,s,a
+⃦⃦⃦⃦
+L∞(pt,s,a)
+≤2η.
+Forθ∈X, define
+Bθ(t) :=
+∑︂
+a∈A
+pt,s,a
+[︂
+(θa −ϕ(a)z s,a)k∗
++
+]︂
+, X ∗(t) := arg max
+θ∈X
+f(θ, t).
+Then the following hold.
+1. The setXis compact and
+X ∗(t)̸=∅,∀t∈[0,1].
+2. For everyθ∈X,f(θ,·)is absolutely continuous on[0,1], differentiable on(0,1), and
+|ft(θ, t)|=
+⎧
+⎨
+⎩
+0, B θ(0) =B θ(1) = 0,
+c
+k∗ (tBθ(1) + (1−t)B θ(0))
+1
+k∗ −1 |Bθ(1)−B θ(0)|,otherwise.
+26
+
+===== PAGE 27 =====
+3. There exists a finite constantBsuch that
+|ft(θ, t)| ≤B,∀t∈(0,1),∀θ∈X.
+Proof.The setXis a finite product of closed bounded intervals. For everyt∈[0,1],f(·, t) is continuous on
+X; henceXis compact and Weierstrass’ theorem givesX ∗(t)̸=∅.
+Fixθ∈X. Sincep t,s,a =tˆ︁ps,a + (1−t)p s,a,
+Bθ(t) =tB θ(1) + (1−t)B θ(0).
+Becauseu↦→u 1/k∗
+is concave onR +,f(θ,·) is finite and convex on [0,1], and is therefore absolutely
+continuous. IfB θ(t0) = 0 for somet 0 ∈(0,1), then
+Bθ(0) =B θ(1) = 0, B θ(t) = 0,∀t∈[0,1].
+Thusf t(θ, t) = 0. Otherwise,B θ(t)>0 on (0,1), and
+|ft(θ, t)|= c
+k∗ (tBθ(1) + (1−t)B θ(0))
+1
+k∗ −1 |Bθ(1)−B θ(0)|.
+Moreover,
+|Bθ(1)−B θ(0)|=
+⃓⃓⃓⃓⃓
+∑︂
+a∈A
+∆s,a
+[︂
+(θa −ϕ(a)z s,a)k∗
++
+]︂⃓⃓⃓⃓⃓
+≤2η
+∑︂
+a∈A
+pt,s,a
+[︂
+(θa −ϕ(a)z s,a)k∗
++
+]︂
+= 2ηBθ(t).
+For everyθ∈Xandt∈[0,1],
+Bθ(t)≤
+∑︂
+a∈A
+(︃
+Ma −L a +
+∑︁
+b∈A(Mb −L b)
+c− |A| 1/k
+)︃k∗
+.
+Hence
+|ft(θ, t)| ≤ 2ηc
+k∗
+(︄∑︂
+a∈A
+(︃
+Ma −L a +
+∑︁
+b∈A(Mb −L b)
+c− |A| 1/k
+)︃k∗ )︄1/k∗
+,
+which is finite and uniform overt∈(0,1) andθ∈X.
+Lemma 15.Under the conditions of Lemma 14, for any measurable selectionθ ∗(t)∈X ∗(t),
+G(1) =G(0) +
+∫︂1
+0
+ft
+(︁
+θ∗(r), r
+)︁
+dr.
+Proof.By Lemma 14,
+X ∗(t)̸=∅,∀t∈[0,1],
+and, for everyθ∈X,f(θ,·) is absolutely continuous on [0,1], differentiable on (0,1), and satisfies
+|ft(θ, t)| ≤B,∀t∈(0,1),∀θ∈X.
+SinceXis compact andfis jointly continuous,X ∗(t) admits a measurable selection. Thus the hypotheses
+of Milgrom and Segal [4, Theorem 2] hold with the integrable envelopet↦→B, and hence
+G(1) =G(0) +
+∫︂1
+0
+ft
+(︁
+θ∗(r), r
+)︁
+dr.
+27
+
+===== PAGE 28 =====
+Lemma 16.Letθ ∗(t)∈X ∗(t)and suppose thatB θ∗(t)(t)>0. Then, for everya∈ A,
+1 =cB θ∗(t)(t)
+1
+k∗ −1pt,s,a
+[︂
+(θ∗
+a(t)−ϕ(a)z s,a)k∗−1
++
+]︂
+.
+Proof.By Lemma 13,θ ∗(t) maximizesf(·, t) overR |A|. Sincek ∗ >1 andB θ∗(t)(t)>0,
+0 =f θa(θ∗(t), t)
+= 1−cB θ∗(t)(t)
+1
+k∗ −1pt,s,a
+[︂
+(θ∗
+a(t)−ϕ(a)z s,a)k∗−1
++
+]︂
+.
+Rearranging proves the result.
+Lemma 17.Under the conditions of Lemma 14, for everyθ ∗(t)∈X ∗(t)and everyt∈(0,1),
+⃓⃓ft
+(︁
+θ∗(t), t
+)︁⃓⃓≤2ηmax
+a∈A
+Span(zs,a)≤2η
+(︁
+1 + Span(V)
+)︁
+.
+Proof.Ifθ ∗(t) = (La)a∈A, thenB θ∗(t)(r) = 0 for everyr∈[0,1], and hence
+ft
+(︁
+θ∗(t), t
+)︁
+= 0.
+Otherwise,B θ∗(t)(t)>0. Indeed, if it were zero, then, sincet∈(0,1) and supp(p t,s,a) =X s,a,
+θ∗
+a(t)≤ϕ(a)z s,a(x),∀a∈ A,∀x∈ X s,a.
+Thusθ ∗
+a(t)≤L a for everya, which, together withθ ∗(t)∈X, impliesθ ∗(t) = (La)a∈A.
+Writeθ ∗ =θ ∗(t). Since ∆ s,a[1] = 0,
+|Bθ∗(1)−B θ∗(0)|=
+⃓⃓⃓⃓⃓
+∑︂
+a∈A
+∆s,a
+[︂
+(θ∗
+a −ϕ(a)z s,a)k∗
++ −(θ ∗
+a −M a)k∗
++
+]︂⃓⃓⃓⃓⃓
+≤2η
+∑︂
+a∈A
+pt,s,a
+[︂⃓⃓⃓(θ∗
+a −ϕ(a)z s,a)k∗
++ −(θ ∗
+a −M a)k∗
++
+⃓⃓⃓
+]︂
+.
+For everyx∈ X s,a, ⃓⃓⃓(θ∗
+a −ϕ(a)z s,a(x))k∗
++ −(θ ∗
+a −M a)k∗
++
+⃓⃓⃓
+≤k ∗ (θ∗
+a −ϕ(a)z s,a(x))k∗−1
++ Span
+(︂
+(θ∗
+a −ϕ(a)z s,a)+
+)︂
+≤k ∗ (θ∗
+a −ϕ(a)z s,a(x))k∗−1
++ ϕ(a) Span(zs,a),
+where the first inequality is the mean-value theorem. Therefore,
+⃓⃓ft
+(︁
+θ∗(t), t
+)︁⃓⃓≤2ηcB θ∗(t)
+1
+k∗ −1 ∑︂
+a∈A
+pt,s,a
+[︂
+(θ∗
+a −ϕ(a)z s,a)k∗−1
++
+]︂
+ϕ(a) Span(zs,a)
+= 2η
+∑︂
+a∈A
+ϕ(a) Span(zs,a)
+≤2ηmax
+a∈A
+Span(zs,a)
+≤2η
+(︁
+1 + Span(V)
+)︁
+,
+where the equality uses Lemma 16.
+Corollary 4.Under theS-rectangularf k-divergence uncertainty set, on the good eventΩ n,η withη≤1/2,
+for everyV∈R |S| and everys∈ S,
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤2η
+(︁
+1 + Span(V)
+)︁
+.
+28
+
+===== PAGE 29 =====
+Proof of Corollary 4.Forϕ∈∆(A), letG ϕ denote the functionGin Lemma 13. By Lemma 4 and its
+empirical counterpart,
+T ∗
+γ (V)(s) = max
+ϕ∈∆(A)
+Gϕ(0), ˆ︁T ∗
+γ (V)(s) = max
+ϕ∈∆(A)
+Gϕ(1).
+On Ωn,η, for everya∈ Aandt∈(0,1),
+pt,s,a =p s,a +t∆ s,a ≥(1−η)p s,a ≥ 1
+2 ps,a,
+⃦⃦⃦⃦
+∆s,a
+pt,s,a
+⃦⃦⃦⃦
+L∞(pt,s,a)
+≤ 1
+1−η
+⃦⃦⃦⃦
+∆s,a
+ps,a
+⃦⃦⃦⃦
+L∞(ps,a)
+≤2η.
+Thus Lemma 14 applies. For a measurable selectionθ ∗(t)∈X ∗(t), Lemmas 15 and 17 give
+|Gϕ(1)−G ϕ(0)| ≤
+∫︂1
+0
+⃓⃓ft
+(︁
+θ∗(r), r
+)︁⃓⃓dr
+≤2η
+(︁
+1 + Span(V)
+)︁
+.
+Since this bound is uniform overϕ, the dual form yields
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓
+≤max
+ϕ∈∆(A)
+|Gϕ(1)−G ϕ(0)|
+≤2η
+(︁
+1 + Span(V)
+)︁
+,
+Corollary 5.Under theSA-rectangular TV uncertainty set, on the good eventΩ n,η, for everyV∈R |S|
+and everys∈ S, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+Proof of Corollary 5.By Lemma 5, letˆ︁µ, µ≥0 be optimizers for the empirical and true dual objectives for
+zs,a, respectively. Then
+ˆ︁ps,a[zs,a −ˆ︁µ]−δSpan(zs,a −ˆ︁µ)≥ˆ︁ps,a[zs,a]−δSpan(z s,a),
+δ(Span(zs,a)−Span(z s,a −ˆ︁µ))≥ˆ︁ps,a[ˆ︁µ]≥0,
+ps,a[zs,a −µ]−δSpan(z s,a −µ)≥p s,a[zs,a]−δSpan(z s,a),
+δ(Span(zs,a)−Span(z s,a −µ))≥p s,a[µ]≥0.
+Moreover, on Ωn,η,
+dTV
+(︁
+ˆ︁ps,a, ps,a
+)︁
+= 1
+2 ∥ˆ︁ps,a −p s,a∥1 ≤ η
+2 .
+Therefore, by Lemma 12,
+⃓⃓⃓⃓⃓ inf
+q∈ ˆ︁Ps,a(δ)
+q[zs,a]−inf
+q∈Ps,a(δ)
+q[zs,a]
+⃓⃓⃓⃓⃓
+≤max
+{︁⃓⃓(︁
+ˆ︁ps,a −p s,a
+)︁
+[zs,a −ˆ︁µ]
+⃓⃓,
+⃓⃓(︁
+ˆ︁ps,a −p s,a
+)︁
+[zs,a −µ]
+⃓⃓}︁
+≤d TV
+(︁
+ˆ︁ps,a, ps,a
+)︁
+max{Span(zs,a −ˆ︁µ),Span(zs,a −µ)}
+≤d TV
+(︁
+ˆ︁ps,a, ps,a
+)︁
+Span(zs,a)≤ η
+2 Span(zs,a).
+Taking the maximum overa∈ Ayields
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤ η
+2 max
+a∈A
+Span
+(︁
+r(s, a,·) +γV
+)︁
+≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+29
+
+===== PAGE 30 =====
+Corollary 6.Under theS-rectangular TV uncertainty set, on the good eventΩ n,η, for everyV∈R |S| and
+everys∈ S, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+Proof of Corollary 6.Fixϕ∈∆(A). By Lemma 6, letˆ︁µ a, µa ≥0 be optimizers for the empirical and true
+dual objectives, respectively. Replaceµ a by
+min
+{︃
+µa −min
+y∈S
+µa(y), ϕ(a)z s,a −min
+y∈S
+ϕ(a)zs,a(y)
+}︃
+.
+Then
+ϕ(a)zs,a −µ a = max
+{︃
+ϕ(a)zs,a −µ a + min
+y∈S
+µa(y),min
+y∈S
+ϕ(a)zs,a(y)
+}︃
+.
+The resulting vector is pointwise no smaller than the original one, and its values lie between
+min
+y∈S
+ϕ(a)zs,a(y) and max
+y∈S
+ϕ(a)zs,a(y).
+Thus its expectation does not decrease and its span does not increase. Consequently, an optimizer can be
+chosen such that
+Span(ϕ(a)zs,a −µ a)≤ϕ(a) Span(z s,a).
+The same argument applies toˆ︁µa:
+Span(ϕ(a)zs,a −ˆ︁µa)≤ϕ(a) Span(z s,a).
+On Ωn,η, Lemma 12 gives ⃓⃓⃓ˆ︁T ϕ
+γ (V)(s)− T ϕ
+γ (V)(s)
+⃓⃓⃓
+≤
+∑︂
+a∈A
+dTV
+(︁
+ˆ︁ps,a, ps,a
+)︁
+ϕ(a) Span(zs,a)
+≤ η
+2
+∑︂
+a∈A
+ϕ(a) Span(zs,a)
+≤ η
+2 max
+a∈A
+Span(zs,a).
+Finally, ⃓⃓⃓⃓max
+ϕ∈∆(A)
+ˆ︁T ϕ
+γ (V)(s)−max
+ϕ∈∆(A)
+T ϕ
+γ (V)(s)
+⃓⃓⃓⃓≤max
+ϕ∈∆(A)
+⃓⃓⃓ˆ︁T ϕ
+γ (V)(s)− T ϕ
+γ (V)(s)
+⃓⃓⃓.
+Therefore, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓
+≤ η
+2 max
+a∈A
+Span
+(︁
+r(s, a,·) +γV
+)︁
+≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+Corollary 7.Under theSA-rectangular Wasserstein uncertainty set, on the good eventΩ n,η, for every
+V∈R |S| and everys∈ S, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+Proof of Corollary 7.By Lemma 7and its empirical counterpart,
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓
+≤max
+a∈A
+sup
+λ≥0
+⃓⃓⃓⃓
+(︁
+ˆ︁ps,a −p s,a
+)︁[︃
+inf
+y∈S
+(︁
+zs,a(y) +λρ(·, y) ℓ)︁]︃⃓⃓⃓⃓.
+30
+
+===== PAGE 31 =====
+Sinceρ(x, x) = 0, for everyx∈ Sandλ≥0,
+min
+y∈S
+zs,a(y)≤inf
+y∈S
+(︁
+zs,a(y) +λρ(x, y) ℓ)︁
+≤z s,a(x)≤max
+y∈S
+zs,a(y).
+Hence, by Lemma 12 andd TV(ˆ︁ps,a, ps,a)≤η/2 on Ω n,η,
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓
+≤ η
+2 max
+a∈A
+Span(zs,a)
+≤ η
+2 max
+a∈A
+Span
+(︁
+r(s, a,·) +γV
+)︁
+≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+Corollary 8.Under theS-rectangular Wasserstein uncertainty set, on the good eventΩ n,η, for everyV∈
+R|S| and everys∈ S, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+Proof of Corollary 8.By Lemma 8and its empirical counterpart,
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓
+≤max
+ϕ∈∆(A)
+sup
+λ≥0
+⃓⃓⃓⃓⃓
+∑︂
+a∈A
+(︁
+ˆ︁ps,a −p s,a
+)︁[︃
+inf
+y∈S
+(︁
+ϕ(a)zs,a(y) +λρ(·, y) ℓ)︁]︃⃓⃓⃓⃓⃓
+≤max
+ϕ∈∆(A)
+sup
+λ≥0
+∑︂
+a∈A
+dTV
+(︁
+ˆ︁ps,a, ps,a
+)︁
+Span
+(︃
+inf
+y∈S
+(︁
+ϕ(a)zs,a(y) +λρ(·, y) ℓ)︁)︃
+.
+Sinceρ(x, x) = 0, for everyx∈ S,
+min
+y∈S
+ϕ(a)zs,a(y)≤inf
+y∈S
+(︁
+ϕ(a)zs,a(y) +λρ(x, y) ℓ)︁
+≤ϕ(a)z s,a(x).
+Hence, on Ω n,η, ⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓
+≤ η
+2 max
+ϕ∈∆(A)
+∑︂
+a∈A
+ϕ(a) Span(zs,a)
+≤ η
+2 max
+a∈A
+Span
+(︁
+r(s, a,·) +γV
+)︁
+≤ η
+2
+(︁
+1 + Span(V)
+)︁
+.
+D Empirical DR-DMDP
+This appendix develops the bounds required for the empirical DR-DMDP analysis. We first combine the
+eight perturbation bounds established in Appendix C into a uniform bound for the optimal Bellman operator
+in (3.1) or (3.3). We then control ˆ︁V ∗
+γ −V ∗
+γ using the contraction property and relate Span(V ∗
+γ ) to the robust
+bias span Span(u ∗
+δ).
+31
+
+===== PAGE 32 =====
+Lemma 18.Suppose thatPis a KL-divergence,f k-divergence, TV, or Wasserstein uncertainty set with
+eitherSA-rectangular orS-rectangular structure. Ifη≤1/2, then, onΩ n,η, for everyV∈R |S|,
+⃦⃦⃦ˆ︁T ∗
+γ (V)− T ∗
+γ (V)
+⃦⃦⃦
+∞
+≤4η
+(︁
+1 + Span(V)
+)︁
+.
+Proof.For theSA-rectangular structure, the KL-,f k-divergence-, TV-, and Wasserstein-based bounds are
+given by Corollary 1, Corollary 3, Corollary 5, and Corollary 7, respectively. Hence, for everys∈ S,
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤max
+{︃
+3,4, 1
+2 , 1
+2
+}︃
+η
+(︁
+1 + Span(V)
+)︁
+.
+For theS-rectangular structure, the corresponding bounds follow from Corollary 2, Corollary 4, Corollary 6,
+and Corollary 8, respectively, and yield
+⃓⃓⃓ˆ︁T ∗
+γ (V)(s)− T ∗
+γ (V)(s)
+⃓⃓⃓≤max
+{︃
+3,2, 1
+2 , 1
+2
+}︃
+η
+(︁
+1 + Span(V)
+)︁
+.
+Both displays are bounded by 4η
+(︁
+1 + Span(V)
+)︁
+. Taking the maximum overs∈ Sproves the claim.
+Lemma 19.Suppose thatPis a KL-divergence,f k-divergence, TV, or Wasserstein uncertainty set with
+eitherSA-rectangular orS-rectangular structure. Ifη≤1/2, then, onΩ n,η, for everyγ∈(0,1),
+(1−γ)
+⃦⃦⃦ˆ︁V ∗
+γ −V ∗
+γ
+⃦⃦⃦
+∞
+≤4η
+(︁
+1 + Span(V ∗
+γ )
+)︁
+.
+Proof.For theSA-rectangular empirical operator, forU, V∈R |S|,
+⃓⃓⃓ˆ︁T ∗
+γ (U)(s)− ˆ︁T ∗
+γ (V)(s)
+⃓⃓⃓≤γmax
+a∈A
+sup
+qs,a∈ ˆ︁Ps,a
+|qs,a[U−V]|
+≤γ∥U−V∥ ∞.
+For theS-rectangular empirical operator,
+⃓⃓⃓ˆ︁T ∗
+γ (U)(s)− ˆ︁T ∗
+γ (V)(s)
+⃓⃓⃓
+≤max
+ϕ∈∆(A)
+sup
+qs∈ ˆ︁Ps
+⃓⃓⃓⃓⃓
+∑︂
+a∈A
+qs,a[γϕ(a)(U−V)]
+⃓⃓⃓⃓⃓
+≤γ∥U−V∥ ∞ max
+ϕ∈∆(A)
+sup
+qs∈ ˆ︁Ps
+∑︂
+a∈A
+ϕ(a)qs,a[1]
+=γ∥U−V∥ ∞.
+Thus, under either structure, ˆ︁T ∗
+γ is aγ-contraction in∥ · ∥ ∞. SinceV ∗
+γ and ˆ︁V ∗
+γ are the fixed points ofT ∗
+γ in
+(3.1) or (3.3) and ˆ︁T ∗
+γ , respectively,
+⃦⃦⃦ˆ︁V ∗
+γ −V ∗
+γ
+⃦⃦⃦
+∞
+≤
+⃦⃦⃦ˆ︁T ∗
+γ ( ˆ︁V ∗
+γ )− ˆ︁T ∗
+γ (V ∗
+γ )
+⃦⃦⃦
+∞
++
+⃦⃦⃦ˆ︁T ∗
+γ (V ∗
+γ )− T ∗
+γ (V ∗
+γ )
+⃦⃦⃦
+∞
+≤γ
+⃦⃦⃦ˆ︁V ∗
+γ −V ∗
+γ
+⃦⃦⃦
+∞
++ 4η
+(︁
+1 + Span(V ∗
+γ )
+)︁
+,
+where the last inequality follows from Lemma 18. Rearranging proves the claim.
+Lemma 20.Suppose that(u ∗
+δ, g∗
+δ)solves the optimal average-reward Bellman equation(3.5)with constant
+gain under either theSA-rectangular orS-rectangular structure:
+T ∗(u∗
+δ) =u ∗
+δ +g ∗
+δ1.
+Then, for everyγ∈(0,1),
+Span(V ∗
+γ )≤2 Span(u ∗
+δ).
+32
+
+===== PAGE 33 =====
+Proof.This extends the comparison argument in Wang and Si [2, Theorem 4] fromr(s, a) tor(s, a, s ′). By
+additive homogeneity, normalizeu ∗
+δ so that
+min
+s∈S
+u∗
+δ(s) = 0,0≤u ∗
+δ(s)≤Span(u ∗
+δ).
+Define
+V γ := g∗
+δ
+1−γ 1+u ∗
+δ, V γ := V γ −Span(u ∗
+δ)1.
+Sinceγu ∗
+δ ≤u ∗
+δ, the operator definitions (3.1)–(3.4) and the constant-gain equation (3.5) give
+T ∗
+γ (V γ) = γg ∗
+δ
+1−γ 1+T ∗
+γ (u∗
+δ)
+≤ γg ∗
+δ
+1−γ 1+T ∗(u∗
+δ)
+= V γ.
+Also,
+γu∗
+δ + (1−γ) Span(u ∗
+δ)1≥u ∗
+δ,
+so
+T ∗
+γ (V γ) =
+(︃γg ∗
+δ
+1−γ −γSpan(u ∗
+δ)
+)︃
+1+T ∗
+γ (u∗
+δ)
+≥
+(︃γg ∗
+δ
+1−γ −γSpan(u ∗
+δ)
+)︃
+1+T ∗(u∗
+δ)−(1−γ) Span(u ∗
+δ)1
+=V γ.
+V γ ≤ T ∗
+γ (V γ)≤(T ∗
+γ )2(V γ)≤ · · · ≤(T ∗
+γ )k(V γ),
+V γ ≥ T ∗
+γ (V γ)≥(T ∗
+γ )2(V γ)≥ · · · ≥(T ∗
+γ )k(V γ).
+Theγ-contraction property of the discounted operator in (3.1) or (3.3) gives
+⃦⃦(T ∗
+γ )k(V γ)−V ∗
+γ
+⃦⃦
+∞ ≤γ k ⃦⃦V γ −V ∗
+γ
+⃦⃦
+∞ − − − − →
+k→∞
+0,
+⃦⃦(T ∗
+γ )k(V γ)−V ∗
+γ
+⃦⃦
+∞ ≤γ k ⃦⃦V γ −V ∗
+γ
+⃦⃦
+∞ − − − − →
+k→∞
+0.
+Thus,
+V γ ≤V ∗
+γ ≤ V γ.
+Span(V ∗
+γ )≤max
+s∈S
+V γ(s)−min
+s∈S
+V γ(s)
+= 2 Span(u∗
+δ).
+Remark.A similar bound appears in the proof of Theorem 4 in Wang and Si [2], where the reward is
+of the formr(s, a). Since our rewards depend on the realized next state, we provide the proof above for
+completeness.
+E Empirical DR-AMDP
+This appendix connects the optimal discounted valueV ∗
+γ with the optimal constant gaing ∗
+δ. The main result
+is Lemma 24, which bounds
+⃦⃦(1−γ)V ∗
+γ −g ∗
+δ1
+⃦⃦
+∞ in terms of (1−γ) Span(u ∗
+δ). For completeness, we first
+establish three intermediate results. Lemma 21 boundsT ∗(V ∗
+γ )−V ∗
+γ using the minimum and maximum of
+V ∗
+γ . Lemma 22 shows the property ofT ∗ in (3.2) or (3.4), and Lemma 23 boundsg ∗
+δ by the minimum and
+maximum ofT ∗(V)−V. Together with Lemma 20, these results yield the bound in Lemma 24.
+33
+
+===== PAGE 34 =====
+Lemma 21.Let
+m:= min
+s∈S
+V ∗
+γ (s), M:= max
+s∈S
+V ∗
+γ (s).
+Under either theSA-rectangular orS-rectangular structure,
+V ∗
+γ + (1−γ)m1≤ T ∗(V ∗
+γ )≤V ∗
+γ + (1−γ)M1.
+Proof.For theSA-rectangular structure, for everys∈ S,a∈ A, andq s,a ∈ P s,a,
+m≤q s,a[V ∗
+γ ]≤M.
+Hence
+qs,a[r(s, a,·) +γV ∗
+γ ] + (1−γ)m≤q s,a[r(s, a,·) +V ∗
+γ ]
+≤q s,a[r(s, a,·) +γV ∗
+γ ] + (1−γ)M.
+Taking the infimum overq s,a ∈ P s,a and then the maximum overa∈ Ayields, by the operator defini-
+tions (3.1) and (3.2),
+T ∗
+γ (V ∗
+γ )(s) + (1−γ)m≤ T ∗(V ∗
+γ )(s)≤ T ∗
+γ (V ∗
+γ )(s) + (1−γ)M.
+For theS-rectangular structure, for everyϕ∈∆(A) andq s ∈ P s,
+m≤
+∑︂
+a∈A
+qs,a[ϕ(a)V ∗
+γ ]≤M.
+Consequently, ∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +γV ∗
+γ )] + (1−γ)m
+≤
+∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +V ∗
+γ )]
+≤
+∑︂
+a∈A
+qs,a[ϕ(a)(r(s, a,·) +γV ∗
+γ )] + (1−γ)M.
+Taking the infimum overq s ∈ P s and the maximum overϕ∈∆(A) gives the same display using the operator
+definitions (3.3) and (3.4). SinceV ∗
+γ =T ∗
+γ (V ∗
+γ ), the claim follows.
+Lemma 22.LetV∈R |S|. Under either theSA-rectangular orS-rectangular structure, if
+C11≤ T ∗(V)−V≤C 21,
+then, for everyn∈N,
+nC11≤
+(︁
+T ∗)︁n
+(V)−V≤nC 21.
+Proof.Under both structures, the operator definitions (3.2) and (3.4) give
+U≤W=⇒ T ∗(U)≤ T ∗(W),T ∗(W+c1) =T ∗(W) +c1.
+The termr(s, a,·) is unchanged in both relations. The assertion holds forn= 1. If it holds forn, then
+(︁
+T ∗)︁n+1
+(V) =T ∗(︁(︁
+T ∗)︁n
+(V)
+)︁
+≤ T ∗(V+nC 21)
+=T ∗(V) +nC 21
+≤V+ (n+ 1)C 21,
+and (︁
+T ∗)︁n+1
+(V) =T ∗(︁(︁
+T ∗)︁n
+(V)
+)︁
+≥ T ∗(V+nC 11)
+=T ∗(V) +nC 11
+≥V+ (n+ 1)C 11.
+Induction completes the proof.
+34
+
+===== PAGE 35 =====
+Lemma 23.Suppose that(u ∗
+δ, g∗
+δ)solves the optimal average-reward Bellman equation(3.5)with constant
+gain under either theSA-rectangular orS-rectangular structure:
+T ∗(u∗
+δ) =u ∗
+δ +g ∗
+δ1.
+Then, for everyV∈R |S|,
+min
+s∈S
+{T ∗(V)(s)−V(s)} ≤g ∗
+δ ≤max
+s∈S
+{T ∗(V)(s)−V(s)}.
+Proof.Let
+C1 := min
+s∈S
+{T ∗(V)(s)−V(s)}, C 2 := max
+s∈S
+{T ∗(V)(s)−V(s)}.
+By Lemma 22,
+nC11≤
+(︁
+T ∗)︁n
+(V)−V≤nC 21.
+Set
+B1 := min
+s∈S
+(︁
+V(s)−u ∗
+δ(s)
+)︁
+, B 2 := max
+s∈S
+(︁
+V(s)−u ∗
+δ(s)
+)︁
+.
+Then, using the constant-gain equation (3.5),
+u∗
+δ +B 11≤V≤u ∗
+δ +B 21,
+(︁
+T ∗)︁n
+(u∗
+δ) =u ∗
+δ +ng ∗
+δ1.
+By monotonicity and additive homogeneity,
+u∗
+δ + (ng∗
+δ +B 1)1≤
+(︁
+T ∗)︁n
+(V)≤u ∗
+δ + (ng∗
+δ +B 2)1.
+Thus,
+ng∗
+δ1−(B 2 −B 1)1≤
+(︁
+T ∗)︁n
+(V)−V≤ng ∗
+δ1+ (B 2 −B 1)1.
+Combining the two displays gives
+C1 ≤g ∗
+δ + B2 −B 1
+n , g ∗
+δ − B2 −B 1
+n ≤C 2.
+Lettingn→ ∞proves the claim.
+Lemma 24.Suppose that(u ∗
+δ, g∗
+δ)solves the optimal average-reward Bellman equation(3.5)with constant
+gain under either theSA-rectangular orS-rectangular structure. Then, for everyγ∈(0,1),
+⃦⃦(1−γ)V ∗
+γ −g ∗
+δ1
+⃦⃦
+∞ ≤2(1−γ) Span(u ∗
+δ).
+Proof.Let
+m:= min
+s∈S
+V ∗
+γ (s), M:= max
+s∈S
+V ∗
+γ (s).
+By Lemma 21 and Lemma 23,
+(1−γ)m≤min
+s∈S
+{︁
+T ∗(V ∗
+γ )(s)−V ∗
+γ (s)
+}︁
+≤g ∗
+δ ≤max
+s∈S
+{︁
+T ∗(V ∗
+γ )(s)−V ∗
+γ (s)
+}︁
+≤(1−γ)M.
+Thus,
+m≤ g∗
+δ
+1−γ ≤M,
+and hence ⃦⃦(1−γ)V ∗
+γ −g ∗
+δ1
+⃦⃦
+∞ = (1−γ) max
+s∈S
+⃓⃓⃓⃓V ∗
+γ (s)− g∗
+δ
+1−γ
+⃓⃓⃓⃓
+≤(1−γ)(M−m)
+= (1−γ) Span(V ∗
+γ ).
+The second inequality follows from Lemma 20.
+35
+
+===== PAGE 36 =====
+F Main Results
+We finally finish our preparation and now prove the four main theorems stated in Section 4.
+Proof of Theorem 1.Letηbe chosen as in Proposition 4. The sample-size condition implies
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+≤ 1
+4 ,
+and hence
+η≤
+(︃1
+12 +
+√
+2
+)︃√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+< 1
+2 .
+On Ωn,η, Lemma 19 and Lemma 20 give
+(1−γ)
+⃦⃦⃦ˆ︁V ∗
+γ −V ∗
+γ
+⃦⃦⃦
+∞
+≤4η
+(︁
+1 + Span(V ∗
+γ )
+)︁
+≤4η
+(︁
+1 + 2 Span(u∗
+δ)
+)︁
+≤12ηmax{1,Span(u ∗
+δ)}
+≤18
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+max{1,Span(u ∗
+δ)}.
+SinceP(Ω n,η)≥1−βby Proposition 4, dividing by 1−γproves the claim.
+Proof of Theorem 2.Since 1−γ n = 1/√n,
+⃦⃦⃦⃦
+1√n
+ˆ︁V ∗
+γn −g ∗
+δ1
+⃦⃦⃦⃦
+∞
+≤(1−γ n)
+⃦⃦⃦ˆ︁V ∗
+γn −V ∗
+γn
+⃦⃦⃦
+∞
++
+⃦⃦(1−γ n)V ∗
+γn −g ∗
+δ1
+⃦⃦
+∞ .
+By Theorem 1 and Lemma 24, on Ω n,η,
+⃦⃦⃦⃦
+1√n
+ˆ︁V ∗
+γn −g ∗
+δ1
+⃦⃦⃦⃦
+∞
+≤18
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+max{1,Span(u ∗
+δ)}
++ 2√n Span(u∗
+δ).
+If|S|= 1, then Span(u ∗
+δ) = 0. If|S| ≥2, then
+1√n ≤
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+.
+Therefore, in either case,
+2√n Span(u∗
+δ)≤2
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+max{1,Span(u ∗
+δ)}.
+Thus, ⃦⃦⃦⃦
+1√n
+ˆ︁V ∗
+γn −g ∗
+δ1
+⃦⃦⃦⃦
+∞
+≤20
+√︄
+1
+np∧
+log
+(︃2|S|2|A|
+β
+)︃
+max{1,Span(u ∗
+δ)}.
+Together withP(Ω n,η)≥1−β, this proves the claim.
+36
+
+===== PAGE 37 =====
+Proof of Theorem 3.Fixγ∈(0,1), writeV=V ∗
+γ , and let
+s+ ∈arg max
+s∈S
+V(s), s − ∈arg min
+s∈S
+V(s).
+Sincer(s, a, s ′)∈[0,1], theSA-rectangular andS-rectangular operators (3.1) and (3.3) both give
+V(s −) =T ∗
+γ (V)(s −)≥γV(s −),(1−γ)V(s −)≥0.
+Case 1: TV uncertainty sets.The uncertainty sets are compact and the Bellman objectives in (3.1) and (3.3)
+are continuous; hence the outer maximum and inner infimum are attained. Choosea + ∈ Aandϕ + ∈∆(A)
+attaining the respectiveSA-rectangular andS-rectangular maxima ats +. Set
+qs+,a = (1−δ)p s+,a +δ1{·=s −}.
+Then, for everya∈ A,
+dTV(qs+,a, ps+,a) = δ
+2
+⃦⃦1{·=s −} −p s+,a
+⃦⃦
+1
+=δ
+(︁
+1−p s+,a(s−)
+)︁
+≤δ,
+qs+,a[V] = (1−δ)p s+,a[V] +δV(s −)
+≤(1−δ)V(s +) +δV(s −).
+Sinceq s+,a+ ∈ P s+,a+, the operator definition (3.1) gives
+V(s +) = inf
+q∈Ps+ ,a+
+q[r(s+, a+,·) +γV]
+≤q s+,a+[r(s+, a+,·) +γV]
+≤1 +γ
+(︁
+(1−δ)V(s +) +δV(s −)
+)︁
+.
+For theS-rectangular structure, ∑︂
+a∈A
+dTV(qs+,a, ps+,a)≤ |A|δ,
+so (qs+,a)a∈A ∈ P s+. Therefore, the operator definition (3.3) gives
+V(s +) = inf
+qs∈Ps+
+∑︂
+a∈A
+qs,a [ϕ+(a)(r(s+, a,·) +γV)]
+≤
+∑︂
+a∈A
+qs+,a [ϕ+(a)(r(s+, a,·) +γV)]
+≤1 +γ
+∑︂
+a∈A
+ϕ+(a)qs+,a[V]
+≤1 +γ
+(︁
+(1−δ)V(s +) +δV(s −)
+)︁
+.
+Thus, under either structure,
+Span(V ∗
+γ ) =V(s +)−V(s −)
+≤1 +γ(1−δ)V(s +) + (γδ−1)V(s −)
+= 1 +γ(1−δ) Span(V ∗
+γ )−(1−γ)V(s −)
+≤1 +γ(1−δ) Span(V ∗
+γ ),
+and hence
+Span(V ∗
+γ )≤ 1
+1−γ(1−δ) ≤ 1
+δ .
+Case 2: Wasserstein uncertainty sets.Again, the uncertainty sets are compact and the Bellman objectives
+in (3.1) and (3.3) are continuous, so the outer maximum and inner infimum are attained. Choosea + and
+ϕ+ attaining the respective maxima ats +. Let
+α=
+(︂c
+δ
+)︂−ℓ
+, q s+,a = (1−α)p s+,a +α1{·=s −}.
+37
+
+===== PAGE 38 =====
+Coupling the mass (1−α)p s+,a with itself and transporting the remaining mass tos − gives
+Wℓ(qs+,a, ps+,a)ℓ ≤αc ℓ =δ ℓ, q s+,a[V]≤(1−α)V(s +) +αV(s −).
+Thusq s+,a+ ∈ P s+,a+ in theSA-rectangular case and (q s+,a)a∈A ∈ P s+ in theS-rectangular case, since
+∑︂
+a∈A
+Wℓ(qs+,a, ps+,a)ℓ ≤ |A|δ ℓ.
+Thus, in theSA-rectangular case, the operator definition (3.1) gives
+V(s +) = inf
+q∈Ps+ ,a+
+q[r(s+, a+,·) +γV]
+≤q s+,a+[r(s+, a+,·) +γV]
+≤1 +γ
+(︁
+(1−α)V(s +) +αV(s −)
+)︁
+.
+In theS-rectangular case, the operator definition (3.3) gives
+V(s +) = inf
+qs∈Ps+
+∑︂
+a∈A
+qs,a [ϕ+(a)(r(s+, a,·) +γV)]
+≤
+∑︂
+a∈A
+qs+,a [ϕ+(a)(r(s+, a,·) +γV)]
+≤1 +γ
+(︁
+(1−α)V(s +) +αV(s −)
+)︁
+.
+Consequently,
+Span(V ∗
+γ )≤1 +γ(1−α) Span(V ∗
+γ )
+≤ 1
+1−γ(1−α) ≤
+(︂c
+δ
+)︂ℓ
+.
+Applying the normalization and convergent-subsequence argument from the proof of Proposition 3 to these
+uniform bounds, the bias can be chosen so that
+Span(u∗
+δ)≤ 1
+δ for TV,Span(u ∗
+δ)≤
+(︂c
+δ
+)︂ℓ
+for Wasserstein.
+Substituting these bounds into Theorem 2 under its stated sample-size condition proves the stated inequal-
+ities.
+Remark.The span bounds used above are attained. LetS={s +, s−},A={a}, andr(s +, a,·) = 1,
+r(s−, a,·) = 0. For TV uncertainty, take
+ps+,a =1{·=s +}, p s−,a =δ1{·=s +}+ (1−δ)1{·=s −}.
+At radiusδ, the minimizing kernels are
+qs+,a = (1−δ)1{·=s +}+δ1{·=s −}, q s−,a =1{·=s −},
+which yieldg ∗
+δ = 0,u ∗
+δ(s−) = 0, andu ∗
+δ(s+) = 1/δ.
+For Wasserstein uncertainty, letρ(s +, s−) =c,α= (δ/c) ℓ, and take
+ps+,a =1{·=s +}, p s−,a =α1{·=s +}+ (1−α)1{·=s −}.
+The minimizing kernels are
+qs+,a = (1−α)1{·=s +}+α1{·=s −}, q s−,a =1{·=s −},
+and satisfyW ℓ(qs,a, ps,a)ℓ =αc ℓ =δ ℓ. Thusg ∗
+δ = 0,u ∗
+δ(s−) = 0, and
+u∗
+δ(s+) = 1
+α =
+(︂c
+δ
+)︂ℓ
+.
+38
+
+===== PAGE 39 =====
+Proof of Theorem 4.ForSA-rectangular uncertainty, the coordinatewise arguments of Chen et al. [1, Propo-
+sition B.1] for KL divergence and Chen et al. [1, Lemma E.1] forf k divergence show that the stated radius
+conditions imply
+ps,a(s′)>0 =⇒q s,a(s′)≥ 1
+2 ps,a(s′)≥ 1
+2 p∧.
+ForS-rectangular uncertainty, each nonnegative action-wise divergence is at most|A|δ, so the same argument
+applies under the corresponding stated radius. Sinceq s,a ≪p s,a, every feasible row has the same support as
+its nominal row.
+Fix an arbitrary solution (u ∗
+δ, g∗
+δ) of (3.5). ForSA-rectangular uncertainty, choose a minimizing rowq s,a in
+(3.2) for every (s, a). ForS-rectangular uncertainty, compactness and Lemma 10 give, for everys∈ S,
+qs ∈arg min
+qs∈Ps
+max
+ϕ∈∆(A)
+∑︂
+a∈A
+qs,a
+[︁
+ϕ(a)
+(︁
+r(s, a,·) +u ∗
+δ
+)︁]︁
+.
+Since the objective is linear inϕ,
+max
+ϕ∈∆(A)
+∑︂
+a∈A
+qs,a
+[︁
+ϕ(a)
+(︁
+r(s, a,·) +u ∗
+δ
+)︁]︁
+= max
+a∈A
+qs,a[r(s, a,·) +u ∗
+δ].
+Thus, by the average-reward operator definitions (3.2) and (3.4), under either structure, the worst-case
+transition kernelQ∈ Psatisfies
+u∗
+δ(s) +g ∗
+δ = max
+a∈A
+qs,a[r(s, a,·) +u ∗
+δ], s∈ S.
+By Proposition 1,Qis weakly communicating; letCdenote its communicating set. Every positive coordinate
+ofQis at leastp ∧/2.
+Let
+s+ ∈arg max
+s∈S
+u∗
+δ(s), s − ∈arg min
+s∈S
+u∗
+δ(s).
+The fixed-kernel Bellman equation gives
+u∗
+δ(s−) +g ∗
+δ ≥u ∗
+δ(s−), u ∗
+δ(s+) +g ∗
+δ ≤u ∗
+δ(s+) + 1,
+so 0≤g ∗
+δ ≤1.
+Lety∈C. Weak communication yields a deterministic stationary policyπunder whichyis reached almost
+surely from every state. Define
+τy := inf{t≥0 :S t =y}, M:= max
+s∈S
+Eπ,Q
+s [τy].
+Chooses 0 attainingMand a simple positive-probability path underπ,
+s0, s1, . . . , sm =y, m≤ |S| −1.
+For 0≤i < m,
+Eπ,Q
+si [τy]≤1 +q si,π(si)(si+1)Eπ,Q
+si+1[τy]
++
+(︁
+1−q si,π(si)(si+1)
+)︁
+M,
+whereq si,π(si)(si+1)≥p ∧/2. Rearranging the casei= 0 and applying induction along the path gives
+M≤
+i∑︂
+j=1
+(︃2
+p∧
+)︃j
++E π,Q
+si [τy],1≤i≤m.
+Settingi=myields
+max
+s∈S
+Eπ,Q
+s [τy]≤
+|S|−1∑︂
+j=1
+(︃2
+p∧
+)︃j
+= 2
+2−p ∧
+[︄(︃2
+p∧
+)︃|S|−1
+−1
+]︄
+.
+39
+
+===== PAGE 40 =====
+The identical argument applies to the first entrance time ofC, with the terminal state replaced by the target
+setC.
+Let
+y+ ∈arg max
+y∈C
+u∗
+δ(y), τ C := inf{t≥0 :S t ∈C}, τ y+ := inf{t≥0 :S t =y +}.
+Letπ ∗ be a deterministic greedy policy for the fixed-kernel Bellman equation, and letπbe a deterministic
+stationary policy under whichy + is reached almost surely from every state. Applying the Bellman equality
+underπ ∗ up toτ C and the Bellman inequality underπup toτ y+ gives
+u∗
+δ(s+) =E π∗,Q
+s+
+[︄τC −1∑︂
+t=0
+(︁
+r(St, At, St+1)−g ∗
+δ
+)︁
++u ∗
+δ(SτC)
+]︄
+≤u ∗
+δ(y+) + (1−g ∗
+δ)Eπ∗,Q
+s+ [τC],
+u∗
+δ(s−)≥E π,Q
+s−
+⎡
+⎣
+τy+ −1∑︂
+t=0
+(︁
+r(St, At, St+1)−g ∗
+δ
+)︁
++u ∗
+δ(y+)
+⎤
+⎦
+≥u ∗
+δ(y+)−g ∗
+δ Eπ,Q
+s− [τy+].
+The stopped relations follow by truncation, since both hitting times have finite expectation. Therefore,
+Span(u∗
+δ)≤(1−g ∗
+δ)Eπ∗,Q
+s+ [τC] +g ∗
+δ Eπ,Q
+s− [τy+]
+≤ 2
+2−p ∧
+[︄(︃2
+p∧
+)︃|S|−1
+−1
+]︄
+.
+Since
+max{1,Span(u ∗
+δ)} ≤max
+{︄
+1, 2
+2−p ∧
+[︄(︃2
+p∧
+)︃|S|−1
+−1
+]︄}︄
+substitution into Theorem 2 gives the stated error bound.
+For the example in the subsequent remark, fix 0< p ∧ ≤ 1
+2 and let
+S={S 1, S2, . . . , S|S| },A={a},
+and define
+pS1,a =1{·=S 1}, p Si,a =p ∧1{·=S i−1}+ (1−p ∧)1{·=S |S| },2≤i≤ |S|,
+with
+r(S1, a,·) = 1, r(S i, a,·) = 0,2≤i≤ |S|.
+The unique communicating class is{S 1}, whileS 2, . . . , S|S| are transient under the unique policy.
+For every sufficiently small positiveδ, letq S2,a(S1) be the smallest feasible probability assigned toS 1. Then
+1
+2 p∧ ≤q S2,a(S1)≤p ∧, q Si,a(Si−1) =q S2,a(S1),2≤i≤ |S|.
+Normalizeu ∗
+δ(S|S|) = 0. The constant-gain equation (3.5) atS 1 givesg ∗
+δ = 1. Starting fromi=|S|and
+proceeding backward,u ∗
+δ(Si)≥0 implies
+1 +u ∗
+δ(Si) =q Si,a(Si−1)u∗
+δ(Si−1)>0.
+Thusu ∗
+δ(Si−1)>0, and the minimizing row uses the smallest feasibleq Si,a(Si−1). Hence
+u∗
+δ(Si−1) = 1 +u ∗
+δ(Si)
+qSi,a(Si−1) ,2≤i≤ |S|.
+40
+
+===== PAGE 41 =====
+Consequently,
+u∗
+δ(Si) =
+|S|−i∑︂
+j=1
+1
+(︁
+qS2,a(S1)
+)︁j ,1≤i≤ |S| −1.
+The constant-gain equation (3.5) atS 1 uniquely determinesg ∗
+δ, and the displayed backward recursion
+uniquely determines the normalized bias. Thus all solutions differ only by an additive constant and have the
+same span. Therefore,
+Span(u∗
+δ) =
+|S|−1∑︂
+j=1
+1
+(︁
+qS2,a(S1)
+)︁j
+≥
+|S|−1∑︂
+j=1
+(︃1
+p∧
+)︃j
+= p−(|S|−1)
+∧ −1
+1−p ∧
+.
+41
