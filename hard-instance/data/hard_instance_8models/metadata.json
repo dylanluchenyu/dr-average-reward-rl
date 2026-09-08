@@ -1,0 +1,189 @@
+{
+  "checks": {
+    "all_cells_have_requested_replicates": true,
+    "max_average_residual": 2.3245294578089215e-16,
+    "max_discounted_residual": 2.842170943040401e-14,
+    "slope_target_passed": 24,
+    "slope_target_total": 24
+  },
+  "config": {
+    "estimator": {
+      "error": "||(1-gamma_n) Vhat_gamma_n^* - g_delta^* 1||_infinity",
+      "gamma": "1 - n^(-1/2)"
+    },
+    "experiment_name": "hard_instance_8models_p_sweep",
+    "hard_instance": {
+      "actions": 2,
+      "p_values": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "reward": "r(0,a,next)=1; r(1,a,next)=0",
+      "states": 2
+    },
+    "models": {
+      "s_fk": {
+        "k": 2.0,
+        "radius": 0.1
+      },
+      "s_kl": {
+        "radius": 0.1
+      },
+      "s_tv": {
+        "radius": 0.1
+      },
+      "s_wasserstein": {
+        "order": 2.0,
+        "radius": 0.1
+      },
+      "sa_fk": {
+        "k": 2.0,
+        "radius": 0.1
+      },
+      "sa_kl": {
+        "radius": 0.1
+      },
+      "sa_tv": {
+        "radius": 0.1
+      },
+      "sa_wasserstein": {
+        "order": 2.0,
+        "radius": 0.1
+      }
+    },
+    "sampling": {
+      "base_seed": 20260828,
+      "independent_multinomial_per_state_action": true,
+      "n_values": [
+        10,
+        16,
+        26,
+        43,
+        70,
+        113,
+        183,
+        298,
+        483,
+        785,
+        1274,
+        2069,
+        3360,
+        5456,
+        8859,
+        14384,
+        23357,
+        37927,
+        61585,
+        100000
+      ],
+      "replicates": 30,
+      "shared_kernel_across_models": true,
+      "smoothing": false,
+      "workers": 8
+    },
+    "statistics": {
+      "bootstrap_samples": 2000,
+      "fit_min_n": 1000,
+      "interval": "percentile bootstrap 95% CI for the mean",
+      "slope_target": [
+        -0.6,
+        -0.4
+      ]
+    }
+  },
+  "config_file": "/Users/luchenyu/Project/Numerical Experiments/Lu/config.json",
+  "created_utc": "2026-09-07T09:10:44.942923+00:00",
+  "duration_seconds": 3.4107958339736797,
+  "environment": {
+    "matplotlib": "3.8.4",
+    "numpy": "1.26.4",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.15",
+    "scipy": "1.11.4"
+  },
+  "git_commit": null,
+  "model_specs": [
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "sa_kl",
+      "radius": 0.1,
+      "rectangularity": "SA",
+      "uncertainty": "kl",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "sa_fk",
+      "radius": 0.1,
+      "rectangularity": "SA",
+      "uncertainty": "fk",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "sa_tv",
+      "radius": 0.1,
+      "rectangularity": "SA",
+      "uncertainty": "tv",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "sa_wasserstein",
+      "radius": 0.1,
+      "rectangularity": "SA",
+      "uncertainty": "wasserstein",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "s_kl",
+      "radius": 0.1,
+      "rectangularity": "S",
+      "uncertainty": "kl",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "s_fk",
+      "radius": 0.1,
+      "rectangularity": "S",
+      "uncertainty": "fk",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "s_tv",
+      "radius": 0.1,
+      "rectangularity": "S",
+      "uncertainty": "tv",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "s_wasserstein",
+      "radius": 0.1,
+      "rectangularity": "S",
+      "uncertainty": "wasserstein",
+      "wasserstein_order": 2.0
+    }
+  ],
+  "rows": {
+    "raw_results": 14400,
+    "sampled_kernels": 1800,
+    "slope_results": 24,
+    "summary_results": 480
+  },
+  "status": "completed",
+  "total_generated_transitions": 93707280,
+  "workers": 8
+}
