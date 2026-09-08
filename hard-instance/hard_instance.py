@@ -23,7 +23,7 @@ class HardInstance:
     本实验中可自由配置的维度。
     """
 
-    # p 是从一个状态切换到另一个状态的概率，正式实验比较 0.1/0.5/0.9。
+    # p 是从一个状态切换到另一个状态的概率，正式实验比较 0.1/0.3/0.9。
     transition_probability: float = 0.1
     n_states: int = 2
     n_actions: int = 2

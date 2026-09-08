@@ -1,11 +1,3 @@
-"""固定的 Garnet 风格环境：本项目按 Wang 等的文字描述独立实现。
-
-来源：https://arxiv.org/html/2301.00858#S5（没有找到已确认、许可可复用的作者源码）。
-原文没有给出精确生成程序；这里把 uniform 明确为概率单纯形上的均匀分布，
-并将其 Gaussian state-action reward 扩展为本文的 transition-dependent R。
-所有具体化选择见仓库 README；不是原作者实验的完整复现。
-"""
-
 from __future__ import annotations
 
 import numpy as np

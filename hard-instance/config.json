@@ -1,18 +1,18 @@
 {
   "experiment_name": "hard_instance_8models_p_sweep",
   "hard_instance": {
-    "p_values": [0.1, 0.3, 0.9],
+    "p_values": [0.1, 0.5, 0.9],
     "states": 2,
     "actions": 2,
     "reward": "r(0,a,next)=1; r(1,a,next)=0"
   },
   "models": {
-    "sa_kl": {"radius": 0.1},
-    "sa_fk": {"radius": 0.1, "k": 2.0},
+    "sa_kl": {"radius": 0.01},
+    "sa_fk": {"radius": 0.01, "k": 2.0},
     "sa_tv": {"radius": 0.1},
     "sa_wasserstein": {"radius": 0.1, "order": 2.0},
-    "s_kl": {"radius": 0.1},
-    "s_fk": {"radius": 0.1, "k": 2.0},
+    "s_kl": {"radius": 0.01},
+    "s_fk": {"radius": 0.01, "k": 2.0},
     "s_tv": {"radius": 0.1},
     "s_wasserstein": {"radius": 0.1, "order": 2.0}
   },
