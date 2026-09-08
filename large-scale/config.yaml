@@ -2,12 +2,12 @@
   "description": "JSON-compatible YAML; no additional YAML dependency",
   "environment": {"states": 20, "actions": 30, "instance_seed": 20260828},
   "models": {
-    "sa_kl": {"radius": 0.01},
-    "sa_fk": {"radius": 0.01, "k": 2},
+    "sa_kl": {"radius_fraction_of_assumption_bound": 0.5},
+    "sa_fk": {"radius_fraction_of_assumption_bound": 0.5, "k": 2},
     "sa_tv": {"radius": 0.1},
     "sa_wasserstein": {"radius": 0.1},
-    "s_kl": {"radius": 0.01},
-    "s_fk": {"radius": 0.01, "k": 2},
+    "s_kl": {"radius_fraction_of_assumption_bound": 0.5},
+    "s_fk": {"radius_fraction_of_assumption_bound": 0.5, "k": 2},
     "s_tv": {"radius": 0.1},
     "s_wasserstein": {"radius": 0.1}
   },

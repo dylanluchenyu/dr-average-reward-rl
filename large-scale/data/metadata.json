@@ -9,10 +9,10 @@
     "models": {
       "s_fk": {
         "k": 2,
-        "radius": 0.01
+        "radius_fraction_of_assumption_bound": 0.5
       },
       "s_kl": {
-        "radius": 0.01
+        "radius_fraction_of_assumption_bound": 0.5
       },
       "s_tv": {
         "radius": 0.1
@@ -22,10 +22,10 @@
       },
       "sa_fk": {
         "k": 2,
-        "radius": 0.01
+        "radius_fraction_of_assumption_bound": 0.5
       },
       "sa_kl": {
-        "radius": 0.01
+        "radius_fraction_of_assumption_bound": 0.5
       },
       "sa_tv": {
         "radius": 0.1
@@ -89,7 +89,7 @@
       "bootstrap_samples": 2000
     }
   },
-  "created_utc": "2026-09-08T08:42:17.622895+00:00",
+  "created_utc": "2026-09-08T12:53:19.732800+00:00",
   "dependencies": {
     "matplotlib": "3.8.4",
     "numpy": "1.26.4",
@@ -97,22 +97,22 @@
     "python": "3.11.15",
     "scipy": "1.11.4"
   },
-  "duration_seconds": 746.9816753749619,
+  "duration_seconds": 201.73370300000533,
   "error_definition": "max_s |(1-gamma)*V_hat[s] - population_gain|; then mean over independent trials",
   "fit_line": "ordinary least-squares fit of log(mean error) on log(n); slope displayed in the graph",
-  "git_commit": "7dd165b083a2a01cacb5e016d128713b64b34d52",
+  "git_commit": "0ba4f2b628fca6c9d58ebca548eda65c13764568",
   "independent_kernels": 600,
   "instance_sha256": "26ed401cdcac2865009d37326b8a007bb36d7a3a46e6730d5ad26dbcef605d9a",
   "interval": "pointwise percentile bootstrap 95% CI for trial mean; retained in data but not displayed",
-  "max_discounted_residual": 9.998464949903797e-10,
-  "max_oracle_gap": 9.000278300419495e-11,
+  "max_discounted_residual": 9.995764170318548e-10,
+  "max_oracle_gap": 8.996392519833307e-11,
   "mode": "formal",
   "model_specs": [
     {
       "f_k": 2.0,
       "ground_distance": 1.0,
       "name": "sa_kl",
-      "radius": 0.01,
+      "radius": 3.2748865441910323e-06,
       "rectangularity": "SA",
       "uncertainty": "kl",
       "wasserstein_order": 2.0
@@ -121,7 +121,7 @@
       "f_k": 2.0,
       "ground_distance": 1.0,
       "name": "sa_fk",
-      "radius": 0.01,
+      "radius": 1.637437909666285e-06,
       "rectangularity": "SA",
       "uncertainty": "fk",
       "wasserstein_order": 2.0
@@ -148,7 +148,7 @@
       "f_k": 2.0,
       "ground_distance": 1.0,
       "name": "s_kl",
-      "radius": 0.01,
+      "radius": 1.0916288480636774e-07,
       "rectangularity": "S",
       "uncertainty": "kl",
       "wasserstein_order": 2.0
@@ -157,7 +157,7 @@
       "f_k": 2.0,
       "ground_distance": 1.0,
       "name": "s_fk",
-      "radius": 0.01,
+      "radius": 5.458126365554283e-08,
       "rectangularity": "S",
       "uncertainty": "fk",
       "wasserstein_order": 2.0
@@ -191,7 +191,7 @@
     "hard-instance/hard_instance.py": "267dbefe32f62bdb96925b7d458ede90824d09762cfff6d1e7725fdfeae1a746",
     "hard-instance/statistics_helpers.py": "844ad7628646aa513d0c27b1f2f87a82ae628c6b4a39752d041455d4e7d1314b",
     "large-scale/garnet.py": "3f313bb558aed43631427c1bc9c19df83470ae6fe151b3e24c2cd4534c21bafc",
-    "large-scale/run.py": "f7604c8c439baac74c062c51a023848b979344f74b2ac640077e9755b590f137"
+    "large-scale/run.py": "858a02f3b2cf3fce817e6e4b495b6dcc963c7e804e1a7b6eaf3149b8bffc9a83"
   },
   "status": "completed",
   "summary_rows": 240,

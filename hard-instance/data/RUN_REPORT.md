@@ -2,7 +2,7 @@
 
 - Origin Skill: experiment-agent
 - Origin Mode: run
-- Origin Date: 2026-09-08T07:37:30.677827+00:00
+- Origin Date: 2026-09-08T12:53:50.629707+00:00
 - Verification Status: RUN COMPLETED; independent checks are recorded separately
 - Version Label: hard_instance_8models_v1
 
@@ -12,7 +12,7 @@
 - **Type**: simulation
 - **Status**: completed
 - **Command**: `python run.py`
-- **Duration**: 4.057 seconds
+- **Duration**: 3.984 seconds
 - **Rows**: 14400 raw results; 1800 independently sampled kernels
 - **Failures**: 0
 - **Maximum discounted residual**: 2.842e-14

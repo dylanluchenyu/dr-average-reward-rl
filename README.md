@@ -54,7 +54,7 @@ large-scale/graph/ 恰好 8 张 600-dpi PNG：SA/S × KL、fₖ、TV、Wℓ，�
 奖励完整使用 `R[s,a,x]+gamma*V[x]`，不能先换成 nominal 期望再固定。
 SA 逐动作优化；S 求联合预算的凸 minimax，保留随机策略，不能当成独立 SA 更新。
 TV 定义为半 L1；离散距离 `1{x!=y}` 下 **Wℓ^ℓ=TV**，Wℓ 半径需取 ℓ 次方后使用。
-large-scale 的 KL/fₖ 半径固定为 0.01；TV/Wℓ 半径固定为 0.1。它们不随 n/trial 改变；0.01 是实验参数，不声称满足论文对 KL/fₖ 给出的充分上界。oracle gap ≤1e-10、Bellman residual ≤1e-9，否则报错。
+large-scale 的 KL/fₖ 半径按固定 population 的 p_min 取 Assumption 上界的一半：SA-KL 为 -log(1-p_min)/2，SA-fₖ 为 p_min/4；S-KL/fₖ 再除以动作数。它们严格满足基本 Assumption，但不要求满足更强的 bias-span 限制。TV/Wℓ 半径固定为 0.1；全部半径不随 n/trial 改变。oracle gap ≤1e-10、Bellman residual ≤1e-9，否则报错。
 
 ## 文件用途与正文兼容性
 
@@ -65,7 +65,7 @@ large-scale 的 KL/fₖ 半径固定为 0.01；TV/Wℓ 半径固定为 0.1。它
 正文配置、正式数据和图未改：仍在 `hard-instance/config.json`、`hard-instance/data/`、`hard-instance/graph/`。
 运行 `python hard-instance/run.py` 会用当前 config 更新正文数据和图；先用 `--smoke` 检查。
 
-注意：当前正文配置 p=0.1/0.3/0.9，旧图数据仍是 0.1/0.5/0.9；配置更改不会自动改旧图。large-scale 现有 data/graph 也仍对应旧的动态小半径；下次正式运行才会生成固定 0.01 的 KL/fₖ 结果。
+注意：当前正文配置 p=0.1/0.3/0.9，旧图数据仍是 0.1/0.5/0.9；配置更改不会自动改旧图。large-scale 现有 `data/` 和 `graph/` 对应之前 KL/fₖ 半径固定为 0.01 的正式运行；要得到当前 Assumption 配置的结果，必须重新运行 `python large-scale/run.py`。
 正文旧半径 0.1 在部分 KL/fₖ 组合超出论文充分条件，旧图不能直接声称在该条件下验证定理。
 
 ## 来源

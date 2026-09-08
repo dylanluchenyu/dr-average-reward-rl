@@ -178,21 +178,28 @@ def _instance(config, data):
 
 
 def _models(config, population):
-    """从配置读取每个模型的固定 radius；p_min 只记录到 metadata。"""
+    """KL/f_k 取基本 Assumption 上界的一部分；S-rec 再按动作数缩放。"""
     if set(config["models"]) != set(MODEL_ORDER):
         raise ValueError("config must include exactly eight models")
     p_min = float(population.min())
+    actions = population.shape[1]
     specs = []
     for name in MODEL_ORDER:
         parameters = config["models"][name]
-        radius = float(parameters["radius"])
-        if not np.isfinite(radius) or radius <= 0:
-            raise ValueError(f"{name}: radius must be a finite positive number")
         if name.endswith(("kl", "fk")):
+            bound = -np.log1p(-p_min) if name.endswith("kl") else p_min / 2
+            if name.startswith("s_"):
+                bound /= actions
+            fraction = float(parameters["radius_fraction_of_assumption_bound"])
+            if not np.isfinite(fraction) or not 0 < fraction < 1:
+                raise ValueError(f"{name}: radius fraction must lie strictly in (0, 1)")
             if parameters.get("k", 2) != 2:
                 raise ValueError(f"{name}: the current general f_k oracle requires k=2")
-        elif radius > 1:
-            raise ValueError("TV/W_l radius must be in (0,1]")
+            radius = fraction * bound
+        else:
+            radius = float(parameters["radius"])
+            if not np.isfinite(radius) or not 0 < radius <= 1:
+                raise ValueError("TV/W_l radius must be in (0,1]")
         specs.append(make_spec(name, radius, k=2, order=2, ground_distance=1))
     return specs, p_min
 
@@ -381,6 +388,11 @@ def main():
         metadata = json.loads((ROOT / "data" / "metadata.json").read_text())
         if metadata["status"] != "completed":
             parser.error("data are incomplete; refusing to publish partial figures")
+        current_config = json.loads(args.config.read_text(encoding="utf-8"))
+        if metadata.get("config") != current_config:
+            parser.error(
+                "existing data use a different config; run the formal experiment before --plot-only"
+            )
         _plot(ROOT / "data", ROOT / "graph", metadata["config"])
         print("Redrew 8 PNG in large-scale/graph (no resampling).")
     else:

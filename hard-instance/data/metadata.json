@@ -93,8 +93,8 @@
     }
   },
   "config_file": "/Users/luchenyu/Project/Numerical Experiments/hard-instance/config.json",
-  "created_utc": "2026-09-08T07:37:30.677827+00:00",
-  "duration_seconds": 4.057140416000038,
+  "created_utc": "2026-09-08T12:53:50.629707+00:00",
+  "duration_seconds": 3.984117250016425,
   "environment": {
     "matplotlib": "3.8.4",
     "numpy": "1.26.4",
@@ -102,7 +102,7 @@
     "python": "3.11.15",
     "scipy": "1.11.4"
   },
-  "git_commit": "7dd165b083a2a01cacb5e016d128713b64b34d52",
+  "git_commit": "0ba4f2b628fca6c9d58ebca548eda65c13764568",
   "model_specs": [
     {
       "f_k": 2.0,
