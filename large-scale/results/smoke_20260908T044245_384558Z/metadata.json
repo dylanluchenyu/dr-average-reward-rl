@@ -1,0 +1,101 @@
+{
+  "config": {
+    "description": "JSON-compatible YAML; no additional YAML dependency",
+    "environment": {
+      "actions": 3,
+      "instance_seed": 20260828,
+      "states": 5
+    },
+    "models": {
+      "sa_kl": {
+        "radius_fraction_of_bound": 0.5
+      },
+      "sa_tv": {
+        "radius": 0.1
+      }
+    },
+    "sampling": {
+      "base_seed": 20260828,
+      "n_values": [
+        100,
+        1000,
+        10000
+      ],
+      "num_trials": 2
+    },
+    "smoke": {
+      "actions": 3,
+      "n_values": [
+        100,
+        1000,
+        10000
+      ],
+      "num_trials": 2,
+      "states": 5
+    },
+    "solver": {
+      "max_iterations": 10000,
+      "oracle_tol": 1e-10,
+      "tolerance": 1e-09
+    },
+    "statistics": {
+      "bootstrap_samples": 2000
+    }
+  },
+  "config_file": "/Users/luchenyu/Project/Numerical Experiments/large-scale/config.yaml",
+  "created_utc": "20260908T044245_384558Z",
+  "duration_seconds": 0.6296502080513164,
+  "environment": {
+    "matplotlib": "3.8.4",
+    "numpy": "1.26.4",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.15",
+    "scipy": "1.11.4"
+  },
+  "failure": null,
+  "git_commit": "cfc7bf8a072cd02d359dcdaf9c6576d5ad2aab30",
+  "independent_kernels": 6,
+  "instance_file": "cache/instance_87c2af25d2619646.npz",
+  "instance_sha256": "31bbd24b4c9b53832028bfe47db1a8777f5dec899851d5573d407c0f3393c439",
+  "mode": "smoke",
+  "model_specs": [
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "sa_kl",
+      "radius": 0.002117394515340021,
+      "rectangularity": "SA",
+      "uncertainty": "kl",
+      "wasserstein_order": 2.0
+    },
+    {
+      "f_k": 2.0,
+      "ground_distance": 1.0,
+      "name": "sa_tv",
+      "radius": 0.1,
+      "rectangularity": "SA",
+      "uncertainty": "tv",
+      "wasserstein_order": 2.0
+    }
+  ],
+  "n_definition": "independent next-state samples per state-action pair; total n*S*A; no pseudocount",
+  "p_min": 0.0042258349556117064,
+  "raw_rows": 12,
+  "reference_line": "slope -1/2; anchored at the final mean point, not a regression",
+  "sa_kl_radius_bound": 0.004234789030680042,
+  "source_hashes": {
+    "hard-instance/dr_rl_empirical.py": "38e66e6f32a054b32f51af7a6c6755f958552e2ed212d85a809631b2ca763980",
+    "hard-instance/hard_instance.py": "65bd93b79ea5b9bc8d10144710959eb10e6a8ce08ad9451e717117cca5193a5c",
+    "hard-instance/plot_experiments.py": "2459efbf409edbb4c1c095580b1dd5233b0b9a5e8193a924e659ca00bfee3e4d",
+    "hard-instance/statistics_helpers.py": "844ad7628646aa513d0c27b1f2f87a82ae628c6b4a39752d041455d4e7d1314b",
+    "large-scale/garnet.py": "c3bc68644c597b89e945356f8e57e89c860c84ebd55a306cd9eff0f1ef9a9386",
+    "large-scale/run.py": "078e0abf071f533709138ea79d00c1046887bee02b0d41acee51b12fb057264d"
+  },
+  "status": "completed",
+  "total_generated_transitions": 333000,
+  "truth_files": {
+    "sa_kl": "cache/truth_sa_kl_dec7b9aa16737072.json",
+    "sa_tv": "cache/truth_sa_tv_186000ff1e971009.json"
+  },
+  "uncertainty_interval": "pointwise percentile bootstrap 95% CI of the trial mean; fixed environment"
+}

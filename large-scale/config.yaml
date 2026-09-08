@@ -1,0 +1,13 @@
+{
+  "description": "JSON-compatible YAML; no additional YAML dependency",
+  "environment": {"states": 20, "actions": 30, "instance_seed": 20260828},
+  "models": {"sa_kl": {"radius_fraction_of_bound": 0.5}, "sa_tv": {"radius": 0.1}},
+  "sampling": {
+    "n_values": [100, 316, 1000, 3162, 10000, 31623, 100000],
+    "num_trials": 20,
+    "base_seed": 20260828
+  },
+  "solver": {"tolerance": 1e-9, "oracle_tol": 1e-10, "max_iterations": 10000},
+  "statistics": {"bootstrap_samples": 2000},
+  "smoke": {"states": 5, "actions": 3, "n_values": [100, 1000, 10000], "num_trials": 2}
+}
