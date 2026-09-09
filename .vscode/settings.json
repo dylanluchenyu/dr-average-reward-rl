@@ -7,10 +7,9 @@
   "python.testing.pytestArgs": [
     "tests"
   ],
-  "python.testing.cwd": "${workspaceFolder}/Lu",
+  "python.testing.cwd": "${workspaceFolder}",
   "python.analysis.extraPaths": [
-    "${workspaceFolder}/Lu",
-    "${workspaceFolder}/Chen"
+    "${workspaceFolder}"
   ],
   "terminal.integrated.env.osx": {
     "MPLCONFIGDIR": "/private/tmp/dr-amdp-matplotlib",

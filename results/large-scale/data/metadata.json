@@ -1,0 +1,219 @@
+{
+  "cases": [
+    {
+      "case_id": "seed=20260828",
+      "case_index": 0,
+      "environment": "garnet",
+      "hard_p": "",
+      "instance_seed": 20260828
+    }
+  ],
+  "config": {
+    "environment": {
+      "actions": 30,
+      "instance_seeds": [
+        20260828
+      ],
+      "states": 20,
+      "type": "garnet"
+    },
+    "models": {
+      "s_fk": {
+        "k": 2,
+        "radius_fraction_of_assumption_bound": 0.5
+      },
+      "s_kl": {
+        "radius_fraction_of_assumption_bound": 0.5
+      },
+      "s_tv": {
+        "radius": 0.1
+      },
+      "s_wasserstein": {
+        "order": 2,
+        "radius": 0.1
+      },
+      "sa_fk": {
+        "k": 2,
+        "radius_fraction_of_assumption_bound": 0.5
+      },
+      "sa_kl": {
+        "radius_fraction_of_assumption_bound": 0.5
+      },
+      "sa_tv": {
+        "radius": 0.1
+      },
+      "sa_wasserstein": {
+        "order": 2,
+        "radius": 0.1
+      }
+    },
+    "name": "large-scale",
+    "sampling": {
+      "base_seed": 20260828,
+      "n_values": [
+        100,
+        127,
+        161,
+        204,
+        259,
+        329,
+        418,
+        530,
+        672,
+        853,
+        1083,
+        1374,
+        1743,
+        2212,
+        2807,
+        3562,
+        4520,
+        5736,
+        7279,
+        9237,
+        11721,
+        14874,
+        18874,
+        23950,
+        30392,
+        38566,
+        48939,
+        62102,
+        78805,
+        100000
+      ],
+      "replicates": 20,
+      "workers": 1
+    },
+    "smoke": {
+      "environment": {
+        "actions": 3,
+        "states": 5
+      },
+      "sampling": {
+        "n_values": [
+          100,
+          1000,
+          10000
+        ],
+        "replicates": 2,
+        "workers": 1
+      }
+    },
+    "solver": {
+      "max_iterations": 10000,
+      "oracle_tol": 1e-10,
+      "tolerance": 1e-09
+    },
+    "statistics": {
+      "fit_min_n": 100,
+      "slope_target": null
+    }
+  },
+  "created_utc": "2026-09-09T12:46:40.939589+00:00",
+  "dependencies": {
+    "numpy": "1.26.4",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.15",
+    "scipy": "1.11.4"
+  },
+  "duration_seconds": 245.1969913750072,
+  "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
+  "independent_kernels": 600,
+  "instance_sha256": "ad7d66caaf2aef8659f94986da6d5e73fde9d7e566a9ec6957a938f6ee4e3578",
+  "max_discounted_residual": 9.995764170318548e-10,
+  "max_oracle_gap": 8.996392519833307e-11,
+  "mode": "formal",
+  "model_specs": [
+    [
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_kl",
+        "radius": 3.2748865441910323e-06,
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_fk",
+        "radius": 1.637437909666285e-06,
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_tv",
+        "radius": 0.1,
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_wasserstein",
+        "radius": 0.1,
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_kl",
+        "radius": 1.0916288480636774e-07,
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_fk",
+        "radius": 5.458126365554283e-08,
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_tv",
+        "radius": 0.1,
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_wasserstein",
+        "radius": 0.1,
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "wasserstein_order": 2.0
+      }
+    ]
+  ],
+  "raw_rows": 4800,
+  "samples_indexing": "counts[sample_index,s,a,x]; scaled_value[sample_index,model_index,s]",
+  "schema_version": 1,
+  "slope_rows": 8,
+  "source_hashes": {
+    "common/__init__.py": "3d8656ba0ce3f7a751615792b4e8fb16b26a5afaa5a406178d6ac97c019367f3",
+    "common/environments.py": "91e995336fac94f8969b575da67fd218279d0f33f17c7eeb3778c82ebdada649",
+    "common/results.py": "b3e5c0df4109df7b28b7a54032a45acc180b7d51842dcd96e7111fb5f60ec6ec",
+    "common/robust_bellman.py": "9803723c2659e8e45ae985355d1d97467f209d0b58104d27a39812d0772ebfca",
+    "common/sampling.py": "69b1fff956d9c6770da8ff3a97438de29d521c902419ef59612d0796f0182b5e",
+    "common/seeding.py": "6b306f9c325a20590364594b964d833b50e472a46950b320b40244f75399f3e5",
+    "run.py": "b241f5af646b9f364d195565257bcae44be768d4417044b0180b566e790053d8"
+  },
+  "status": "completed",
+  "summary_rows": 240,
+  "workers": 1
+}

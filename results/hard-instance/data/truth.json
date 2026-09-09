@@ -1,0 +1,555 @@
+{
+  "cases": {
+    "p=0.1": {
+      "s_fk": {
+        "bias": [
+          0.0,
+          -4.999999990883188
+        ],
+        "converged": true,
+        "gain": 0.28786796603049936,
+        "gain_lower": 0.2878679651182665,
+        "gain_upper": 0.28786796694273226,
+        "iterations": 192,
+        "oracle_gap": 5.6850080198955766e-12,
+        "residual": 9.122328725741369e-10
+      },
+      "s_kl": {
+        "bias": [
+          0.0,
+          -4.869457344690902
+        ],
+        "converged": true,
+        "gain": 0.2941700385870818,
+        "gain_lower": 0.2941700375961105,
+        "gain_upper": 0.29417003957805316,
+        "iterations": 186,
+        "oracle_gap": 1.5078993609307645e-11,
+        "residual": 9.90971332770485e-10
+      },
+      "s_tv": {
+        "bias": [
+          0.0,
+          -4.999999990893743
+        ],
+        "converged": true,
+        "gain": 9.106223552988476e-10,
+        "gain_lower": -2.6645352591003757e-13,
+        "gain_upper": 1.8215111641236052e-09,
+        "iterations": 192,
+        "oracle_gap": 7.673861546209082e-13,
+        "residual": 9.108888088247576e-10
+      },
+      "s_wasserstein": {
+        "bias": [
+          0.0,
+          -4.999999990895185
+        ],
+        "converged": true,
+        "gain": 0.45000000009082297,
+        "gain_lower": 0.4499999991798962,
+        "gain_upper": 0.4500000010017498,
+        "iterations": 192,
+        "oracle_gap": 9.592326932761353e-13,
+        "residual": 9.109268062079678e-10
+      },
+      "sa_fk": {
+        "bias": [
+          0.0,
+          -4.9999999908948025
+        ],
+        "converged": true,
+        "gain": 0.2878679660302904,
+        "gain_lower": 0.2878679651192959,
+        "gain_upper": 0.2878679669412849,
+        "iterations": 192,
+        "oracle_gap": 1.042721464727947e-12,
+        "residual": 9.109945020568944e-10
+      },
+      "sa_kl": {
+        "bias": [
+          0.0,
+          -4.869457345776276
+        ],
+        "converged": true,
+        "gain": 0.2941700385748699,
+        "gain_lower": 0.2941700376616829,
+        "gain_upper": 0.2941700394880569,
+        "iterations": 187,
+        "oracle_gap": 8.28468404989735e-11,
+        "residual": 9.131869982414997e-10
+      },
+      "sa_tv": {
+        "bias": [
+          0.0,
+          -4.999999990894803
+        ],
+        "converged": true,
+        "gain": 9.104938886171106e-10,
+        "gain_lower": -2.6645352591003757e-13,
+        "gain_upper": 1.8212542307601313e-09,
+        "iterations": 192,
+        "oracle_gap": 5.329070518200751e-13,
+        "residual": 9.107603421430207e-10
+      },
+      "sa_wasserstein": {
+        "bias": [
+          0.0,
+          -4.999999990894804
+        ],
+        "converged": true,
+        "gain": 0.4500000000910269,
+        "gain_lower": 0.44999999918026656,
+        "gain_upper": 0.4500000010017872,
+        "iterations": 192,
+        "oracle_gap": 5.311306949806749e-13,
+        "residual": 9.107603282654253e-10
+      }
+    },
+    "p=0.5": {
+      "s_fk": {
+        "bias": [
+          0.0,
+          -0.9999999981373549
+        ],
+        "converged": true,
+        "gain": 0.4292893220056146,
+        "gain_lower": 0.4292893210667601,
+        "gain_upper": 0.4292893229444691,
+        "iterations": 30,
+        "oracle_gap": 1.5064061109626437e-11,
+        "residual": 9.388544941479893e-10
+      },
+      "s_kl": {
+        "bias": [
+          0.0,
+          -0.9999999981373549
+        ],
+        "converged": true,
+        "gain": 0.4294074298972179,
+        "gain_lower": 0.4294074289265185,
+        "gain_upper": 0.4294074308679174,
+        "iterations": 30,
+        "oracle_gap": 7.875422536329779e-11,
+        "residual": 9.706994374969469e-10
+      },
+      "s_tv": {
+        "bias": [
+          0.0,
+          -0.9999999981373549
+        ],
+        "converged": true,
+        "gain": 0.40000000018623877,
+        "gain_lower": 0.3999999992547899,
+        "gain_upper": 0.40000000111768763,
+        "iterations": 30,
+        "oracle_gap": 2.530198273120732e-13,
+        "residual": 9.314488624845296e-10
+      },
+      "s_wasserstein": {
+        "bias": [
+          0.0,
+          -0.9999999981373547
+        ],
+        "converged": true,
+        "gain": 0.4900000000185951,
+        "gain_lower": 0.48999999908715197,
+        "gain_upper": 0.49000000095003826,
+        "iterations": 30,
+        "oracle_gap": 2.41140440948584e-13,
+        "residual": 9.314431448359528e-10
+      },
+      "sa_fk": {
+        "bias": [
+          0.0,
+          -0.9999999981373549
+        ],
+        "converged": true,
+        "gain": 0.42928932201305403,
+        "gain_lower": 0.42928932108155826,
+        "gain_upper": 0.4292893229445498,
+        "iterations": 30,
+        "oracle_gap": 3.4661162828797387e-13,
+        "residual": 9.3149576940732e-10
+      },
+      "sa_kl": {
+        "bias": [
+          0.0,
+          -0.9999999981373549
+        ],
+        "converged": true,
+        "gain": 0.42940742986453334,
+        "gain_lower": 0.4294074289264145,
+        "gain_upper": 0.4294074308026522,
+        "iterations": 30,
+        "oracle_gap": 1.3592793557393179e-11,
+        "residual": 9.381188603718726e-10
+      },
+      "sa_tv": {
+        "bias": [
+          0.0,
+          -0.9999999981373549
+        ],
+        "converged": true,
+        "gain": 0.40000000018626436,
+        "gain_lower": 0.39999999925485374,
+        "gain_upper": 0.4000000011176749,
+        "iterations": 30,
+        "oracle_gap": 1.7630341631047486e-13,
+        "residual": 9.314105875457557e-10
+      },
+      "sa_wasserstein": {
+        "bias": [
+          0.0,
+          -0.9999999981373549
+        ],
+        "converged": true,
+        "gain": 0.4900000000186264,
+        "gain_lower": 0.4899999990872159,
+        "gain_upper": 0.49000000095003693,
+        "iterations": 30,
+        "oracle_gap": 1.758593271006248e-13,
+        "residual": 9.314105042790288e-10
+      }
+    },
+    "p=0.9": {
+      "s_fk": {
+        "bias": [
+          0.0,
+          -0.5555555550036366
+        ],
+        "converged": true,
+        "gain": 0.4764297739772817,
+        "gain_lower": 0.47642977347388177,
+        "gain_upper": 0.4764297744806816,
+        "iterations": 10,
+        "oracle_gap": 1.332450816349251e-11,
+        "residual": 5.033999050940707e-10
+      },
+      "s_kl": {
+        "bias": [
+          0.0,
+          -0.5572153420003584
+        ],
+        "converged": true,
+        "gain": 0.4764467364298776,
+        "gain_lower": 0.4764467357760857,
+        "gain_upper": 0.4764467370836695,
+        "iterations": 10,
+        "oracle_gap": 5.117299639589845e-11,
+        "residual": 6.537919094995459e-10
+      },
+      "s_tv": {
+        "bias": [
+          0.0,
+          -0.5555555550000131
+        ],
+        "converged": true,
+        "gain": 0.4444444445000084,
+        "gain_lower": 0.4444444439999161,
+        "gain_upper": 0.4444444450001008,
+        "iterations": 10,
+        "oracle_gap": 2.0156099012069717e-13,
+        "residual": 5.000923286591075e-10
+      },
+      "s_wasserstein": {
+        "bias": [
+          0.0,
+          -0.5555555549999953
+        ],
+        "converged": true,
+        "gain": 0.49444444444999824,
+        "gain_lower": 0.4944444439499016,
+        "gain_upper": 0.4944444449500948,
+        "iterations": 10,
+        "oracle_gap": 2.23487894857044e-13,
+        "residual": 5.000966030177523e-10
+      },
+      "sa_fk": {
+        "bias": [
+          0.0,
+          -0.555555555
+        ],
+        "converged": true,
+        "gain": 0.47642977398403796,
+        "gain_lower": 0.4764297734838841,
+        "gain_upper": 0.4764297744841918,
+        "iterations": 10,
+        "oracle_gap": 3.462785613805863e-13,
+        "residual": 5.001538627702473e-10
+      },
+      "sa_kl": {
+        "bias": [
+          0.0,
+          -0.5572153420071924
+        ],
+        "converged": true,
+        "gain": 0.4764467364593395,
+        "gain_lower": 0.4764467357818788,
+        "gain_upper": 0.4764467371368002,
+        "iterations": 10,
+        "oracle_gap": 8.629624792533264e-11,
+        "residual": 6.774606986503784e-10
+      },
+      "sa_tv": {
+        "bias": [
+          0.0,
+          -0.555555555
+        ],
+        "converged": true,
+        "gain": 0.44444444450000975,
+        "gain_lower": 0.4444444439999317,
+        "gain_upper": 0.44444444500008784,
+        "iterations": 10,
+        "oracle_gap": 1.7563728249569976e-13,
+        "residual": 5.00078062293241e-10
+      },
+      "sa_wasserstein": {
+        "bias": [
+          0.0,
+          -0.555555555
+        ],
+        "converged": true,
+        "gain": 0.4944444444500099,
+        "gain_lower": 0.4944444439499318,
+        "gain_upper": 0.494444444950088,
+        "iterations": 10,
+        "oracle_gap": 1.758593271006248e-13,
+        "residual": 5.000780900488166e-10
+      }
+    }
+  },
+  "key": {
+    "instance_sha256": "8e87cd38ac8c0147eeaa841652725dc6f6ce02ec9b0a5fa605985b229e220a4f",
+    "model_specs": [
+      [
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_kl",
+          "radius": 0.01,
+          "rectangularity": "SA",
+          "uncertainty": "kl",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_fk",
+          "radius": 0.01,
+          "rectangularity": "SA",
+          "uncertainty": "fk",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_tv",
+          "radius": 0.1,
+          "rectangularity": "SA",
+          "uncertainty": "tv",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_wasserstein",
+          "radius": 0.1,
+          "rectangularity": "SA",
+          "uncertainty": "wasserstein",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_kl",
+          "radius": 0.01,
+          "rectangularity": "S",
+          "uncertainty": "kl",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_fk",
+          "radius": 0.01,
+          "rectangularity": "S",
+          "uncertainty": "fk",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_tv",
+          "radius": 0.1,
+          "rectangularity": "S",
+          "uncertainty": "tv",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_wasserstein",
+          "radius": 0.1,
+          "rectangularity": "S",
+          "uncertainty": "wasserstein",
+          "wasserstein_order": 2.0
+        }
+      ],
+      [
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_kl",
+          "radius": 0.01,
+          "rectangularity": "SA",
+          "uncertainty": "kl",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_fk",
+          "radius": 0.01,
+          "rectangularity": "SA",
+          "uncertainty": "fk",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_tv",
+          "radius": 0.1,
+          "rectangularity": "SA",
+          "uncertainty": "tv",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_wasserstein",
+          "radius": 0.1,
+          "rectangularity": "SA",
+          "uncertainty": "wasserstein",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_kl",
+          "radius": 0.01,
+          "rectangularity": "S",
+          "uncertainty": "kl",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_fk",
+          "radius": 0.01,
+          "rectangularity": "S",
+          "uncertainty": "fk",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_tv",
+          "radius": 0.1,
+          "rectangularity": "S",
+          "uncertainty": "tv",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_wasserstein",
+          "radius": 0.1,
+          "rectangularity": "S",
+          "uncertainty": "wasserstein",
+          "wasserstein_order": 2.0
+        }
+      ],
+      [
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_kl",
+          "radius": 0.01,
+          "rectangularity": "SA",
+          "uncertainty": "kl",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_fk",
+          "radius": 0.01,
+          "rectangularity": "SA",
+          "uncertainty": "fk",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_tv",
+          "radius": 0.1,
+          "rectangularity": "SA",
+          "uncertainty": "tv",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "sa_wasserstein",
+          "radius": 0.1,
+          "rectangularity": "SA",
+          "uncertainty": "wasserstein",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_kl",
+          "radius": 0.01,
+          "rectangularity": "S",
+          "uncertainty": "kl",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_fk",
+          "radius": 0.01,
+          "rectangularity": "S",
+          "uncertainty": "fk",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_tv",
+          "radius": 0.1,
+          "rectangularity": "S",
+          "uncertainty": "tv",
+          "wasserstein_order": 2.0
+        },
+        {
+          "f_k": 2.0,
+          "ground_distance": 1.0,
+          "name": "s_wasserstein",
+          "radius": 0.1,
+          "rectangularity": "S",
+          "uncertainty": "wasserstein",
+          "wasserstein_order": 2.0
+        }
+      ]
+    ],
+    "solver": {
+      "max_iterations": 10000,
+      "oracle_tol": 1e-10,
+      "tolerance": 1e-09
+    },
+    "source_sha256": "9803723c2659e8e45ae985355d1d97467f209d0b58104d27a39812d0772ebfca"
+  }
+}

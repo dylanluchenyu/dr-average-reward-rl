@@ -1,0 +1,24 @@
+{
+  "name": "hard-instance",
+  "environment": {"type": "hard", "states": 2, "actions": 2, "p_values": [0.1, 0.5, 0.9]},
+  "models": {
+    "sa_kl": {"radius": 0.01},
+    "sa_fk": {"radius": 0.01, "k": 2},
+    "sa_tv": {"radius": 0.1},
+    "sa_wasserstein": {"radius": 0.1, "order": 2},
+    "s_kl": {"radius": 0.01},
+    "s_fk": {"radius": 0.01, "k": 2},
+    "s_tv": {"radius": 0.1},
+    "s_wasserstein": {"radius": 0.1, "order": 2}
+  },
+  "sampling": {
+    "n_values": [10, 16, 26, 43, 70, 113, 183, 298, 483, 785, 1274, 2069, 3360, 5456, 8859, 14384, 23357, 37927, 61585, 100000],
+    "replicates": 30, "base_seed": 20260828, "workers": 8
+  },
+  "solver": {"tolerance": 1e-9, "oracle_tol": 1e-10, "max_iterations": 10000},
+  "statistics": {"fit_min_n": 1000, "slope_target": [-0.6, -0.4]},
+  "smoke": {
+    "environment": {},
+    "sampling": {"n_values": [100, 1000, 10000, 100000], "replicates": 2, "workers": 2}
+  }
+}
