@@ -1,4 +1,4 @@
-"""用真实小环境验证统一入口的落盘、索引、聚合、重画及失败保护。"""
+"""用真实小环境验证统一入口的落盘、索引、聚合、自动作图及失败保护。"""
 
 from copy import deepcopy
 import hashlib
@@ -41,6 +41,7 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
     config, output = experiments[preset]
     data = output / "data"
     assert {p.name for p in data.iterdir()} == DATA_FILES
+    assert {p.name for p in (output / "graph").iterdir()} == {f"{model}.png" for model in config["models"]}
     raw = read_csv(data / "raw_results.csv")
     summary = read_csv(data / "summary_results.csv")
     assert list(raw[0]) == RAW_FIELDS
@@ -103,18 +104,6 @@ def test_full_range_fit_lines_and_seed_free_garnet_legend(experiments, preset):
                 assert all("seed" not in label for label in labels)
         finally:
             plt.close(fig)
-
-
-def test_plot_only_preserves_data_and_rejects_changed_config(experiments):
-    config, output = experiments["hard-instance"]
-    before = _data_hashes(output)
-    execute(config, output, plot_only=True)
-    assert _data_hashes(output) == before
-    changed = deepcopy(config)
-    changed["models"]["sa_tv"]["radius"] = .05
-    with pytest.raises(ValueError, match="configuration differs"):
-        execute(changed, output, plot_only=True)
-    assert _data_hashes(output) == before
 
 
 def test_failed_recompute_preserves_previous_results(experiments):

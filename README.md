@@ -10,12 +10,9 @@ python run.py --config configs/large-scale.json
 
 python run.py --config configs/hard-instance.json --smoke
 python run.py --config configs/large-scale.json --smoke
-
-python run.py --config configs/hard-instance.json --plot-only
-python run.py --config configs/large-scale.json --plot-only
 ```
 
-默认执行完整实验并生成图；`--smoke` 使用临时目录；`--plot-only` 从已有汇总结果重画图。可用 `--workers 4` 指定并行进程数，或用 `--output results/my-run` 指定独立输出目录。
+默认执行完整实验并自动生成图；`--smoke` 使用临时目录。可用 `--workers 4` 指定并行进程数，或用 `--output results/my-run` 指定独立输出目录。
 
 ## 项目结构
 

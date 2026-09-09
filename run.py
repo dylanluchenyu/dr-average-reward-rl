@@ -285,7 +285,7 @@ def check_existing_output(output):
         raise ValueError("output is not a complete unified experiment directory; choose a new --output")
 
 
-def execute(config, output, *, smoke=False, plot_only=False):
+def execute(config, output, *, smoke=False):
     config = deepcopy(config)
     if smoke:
         for key in ("environment", "sampling"):
@@ -297,26 +297,9 @@ def execute(config, output, *, smoke=False, plot_only=False):
         return
     output = Path(output).resolve()
     check_existing_output(output)
-    if plot_only and not output.exists():
-        raise ValueError("no saved results to plot")
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=f".{config['name']}-", dir=output.parent) as temporary:
         staging = Path(temporary) / "new"
-        if plot_only:
-            saved = json.loads((output / "data" / "metadata.json").read_text())
-            if saved["status"] != "completed" or saved["config"] != config:
-                raise ValueError("saved configuration differs; rerun the experiment or use its original config")
-            # 只替换 graph；不改原数据及其运行时间、source hashes。
-            staging.mkdir()
-            plot_results(output / "data", staging / "graph", config)
-            previous_graph = Path(temporary) / "previous_graph"
-            (output / "graph").rename(previous_graph)
-            try:
-                (staging / "graph").rename(output / "graph")
-            except BaseException:
-                previous_graph.rename(output / "graph")
-                raise
-            return
         try:
             run_experiment(config, staging, output / "data" if output.exists() else None)
         except BaseException:
@@ -341,14 +324,12 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="default: results/<config.name>")
     parser.add_argument("--workers", type=int)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--smoke", action="store_true")
-    mode.add_argument("--plot-only", action="store_true")
+    parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
     if args.workers is not None:
         config["sampling"]["workers"] = args.workers
-    execute(config, args.output or ROOT / "results" / config["name"], smoke=args.smoke, plot_only=args.plot_only)
+    execute(config, args.output or ROOT / "results" / config["name"], smoke=args.smoke)
 
 
 if __name__ == "__main__":
