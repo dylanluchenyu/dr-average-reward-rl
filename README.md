@@ -1,6 +1,8 @@
-# DR-AMDP 数值实验
+# DR-AMDP Numerical Experiments
 
-## 运行
+This repository contains the numerical experiments for *Distributionally Robust Average-Reward Reinforcement Learning: Finite-Sample Guarantees under Weak Communication*. It evaluates the value-estimation component of Algorithm 2 under eight combinations of rectangularity and ambiguity set.
+
+## Running the Experiments
 
 ```bash
 conda activate dr-amdp
@@ -12,132 +14,131 @@ python run.py --config configs/hard-instance.json --smoke
 python run.py --config configs/large-scale.json --smoke
 ```
 
-默认执行完整实验并自动生成图；`--smoke` 使用临时目录。可用 `--workers 4` 指定并行进程数，或用 `--output results/my-run` 指定独立输出目录。
+The default commands run the complete experiments and generate all plots. The `--smoke` flag runs a reduced experiment in a temporary directory. Use `--workers 4` to set the number of worker processes or `--output results/my-run` to select a separate output directory.
 
-## 项目结构
+## Repository Structure
 
 ```text
-run.py                         唯一入口：读取配置、创建环境、构建模型、抽样和求解
-environments.py               两种 nominal MDP 的生成函数
-robust_bellman.py              八类鲁棒模型、SA/S Bellman 与通用求解器
-sampling.py                    每个 (s,a) 独立抽 n 次，得到 P_hat
-seeding.py                     为每个 case、n、trial 派生抽样 seed
-results.py                     两组实验共用的 CSV、误差汇总、斜率和作图
+run.py                         Main entry point: configuration, environments, models, sampling, and solvers
+environments.py               Nominal MDP generators
+robust_bellman.py              Eight robust models, Bellman backups, and value solvers
+sampling.py                    Samples n transitions independently for each (s,a) to construct P_hat
+seeding.py                     Derives a sampling seed for each case, n, and trial
+results.py                     Shared CSV output, aggregation, slope fitting, and plotting
 configs/
-  hard-instance.json           手工 2-state、2-action 环境的实验参数
-  large-scale.json             随机 20-state、30-action 环境的实验参数
+  hard-instance.json           Configuration for the hand-crafted 2-state, 2-action environment
+  large-scale.json             Configuration for the random 20-state, 30-action environment
 results/
   hard-instance/
-    data/                     统一格式的数据
-    graph/                    八张误差图
+    data/                      Data in the shared output format
+    graph/                     Eight error plots
   large-scale/
-    data/                     相同文件名、相同 CSV 列
-    graph/                    相同命名与版式
+    data/                      Data with the same filenames and CSV columns
+    graph/                     Plots with the same names and layout
 ```
 
-两个实验都是同一个 `run.py` 读取不同配置。环境构造结束后，模型构建、经验核抽样、average/discounted 求解、误差汇总和作图使用同一套函数。
+Both experiments use the same `run.py` pipeline with different configuration files. After constructing an environment, they share the same model-building, kernel-sampling, discounted/average-reward solving, aggregation, and plotting code.
 
-## 两份配置有什么区别
+## Experiment Configurations
 
-| 参数 | hard-instance | large-scale |
+| Parameter | hard-instance | large-scale |
 | --- | --- | --- |
-| `environment.type` | `hard`：手工指定转移与奖励 | `garnet`：随机生成后固定 |
-| 状态 / 动作数 | 2 / 2 | 20 / 30 |
-| nominal MDP | `p_values = [0.1, 0.5, 0.9]`，共三份 | `instance_seeds = [20260828]`，共一份 |
-| KL / f2 半径 | 固定为 0.01 | 按每份真实 P 的最小正概率计算 |
-| TV / W2 半径 | 0.1 | 0.1 |
-| 每个 (s,a) 的样本量 n | 20 个点：10 到 100000 | 30 个点：100 到 100000 |
-| 每个 n 的重复次数 | 30 | 20 |
-| 拟合斜率的点 | n ≥ 1000 | n ≥ 100，即全部点 |
+| `environment.type` | `hard`: hand-crafted transitions and rewards | `garnet`: randomly generated once and then fixed |
+| Number of states / actions | 2 / 2 | 20 / 30 |
+| Nominal MDPs | `p_values = [0.1, 0.5, 0.9]`, giving three cases | `instance_seeds = [20260828]`, giving one case |
+| KL / f2 radius | Fixed at 0.01 | Computed from the smallest positive probability in each true kernel |
+| TV / W2 radius | 0.1 | 0.1 |
+| Sample size `n` per `(s,a)` | 20 values from 10 to 100000 | 30 values from 100 to 100000 |
+| Trials per `n` | 30 | 20 |
+| Points used to fit slopes | `n >= 1000` | `n >= 100`, which includes all points |
 
-`case` 表示一份固定 nominal MDP：hard 的三个 case 是三个 p；Garnet 的 case 由环境 seed 标识。增加 p 或环境 seed，就在每个 model 的图中增加一条曲线。
+A `case` is one fixed nominal MDP. The three hard-instance cases correspond to three values of `p`; a Garnet case is identified by its environment seed. Adding another `p` value or environment seed adds another curve to every model plot.
 
-修改实验参数只需要改 JSON。复制配置后修改 `name` 可把结果保存为 `results/<name>/`；若改变了已有实验的环境参数，应使用新名称或新输出目录，以保留原来的固定环境。
+Experiment parameters are controlled by the JSON files. When changing the environment parameters of an existing experiment, use a new configuration `name` or a separate output directory so that the previous fixed environment remains available.
 
-## 环境如何构造
+## Environment Construction
 
-统一入口：[build_cases()](environments.py)。它为每个 case 返回形状为 `(S,A,S)` 的 `P` 与 `R`，供后面的同一个求解器使用。
+The common entry point is [build_cases()](environments.py). Each case contains transition and reward arrays `P` and `R`, both with shape `(S,A,S)`.
 
-**Hard 环境：[HardInstance.transition](environments.py) 与 [HardInstance.reward](environments.py)。**
+### Hard Instance
 
-对两个 action 都设置：
+The implementation is in [HardInstance.transition](environments.py) and [HardInstance.reward](environments.py). Both actions use the same true transition rows:
 
 ```text
 P(next_state | state=0, action=a) = (1-p, p)
 P(next_state | state=1, action=a) = (p, 1-p)
 ```
 
-并令 `r(0,a,x)=1`、`r(1,a,x)=0`。两个 action 的真实转移行相同，但分别抽样，因此经验行一般不同。改变 p 可以观察不同转移结构下的误差收敛。
+The rewards are `r(0,a,x)=1` and `r(1,a,x)=0`. Although the true transition rows are identical across actions, each row is sampled independently, so their empirical estimates generally differ. Varying `p` reveals how the transition structure affects error convergence.
 
-**Garnet 环境：[make_garnet()](environments.py)。**
+### Garnet
 
-每个 `(s,a)` 的转移行从 `Dirichlet(1,...,1)` 抽取；每个 `(s,a)` 抽取 `sigma ~ Uniform(0,1)`；每个 `(s,a,x)` 的奖励先取 `sigma(s,a)*Z`，其中 `Z ~ Normal(0,1)`，再用整张奖励表的最小值和最大值统一缩放到 `[0,1]`。转移和奖励仅在创建 nominal MDP 时生成，此后的 trial 都从固定 P 抽样。
+The implementation is in [make_garnet()](environments.py). For each `(s,a)`, the transition row is sampled from `Dirichlet(1,...,1)` and a scale `sigma` is sampled from `Uniform(0,1)`. Each reward is initially `sigma(s,a)*Z`, where `Z` is standard normal. The complete reward array is then min-max scaled to `[0,1]`.
 
-因此，两种环境的区别还包括 P、R 的生成规则；仅把 Garnet 的尺寸改为 2×2，得到的仍是小型随机 Garnet。
+Transitions and rewards are generated only when the nominal MDP is created. All later trials sample from the same fixed `P`. A 2-state, 2-action Garnet remains a small random Garnet; it is not equivalent to the hand-crafted hard instance because the two environments use different rules for generating both `P` and `R`.
 
-## 八个 model 如何构建和共用
+## Robust Models and Dual Problems
 
-[build_model_specs()](run.py) 为每个 nominal case 调用 [make_spec()](robust_bellman.py)，将 `SA/S × KL/f2/TV/W2` 组成八个配置。它们共享同一份 P、R；每次 trial 也共享同一份 P_hat。
+[build_model_specs()](run.py) calls [make_spec()](robust_bellman.py) for each nominal case and constructs all eight combinations in `SA/S x KL/f2/TV/W2`. The models share the same true `P` and `R`, and all models within a trial share the same empirical kernel `P_hat`.
 
-| 论文 | 模型 | 对偶变量与数值解法 | 代码位置 |
+| Manuscript result | Model | Dual variables and numerical method | Implementation |
 | --- | --- | --- | --- |
-| Lemma 1 | SA-KL | `lambda`；标量优化 | `kl_sa_dual()` |
-| Lemma 2 | S-KL | `phi, lambda`；联合约束优化 | `kl_s_dual()` |
-| Lemma 3 | SA-fk | `theta`；标量优化 | `fk_sa_dual()` |
-| Lemma 4 | S-fk | `phi, theta`；联合约束优化 | `fk_s_dual()` |
-| Lemma 5 | SA-TV | `mu`；对偶线性规划 | `tv_sa_dual()` |
-| Lemma 6 | S-TV | `phi, mu`；对偶线性规划 | `tv_s_dual()` |
-| Lemma 7 | SA-Wasserstein | `lambda` 和辅助变量；对偶线性规划 | `wasserstein_sa_dual()` |
-| Lemma 8 | S-Wasserstein | `phi, lambda` 和辅助变量；对偶线性规划 | `wasserstein_s_dual()` |
+| Lemma 1 | SA-KL | `lambda`; scalar optimization | `kl_sa_dual()` |
+| Lemma 2 | S-KL | `phi, lambda`; constrained optimization | `kl_s_dual()` |
+| Lemma 3 | SA-fk | `theta`; scalar optimization | `fk_sa_dual()` |
+| Lemma 4 | S-fk | `phi, theta`; constrained optimization | `fk_s_dual()` |
+| Lemma 5 | SA-TV | `mu`; dual linear program | `tv_sa_dual()` |
+| Lemma 6 | S-TV | `phi, mu`; dual linear program | `tv_s_dual()` |
+| Lemma 7 | SA-Wasserstein | `lambda` and auxiliary variables; dual linear program | `wasserstein_sa_dual()` |
+| Lemma 8 | S-Wasserstein | `phi, lambda` and auxiliary variables; dual linear program | `wasserstein_s_dual()` |
 
-这些函数都在 [robust_bellman.py](robust_bellman.py)，按论文第 3.4 节 Lemma 1--8 实现。
+All eight functions are implemented in [robust_bellman.py](robust_bellman.py) from the dual forms in Section 3.4, Lemmas 1-8, of the manuscript.
 
-### 一个 dual 函数到底解决什么
+### What Does One Dual Function Solve?
 
-每个 dual 函数只解决 **一次 Bellman backup 中的局部优化问题**，不直接求解完整的 DMDP 或 AMDP。它的输入是当前 value 产生的一步回报 `z` 和 nominal transition `p`，输出是一个标量：当前 `(s,a)` 或当前 `s` 的最坏情况一步价值。
+A dual function solves one **local optimization problem inside a single Bellman backup**. It does not solve the complete discounted MDP or average-reward MDP. Its inputs are the nominal transition probabilities `p` and the one-step return `z` induced by the current value vector. Its output is one scalar: the worst-case one-step value for a fixed `(s,a)` or a fixed `s`.
 
-`robust_bellman_backup()` 先计算：
+`robust_bellman_backup()` first computes
 
 ```text
 z[s,a,x] = reward[s,a,x] + gamma * value[x]
 ```
 
-随后按 rectangularity 分成两条调用路径：
+It then follows one of two paths:
 
 ```text
-SA-rec:
-    对固定状态 s 的每个 action a：
+SA-rectangular:
+    for each action a at a fixed state s:
         action_value[a] = *_sa_dual(P[s,a,:], z[s,a,:], ...)
     backup[s] = max(action_value)
 
-S-rec:
-    对固定状态 s：
+S-rectangular:
+    for a fixed state s:
         backup[s] = *_s_dual(P[s,:,:], z[s,:,:], ...)
 ```
 
-因此：
+One call to `*_sa_dual()` therefore fixes one `(s,a)`, finds the worst transition within that action's ambiguity set, and returns the resulting scalar action value. The Bellman backup subsequently maximizes over actions.
 
-- `*_sa_dual()` 的一次调用固定一个 `(s,a)`，在这个 action 的 ambiguity set 内找最坏转移，返回该 action 的标量价值。Bellman backup 再对所有 action 取最大值。
-- `*_s_dual()` 的一次调用固定一个 `s`，同时优化动作分布 `phi` 和该 uncertainty family 的对偶变量，直接返回该状态的标量价值。这里不能先逐 action 求解再取最大值，因为所有 action 共享一个 S-rec ambiguity budget。
+One call to `*_s_dual()` fixes one state `s`, jointly optimizes the action distribution `phi` and the dual variables for the selected ambiguity family, and directly returns the scalar Bellman value at that state. The actions cannot be optimized independently because they share one S-rectangular ambiguity budget.
 
-八个函数分别完成以下数值优化：
-
-| 函数 | 一次调用固定什么 | 实际优化变量 | SciPy 求解器 | 返回值 |
+| Function | Fixed by one call | Optimization variables | SciPy solver | Return value |
 | --- | --- | --- | --- | --- |
-| `kl_sa_dual()` | `(s,a)` | 一个 `lambda` | `minimize_scalar` | SA-KL 下该 action 的最坏一步价值 |
-| `kl_s_dual()` | `s` | `phi` 和一个共享的 `lambda` | `minimize` + SLSQP | S-KL 下该状态的 Bellman value |
-| `fk_sa_dual()` | `(s,a)` | 一个 `theta` | `minimize_scalar` | SA-fk 下该 action 的最坏一步价值 |
-| `fk_s_dual()` | `s` | `phi` 和每个 action 的 `theta` | `minimize` + SLSQP | S-fk 下该状态的 Bellman value |
-| `tv_sa_dual()` | `(s,a)` | 单 action 的 TV LP 变量 | 调用 `tv_s_dual()` 的单 action LP | SA-TV 下该 action 的最坏一步价值 |
-| `tv_s_dual()` | `s` | `phi`、`mu` 和 span 辅助变量 | `linprog` + HiGHS | S-TV 下该状态的 Bellman value |
-| `wasserstein_sa_dual()` | `(s,a)` | 单 action 的 Wasserstein LP 变量 | 调用 `wasserstein_s_dual()` 的单 action LP | SA-Wasserstein 下该 action 的最坏一步价值 |
-| `wasserstein_s_dual()` | `s` | `phi`、`lambda` 和 transport 辅助变量 | `linprog` + HiGHS | S-Wasserstein 下该状态的 Bellman value |
+| `kl_sa_dual()` | `(s,a)` | One `lambda` | `minimize_scalar` | Worst-case SA-KL value for that action |
+| `kl_s_dual()` | `s` | `phi` and one shared `lambda` | `minimize` with SLSQP | S-KL Bellman value for that state |
+| `fk_sa_dual()` | `(s,a)` | One `theta` | `minimize_scalar` | Worst-case SA-fk value for that action |
+| `fk_s_dual()` | `s` | `phi` and one `theta` per action | `minimize` with SLSQP | S-fk Bellman value for that state |
+| `tv_sa_dual()` | `(s,a)` | Single-action TV LP variables | Calls the single-action form of `tv_s_dual()` | Worst-case SA-TV value for that action |
+| `tv_s_dual()` | `s` | `phi`, `mu`, and span auxiliaries | `linprog` with HiGHS | S-TV Bellman value for that state |
+| `wasserstein_sa_dual()` | `(s,a)` | Single-action Wasserstein LP variables | Calls the single-action form of `wasserstein_s_dual()` | Worst-case SA-Wasserstein value for that action |
+| `wasserstein_s_dual()` | `s` | `phi`, `lambda`, and transport auxiliaries | `linprog` with HiGHS | S-Wasserstein Bellman value for that state |
 
-例如，使用 SA-KL 时，若 MDP 有 `S` 个状态和 `A` 个动作，一次 `robust_bellman_backup()` 会调用 `kl_sa_dual()` 共 `S*A` 次，最后得到长度为 `S` 的 backup 向量。使用 S-KL 时则会调用 `kl_s_dual()` 共 `S` 次，因为每次调用已经联合处理该状态的全部 action。
+For example, if an MDP has `S` states and `A` actions, one SA-KL Bellman backup calls `kl_sa_dual()` exactly `S*A` times and combines the results into a vector of length `S`. One S-KL Bellman backup instead calls `kl_s_dual()` exactly `S` times because each call jointly handles all actions at one state.
 
-完整问题由外层迭代解决：`solve_robust_discounted_value()` 反复计算 discounted backup，直到 value 基本不再变化；`solve_robust_average_reward()` 反复计算 average-reward backup，直到相邻增量的 span 足够小。也就是说，dual 函数负责“一步”，两个 `solve_*()` 函数负责把这一步迭代到固定点。
+The outer solvers handle the complete problem. `solve_robust_discounted_value()` repeatedly applies the discounted backup until the value vector stabilizes. `solve_robust_average_reward()` repeatedly applies the average-reward backup until the span of consecutive increments is sufficiently small. In short, a dual function solves one step, `robust_bellman_backup()` assembles all statewise results, and a `solve_*()` function iterates the backup to a fixed point.
 
-S-KL/TV 和 S-Wasserstein 使用共享预算，S-fk 使用对偶范数系数：
+### Numerical Formulations
+
+S-KL/TV and S-Wasserstein use shared statewise budgets. S-fk uses a dual-norm coefficient:
 
 ```text
 S-KL/TV budget          = A * delta
@@ -145,61 +146,69 @@ S-fk coefficient        = A^(1/k) * (1 + k*(k-1)*delta)^(1/k)
 S-Wasserstein budget    = A * delta^ell
 ```
 
-KL / fk 限制在 nominal support；TV/Wasserstein 保留所有目标状态。
+KL and fk are restricted to the nominal support. TV and Wasserstein retain all target states.
 
-标量对偶使用 SciPy 的 bounded scalar optimization，S-KL / fk 使用带解析梯度的 SLSQP，TV/Wasserstein 使用 HiGHS 线性规划。
+The scalar duals use SciPy bounded scalar optimization. S-KL and S-fk use SLSQP with analytical gradients. TV and Wasserstein use HiGHS linear programs.
 
-TV 用上下端点和 span 变量表示 Lemma 5/6 的跨度项。Wasserstein 用辅助变量 `transport_envelope[a,x]` 及以下约束表示 Lemma 7/8 的有限状态 inf：
+The TV programs use lower endpoint, upper endpoint, and span variables to represent the span terms in Lemmas 5 and 6. The Wasserstein programs use `transport_envelope[a,x]` to represent the finite-state infimum in Lemmas 7 and 8:
 
 ```text
 transport_envelope[a,x] <= phi[a] * z[s,a,y] + lambda * rho(x,y)^ell
 for every a, x, y
 ```
 
-这些是线性规划的代码辅助变量，不是论文的新符号，不占用 relative value 的 `u`。SA-TV/Wasserstein 对应这些 LP 的单 action 情形。当前 ground metric 为：
+These are implementation auxiliaries for the linear programs, not additional manuscript notation, and they do not use the relative-value symbol `u`. The SA-TV and SA-Wasserstein implementations reuse the corresponding S-rectangular LP with a single action.
+
+The current ground metric is
 
 ```text
 rho(x,y) = 0                 if x == y
 rho(x,y) = ground_distance   if x != y
 ```
 
-Wasserstein 按自己的对偶式求解。fk 的搜索区间使用附录 Lemma 13 的紧集界；实验配置仍取 `k=2`。
+Wasserstein models are solved from their own dual forms. The fk search interval uses the compact-set bound from Appendix Lemma 13. The experiment configurations use `k=2`.
 
-统一入口为：
+## Bellman Operator and Solver Notation
+
+The common Bellman entry point is
 
 ```python
 robust_bellman_backup(V, P, r, gamma, spec, dual_tol)
 ```
 
-它对应论文的 discounted robust optimal Bellman operator；`gamma=1` 时对应 average-reward operator，只返回形状 `(S,)` 的数值向量。奖励数组必须由环境直接提供 `(S,A,S)`，不隐式广播。局部对偶目标做正仿射缩放以改善数值条件，再还原目标值；外层依然直接迭代完整 value。
+It evaluates the manuscript's discounted robust optimal Bellman operator. Setting `gamma=1` evaluates the average-reward operator. The function returns only a numerical vector of shape `(S,)`. The environment must supply a reward array with shape `(S,A,S)`; the solver does not broadcast lower-dimensional reward arrays.
 
-代码中的数学符号与论文对应如下，配置和结果字段保留描述性名称：
+Each local dual objective is positively shifted and scaled to improve numerical conditioning, and its value is transformed back afterward. The outer solvers still iterate the complete, unnormalized value vector.
 
-| 论文符号 | 代码名称与含义 |
+| Manuscript notation | Code name and meaning |
 | --- | --- |
-| `P`, `p[s,a,x]` | 完整数组 `P` 与局部对偶函数的 `p`；经验核 `P_hat` 用同一接口传入。 |
-| `r[s,a,x]` | 求解器局部数组 `r`；环境与存储中的 `R` 是同一奖励数组。 |
-| `V`, `z[s,a,x]` | `V`、`z`，`z = r + gamma*V`；`z_normalized` 仅用于局部数值缩放。 |
-| `delta` | 对偶函数参数 `delta`，对应配置 `radius`。 |
-| `phi`, `lambda`, `theta`, `mu` | 代码写作 `phi`、`lam`、`theta`、`mu`；`lambda` 是 Python 关键字。 |
-| `k`, `k_star` | `k_star = k/(k-1)`；`ModelSpec.f_k` 保存的是指数 `k`。 |
-| `ell`, `rho(x,y)` | `ell` 对应 `wasserstein_order`；`ground_distance` 是离散 ground metric 的非对角距离。 |
-| `S`, `A` | `num_states`、`num_actions`；索引 `s,a,x,y` 才表示状态或动作。 |
-| `V_gamma_star`, `(1-gamma)*V_gamma_star` | discounted 解的 `value`、`scaled_value` 字段。 |
-| `g_delta_star`, `u_delta_star` | average-reward 解的 `gain`、`bias` 字段，局部变量为 `g`、`u`。 |
+| `P`, `p[s,a,x]` | Full array `P` and local dual input `p`; an empirical `P_hat` uses the same interface |
+| `r[s,a,x]` | Local solver array `r`; `R` is the same reward array in environments and stored results |
+| `V`, `z[s,a,x]` | `V` and `z`, where `z = r + gamma*V`; `z_normalized` is used only for local conditioning |
+| `delta` | Dual-function argument `delta`, supplied by the configuration field `radius` |
+| `phi`, `lambda`, `theta`, `mu` | Code variables `phi`, `lam`, `theta`, and `mu`; `lambda` is a Python keyword |
+| `k`, `k_star` | `k_star = k/(k-1)`; `ModelSpec.f_k` stores the exponent `k` |
+| `ell`, `rho(x,y)` | `ell` is `wasserstein_order`; `ground_distance` is the off-diagonal distance |
+| `S`, `A` | `num_states` and `num_actions`; lowercase `s,a,x,y` are indices |
+| `V_gamma_star`, `(1-gamma)*V_gamma_star` | `value` and `scaled_value` in a discounted solution |
+| `g_delta_star`, `u_delta_star` | `gain` and `bias` in an average-reward solution; local variables are `g` and `u` |
 
-README 分别写作 discounted robust operator、average-reward robust operator 和 nominal operator，避免混用。优化向量使用 `dual_variables`，数组位置使用 `*_index` 或 `*_start`；数值容差 `tolerance`、`dual_tol` 不代指论文的统计误差 `epsilon`。
+This README uses the phrases discounted robust operator, average-reward robust operator, and nominal operator to keep the three operators distinct. Optimization vectors are named `dual_variables`, while `*_index` and `*_start` identify array positions. Numerical tolerances `tolerance` and `dual_tol` are unrelated to the manuscript's statistical error `epsilon`.
 
-半径由配置选择：`radius` 直接给值；`radius_fraction_of_assumption_bound` 用于 KL / f2。large-scale 使用比例 0.5，因此 SA-rec 的半径分别为：
+## Ambiguity Radii
+
+The configuration can provide a radius directly through `radius`. For KL and f2, `radius_fraction_of_assumption_bound` instead selects a fraction of the manuscript's basic Assumption bound.
+
+The large-scale configuration uses a fraction of 0.5, giving the following SA-rectangular radii:
 
 ```text
 SA-KL radius = -0.5 * log(1 - p_min)
 SA-f2 radius = p_min / 4
 ```
 
-S-rec 再分别除以动作数 `A`。这取自论文基本 Assumption 的上界，不等于满足所有定理的更严格条件。
+The S-rectangular radii are the corresponding values divided by the number of actions `A`. These values come from the upper bounds in the basic Assumption; they are not the stricter conditions required by every theorem.
 
-Lemma 1 的 `lambda=0` 必须按右极限解释：
+The `lambda=0` endpoint in Lemma 1 is interpreted as a right limit:
 
 ```text
 as lambda decreases to 0:
@@ -207,22 +216,22 @@ as lambda decreases to 0:
     -> min z(x) over states with p(x) > 0
 ```
 
-因此代码不会将零直接代入指数；达到最小值的状态可以有多个，且只在 nominal support 上取最小值。这与 [Hu--Hong 的 KL 对偶推导及零点讨论](https://jeffhonglab.github.io/uploads/papers/preprints/report/HuHong2013_technicalreport.pdf) 一致（将其最大化 payoff 换为 `-z`）。
+The implementation therefore never substitutes zero directly into the exponential expression. Multiple states may attain the minimum, and the minimum is taken only over the nominal support. This agrees with the [KL dual derivation and endpoint discussion by Hu and Hong](https://jeffhonglab.github.io/uploads/papers/preprints/report/HuHong2013_technicalreport.pdf) after replacing their maximized payoff by `-z`.
 
-当 `delta=0` 时，入口直接返回 nominal backup；Lemma 1--8 本身陈述的是 `delta>0`。
+When `delta=0`, the Bellman entry point returns the nominal backup directly. Lemmas 1-8 themselves state the results for `delta>0`.
 
-## 每次实验如何执行
+## Experiment Workflow
 
-统一调度在 [run_experiment()](run.py)，每份经验核的计算在 [evaluate_sample()](run.py)：
+The common experiment driver is [run_experiment()](run.py), and [evaluate_sample()](run.py) processes one empirical kernel:
 
-1. `build_cases()` / `load_cases()` 创建或读取固定 P、R；`build_model_specs()` 为每个 case 建立八个模型，半径不随 n 或 trial 改变。
-2. `population_truth()` 调用 `solve_robust_average_reward(P, R, spec)`，为每个 `(case, model)` 计算真实核上的鲁棒平均收益 `g_delta_star`，作为误差基准。
-3. `sampling_seed()` 固定本次随机种子；`sample_kernel()` 对每个 `(s,a)` 抽 `n` 次，形成 `P_hat=counts/n`；总样本数为 `n*S*A`，不加平滑。
-4. 令 `gamma_n=1-n^(-1/2)`，八个模型分别调用同一个 `solve_robust_discounted_value(P_hat, R, gamma, spec)`。
-5. 通用求解器反复调用 `robust_bellman_backup()`，按上述八个对偶式计算 operator 的最优值。即时奖励始终以 `r(s,a,x)+gamma*V(x)` 进入同一个对偶目标；AMDP 使用 `gamma=1`。
-6. 求解器沿用 `DR_AMDP` 的直接迭代结构，迭代下标记为 `j`，避免与 fk 的指数混用。
+1. `build_cases()` or `load_cases()` creates or loads fixed `P` and `R` arrays. `build_model_specs()` creates eight models per case. Radii do not change with `n` or the trial index.
+2. `population_truth()` calls `solve_robust_average_reward(P, R, spec)` to compute the robust average reward `g_delta_star` under the true kernel for each `(case, model)`. This is the error benchmark.
+3. `sampling_seed()` fixes the trial seed. `sample_kernel()` draws `n` transitions independently for each `(s,a)`, producing `P_hat=counts/n`. The total sample count is `n*S*A`, and no smoothing is applied.
+4. The discount factor is `gamma_n=1-n^(-1/2)`. Each of the eight models calls `solve_robust_discounted_value(P_hat, R, gamma, spec)`.
+5. The solver repeatedly calls `robust_bellman_backup()`. Immediate rewards enter every dual objective through `r(s,a,x)+gamma*V(x)`. The average-reward solver uses `gamma=1`.
+6. The solvers follow the direct iteration structure used by `DR_AMDP`. The iteration index is `j`, which avoids confusion with the fk exponent `k`.
 
-   DMDP 的迭代与停止条件为
+   The discounted solver uses
 
    ```text
    V[0] = 0
@@ -230,7 +239,7 @@ as lambda decreases to 0:
    stop when max_abs(V[j+1] - V[j]) <= tolerance
    ```
 
-   求解器随后返回 `scaled_value=(1-gamma)*V`。AMDP 的迭代与停止条件为
+   It returns `scaled_value=(1-gamma)*V`. The average-reward solver uses
 
    ```text
    u[0] = 0
@@ -238,47 +247,49 @@ as lambda decreases to 0:
    stop when span(u[j+1] - u[j]) <= tolerance
    ```
 
-   这给出 `g_delta_star`、`u_delta_star` 的数值近似。AMDP 的迭代向量 `u_iterate` 只在输出时平移为 `u[0]=0`；代码不使用 reference-state 加速或松弛迭代。
-7. `evaluate_sample()` 记录单次误差
+   This produces numerical approximations of `g_delta_star` and `u_delta_star`. The internal `u_iterate` vector is translated to satisfy `u[0]=0` only when constructing the output. The implementation does not use reference-state acceleration or relaxed iteration.
+7. `evaluate_sample()` records the error
 
    ```text
    error = max over states s of abs((1-gamma_n)*V_hat[s] - g_delta_star)
    ```
 
-8. [summarize()](results.py) 在相同 `(model,case_id,n)` 内平均各 trial 的 e；[plot_results()](results.py) 绘制这些均值和 log-log 拟合线，不计算 CI。
+8. [summarize()](results.py) averages the error across trials with the same `(model,case_id,n)`. [plot_results()](results.py) plots these means and log-log fitted lines without confidence intervals.
 
-`solver.dual_tol` 控制内层优化器，`solver.tolerance` 控制外层迭代。标量求解器使用参数容差，SLSQP 使用目标/最优性停止容差，HiGHS 使用可行性和最优性容差（最低分别为 `1e-10` 和 `1e-12`）。这些容差不是严格的 Bellman 误差证书。输出的 `residual` 是将结果代回数值 operator 后计算的不一致量；AMDP 还检查增量 span。优化失败或外层不收敛会报告失败。
+`solver.dual_tol` controls the inner optimizer, while `solver.tolerance` controls the outer iteration. Scalar solvers use a parameter tolerance, SLSQP uses an objective/optimality tolerance, and HiGHS uses feasibility and optimality tolerances with lower limits of `1e-10` and `1e-12`, respectively. These settings are not rigorous Bellman error certificates.
 
-hard-instance 正式产生 1800 份经验核、14400 行模型结果、480 个均值点；large-scale 正式产生 600 份经验核、4800 行模型结果、240 个均值点。两组都输出八张图。
+The reported `residual` is the numerical inconsistency obtained by substituting the solution back into the Bellman operator. The average-reward solver also checks the increment span. An optimizer failure or failure of the outer iteration to converge is reported as an error.
 
-## 输出在哪里，怎样读取
+The complete hard-instance experiment produces 1,800 empirical kernels, 14,400 model-result rows, and 480 aggregated points. The complete large-scale experiment produces 600 empirical kernels, 4,800 model-result rows, and 240 aggregated points. Each experiment produces eight plots.
 
-所有实验的 `results/<name>/data/` 使用同一套文件：
+## Outputs
 
-| 文件 | 用途 |
+Every `results/<name>/data/` directory uses the same files:
+
+| File | Contents |
 | --- | --- |
-| `instance.npz` | 固定的真实 P、R；第一维为 case，即 `P[case_index,s,a,x]`。 |
-| `truth.json` | 每个 case、model 在真实 P 上计算的 `g_delta_star`。 |
-| `samples.npz` | 每次抽样的完整 counts，以及每个 model 的完整 scaled value。 |
-| `raw_results.csv` | 每个 (case,n,trial,model) 的半径、真值、状态最大误差与求解结果。 |
-| `summary_results.csv` | 每个 (model,case,n) 的均值、样本标准差与斜率；作图的直接输入。 |
-| `slope_results.csv` | 每条 (model,case) 曲线的 log-log OLS 斜率、截距和 `R^2`。 |
+| `instance.npz` | Fixed true `P` and `R`; the first dimension is the case, as in `P[case_index,s,a,x]` |
+| `truth.json` | The true-kernel `g_delta_star` for every case and model |
+| `samples.npz` | Complete transition counts and the complete scaled value for every model and sample |
+| `raw_results.csv` | Radius, truth, maximum statewise error, and solver results for every `(case,n,trial,model)` |
+| `summary_results.csv` | Mean, sample standard deviation, and slope for every `(model,case,n)`; this is the plotting input |
+| `slope_results.csv` | Log-log OLS slope, intercept, and `R^2` for every `(model,case)` curve |
 
-新结果使用 `schema_version=2`，保留 `average_residual` 和 `discounted_residual`，移除了旧的 `gain_lower/upper`、`oracle_gap`、`average_oracle_gap` 和 `error_numerical_bound`。现存结果不会自动重算；重新执行时，真值缓存会按 solver 源码哈希失效，并记录新的计算方法。
+New results use `schema_version=2`. They retain `average_residual` and `discounted_residual` and remove the former `gain_lower/upper`, `oracle_gap`, `average_oracle_gap`, and `error_numerical_bound` fields. Existing results are not recomputed automatically. On a new run, the truth cache is invalidated by the solver source hash and records the updated computation method.
 
-两组原始 CSV 的列完全相同。用 `case_id` 区分环境；`hard_p` 在 Garnet 中为空，`instance_seed` 在 hard 中为空。完整状态向量统一保存在 NPZ，不使用 `estimate_state0/1` 这类只适用于两状态的列：
+The two experiments use identical raw CSV columns. Use `case_id` to distinguish environments. `hard_p` is empty for Garnet cases, and `instance_seed` is empty for hard-instance cases. Complete state vectors are stored in NPZ rather than in two-state-specific columns such as `estimate_state0/1`:
 
 ```python
 import numpy as np
 
 with np.load("results/hard-instance/data/samples.npz") as samples:
-    # sample_index、model_index 来自 raw_results.csv 对应行
+    # sample_index and model_index come from the corresponding raw_results.csv row.
     counts = samples["counts"][sample_index]                    # (S,A,S)
     scaled_value = samples["scaled_value"][sample_index, model_index]  # (S,)
 ```
 
-`graph/` 中均为 `sa_kl.png`、`sa_fk.png`、`sa_tv.png`、`sa_wasserstein.png`、`s_kl.png`、`s_fk.png`、`s_tv.png`、`s_wasserstein.png`，统一为 600-dpi PNG。每个点先对状态取最大误差，再对重复实验取平均。
+Each `graph/` directory contains `sa_kl.png`, `sa_fk.png`, `sa_tv.png`, `sa_wasserstein.png`, `s_kl.png`, `s_fk.png`, `s_tv.png`, and `s_wasserstein.png` as 600-dpi PNG files. Every plotted point first takes the maximum error over states and then averages that error over repeated trials.
 
-拟合直线覆盖全部样本量范围；hard-instance 仍只用 n ≥ 1000 的点拟合，n < 1000 的线段是外推，不改变斜率。hard 的直线与各 p 的点同色；large-scale 使用黑色拟合线，图例只显示均值点和 slope，不显示 seed。
+Fitted lines span the complete plotted sample-size range. The hard-instance slope still uses only points with `n >= 1000`, so the fitted segment below 1000 is an extrapolation and does not affect the slope. Hard-instance fitted lines use the same color as the points for each `p`; large-scale plots use black fitted lines. Legends show mean points and slopes but omit environment seeds.
 
-目标论文为 *Distributionally Robust Average-Reward Reinforcement Learning: Finite-Sample Guarantees under Weak Communication*。当前实现评估 Algorithm 2 的值估计部分，通用 solver 尚未返回学习策略；图上的经验斜率用于与理论速率比较。
+The general solver currently evaluates the value-estimation component of Algorithm 2 and does not return a learned policy. The empirical slopes are intended for comparison with the theoretical rates in the manuscript.
