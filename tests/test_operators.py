@@ -132,8 +132,8 @@ def test_population_sa_s_gain_agree(family: str, radius: float) -> None:
     """对称 hard instance 在 population 层面的 SA/S optimal gain 应相同。"""
 
     instance = HardInstance(0.1)
-    sa = solve_average(instance.transition, instance.state_reward, make_spec(f"sa_{family}", radius))
-    state = solve_average(instance.transition, instance.state_reward, make_spec(f"s_{family}", radius))
+    sa = solve_average(instance.transition, instance.reward[:, 0, 0], make_spec(f"sa_{family}", radius))
+    state = solve_average(instance.transition, instance.reward[:, 0, 0], make_spec(f"s_{family}", radius))
     assert sa.gain == pytest.approx(state.gain, abs=2e-11)
     # residual 是把求得的值代回 Bellman 方程后的不一致量，越接近 0 越好。
     assert sa.residual < 1e-11
@@ -146,8 +146,8 @@ def test_discounted_and_average_residuals(model: str, radius: float) -> None:
 
     instance = HardInstance(0.1)
     spec = make_spec(model, radius)
-    average = solve_average(instance.transition, instance.state_reward, spec)
-    discounted = solve_discounted(instance.transition, instance.state_reward, 0.97, spec)
+    average = solve_average(instance.transition, instance.reward[:, 0, 0], spec)
+    discounted = solve_discounted(instance.transition, instance.reward[:, 0, 0], 0.97, spec)
     assert average.residual < 1e-10
     assert discounted.residual < 1e-10
     assert np.all(np.isfinite(discounted.value))

@@ -32,8 +32,11 @@ class HardInstance:
         return kernel
 
     @property
-    def state_reward(self):
-        return np.array([1., 0.])
+    def reward(self):
+        reward = np.empty((2, self.n_actions, 2), dtype=float)
+        reward[0, :, :] = 1.
+        reward[1, :, :] = 0.
+        return reward
 
     def sample_empirical_kernel(self, n, seed):
         return sample_kernel(self.transition, n, seed)
@@ -75,7 +78,7 @@ def build_cases(environment):
         if environment["type"] == "hard":
             instance = HardInstance(definition["hard_p"], environment["states"], environment["actions"])
             p = instance.transition
-            arrays = {"P": p, "R": np.broadcast_to(instance.state_reward[:, None, None], p.shape).copy()}
+            arrays = {"P": p, "R": instance.reward}
         else:
             arrays = make_garnet(environment["states"], environment["actions"], definition["instance_seed"])
         cases.append({**definition, "case_index": index, "environment": environment["type"], "arrays": arrays})

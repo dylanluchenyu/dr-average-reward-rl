@@ -50,6 +50,9 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
     assert len(summary) == len(config["sampling"]["n_values"]) * 8
     assert not any("ci95" in field for field in summary[0])
     metadata = json.loads((data / "metadata.json").read_text())
+    assert metadata["schema_version"] == 2
+    assert metadata["bellman_method"] == "manuscript_lemmas_1_to_8_dual_optimization"
+    assert not {"gain_lower", "gain_upper", "oracle_gap", "average_oracle_gap", "error_numerical_bound"} & set(raw[0])
     assert set(metadata["source_hashes"]) == {
         "run.py", "environments.py", "robust_bellman.py", "sampling.py", "seeding.py", "results.py",
     }

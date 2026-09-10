@@ -15,7 +15,7 @@
     "n_values": [10, 16, 26, 43, 70, 113, 183, 298, 483, 785, 1274, 2069, 3360, 5456, 8859, 14384, 23357, 37927, 61585, 100000],
     "replicates": 30, "base_seed": 20260828, "workers": 8
   },
-  "solver": {"tolerance": 1e-9, "oracle_tol": 1e-10, "max_iterations": 10000},
+  "solver": {"tolerance": 1e-9, "dual_tol": 1e-10, "max_iterations": 10000},
   "statistics": {"fit_min_n": 1000, "slope_target": [-0.6, -0.4]},
   "smoke": {
     "environment": {},

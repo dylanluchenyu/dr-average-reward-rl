@@ -21,7 +21,7 @@ import scipy
 
 from environments import build_cases, case_definitions
 from results import MODEL_ORDER, RAW_FIELDS, plot_results, summarize, write_csv
-from robust_bellman import make_spec, solve_average_general, solve_discounted_general
+from robust_bellman import make_spec, solve_robust_average_reward, solve_robust_discounted_value
 from sampling import sample_kernel
 from seeding import sampling_seed
 
@@ -80,9 +80,9 @@ def validate_config(config):
     target = config["statistics"]["slope_target"]
     if target is not None and (len(target) != 2 or not np.isfinite(target).all() or target[0] >= target[1]):
         raise ValueError("slope_target must be null or an increasing finite pair")
-    if not (np.isfinite(solver["tolerance"]) and np.isfinite(solver["oracle_tol"])
-            and 0 < solver["oracle_tol"] < solver["tolerance"]):
-        raise ValueError("require 0 < oracle_tol < tolerance")
+    if not (np.isfinite(solver["tolerance"]) and np.isfinite(solver["dual_tol"])
+            and 0 < solver["dual_tol"] < solver["tolerance"]):
+        raise ValueError("require 0 < dual_tol < tolerance")
     integer(solver["max_iterations"], 1, "max_iterations")
     if set(config["models"]) != set(MODEL_ORDER):
         raise ValueError("models must include exactly SA/S x KL/f2/TV/W2")
@@ -155,12 +155,11 @@ def population_truth(cases, specs, solver, data, instance_hash, source_hashes, p
         cells = truth.setdefault(case["case_id"], {})
         for spec in group:
             if spec.name not in cells:
-                answer = solve_average_general(case["arrays"]["P"], case["arrays"]["R"], spec, **solver)
+                answer = solve_robust_average_reward(case["arrays"]["P"], case["arrays"]["R"], spec, **solver)
                 cells[spec.name] = {**asdict(answer), "bias": answer.bias.tolist()}
             item = cells[spec.name]
-            if (not item["converged"] or not np.isfinite([item["gain"], item["residual"], item["oracle_gap"]]).all()
-                    or item["residual"] > solver["tolerance"] or item["oracle_gap"] > solver["oracle_tol"]
-                    or not item["gain_lower"] <= item["gain"] <= item["gain_upper"]):
+            if (not item["converged"] or not np.isfinite([item["gain"], item["residual"]]).all()
+                    or item["residual"] > solver["tolerance"]):
                 raise RuntimeError(f"population solve failed: {case['case_id']}, {spec.name}")
         save_json(data / "truth.json", {"key": key, "cases": truth})
     return truth
@@ -186,19 +185,17 @@ def evaluate_sample(task):
                    ground_distance=spec.ground_distance if spec.uncertainty == "wasserstein" else "",
                    states=p.shape[0], actions=p.shape[1], n=n, total_samples=n*p.shape[0]*p.shape[1],
                    replicate=replicate, seed=seed, gamma=gamma, gain_true=target["gain"],
-                   gain_lower=target["gain_lower"], gain_upper=target["gain_upper"], average_residual=target["residual"],
-                   average_oracle_gap=target["oracle_gap"], empirical_zero_entries=int(np.count_nonzero(counts == 0)), status="failed")
+                   average_residual=target["residual"],
+                   empirical_zero_entries=int(np.count_nonzero(counts == 0)), status="failed")
         try:
-            solution = solve_discounted_general(empirical, r, gamma, spec, **solver)
+            solution = solve_robust_discounted_value(empirical, r, gamma, spec, **solver)
             if (not solution.converged or not np.isfinite(solution.value).all()
                     or not np.isfinite(solution.scaled_value).all() or not np.isfinite(solution.residual)
-                    or not np.isfinite(solution.oracle_gap) or solution.residual > solver["tolerance"]
-                    or solution.oracle_gap > solver["oracle_tol"]):
+                    or solution.residual > solver["tolerance"]):
                 raise RuntimeError("discounted solve failed to meet tolerance")
             values[model_index] = solution.scaled_value
             row.update(error=float(np.max(np.abs(solution.scaled_value - target["gain"]))),
-                       error_numerical_bound=solution.residual + target["residual"],
-                       discounted_residual=solution.residual, oracle_gap=solution.oracle_gap,
+                       discounted_residual=solution.residual,
                        iterations=solution.iterations, estimate_min=float(solution.scaled_value.min()),
                        estimate_max=float(solution.scaled_value.max()), status="ok")
         except Exception as exc:
@@ -214,7 +211,9 @@ def run_experiment(config, output, previous_data=None, smoke=False):
     data.mkdir(parents=True)
     sources = sorted(ROOT.glob("*.py"))
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
-    metadata = {"schema_version": 1, "status": "running", "mode": "smoke" if smoke else "formal",
+    metadata = {"schema_version": 2, "status": "running", "mode": "smoke" if smoke else "formal",
+                "bellman_method": "manuscript_lemmas_1_to_8_dual_optimization",
+                "residual_definition": "numerical Bellman residual; not a certified solution error bound",
                 "config": config, "created_utc": datetime.now(timezone.utc).isoformat(), "source_hashes": hashes,
                 "dependencies": {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,
                                  "platform": platform.platform()},
@@ -256,8 +255,7 @@ def run_experiment(config, output, previous_data=None, smoke=False):
         write_csv(data / "slope_results.csv", slopes)
         plot_results(data, output / "graph", config, smoke)
         metadata.update(status="completed", summary_rows=len(points), slope_rows=len(slopes),
-                        max_discounted_residual=max(r["discounted_residual"] for r in rows),
-                        max_oracle_gap=max(r["oracle_gap"] for r in rows))
+                        max_discounted_residual=max(r["discounted_residual"] for r in rows))
     except BaseException as exc:
         metadata.update(status="failed", failure=f"{type(exc).__name__}: {exc}")
         raise
@@ -281,7 +279,7 @@ def check_existing_output(output):
     if ({p.name for p in output.iterdir()} != {"data", "graph"}
             or {p.name for p in (output / "data").iterdir()} != DATA_FILES
             or {p.name for p in (output / "graph").iterdir()} != {f"{m}.png" for m in MODEL_ORDER}
-            or json.loads((output / "data" / "metadata.json").read_text()).get("schema_version") != 1):
+            or json.loads((output / "data" / "metadata.json").read_text()).get("schema_version") not in {1, 2}):
         raise ValueError("output is not a complete unified experiment directory; choose a new --output")
 
 

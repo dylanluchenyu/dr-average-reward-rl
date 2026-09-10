@@ -1,4 +1,4 @@
-"""两种环境共用的 CSV、误差汇总、斜率与绘图；不计算 bootstrap 或 CI。"""
+"""两种环境共用的 CSV、误差汇总、斜率与绘图"""
 
 import csv
 from collections import defaultdict
@@ -19,8 +19,8 @@ RAW_FIELDS = [
     "sample_index", "model_index", "case_index", "case_id", "environment", "hard_p", "instance_seed",
     "model", "rectangularity", "uncertainty", "radius", "f_k", "wasserstein_order", "ground_distance",
     "states", "actions", "n", "total_samples", "replicate", "seed", "gamma",
-    "gain_true", "gain_lower", "gain_upper", "average_residual", "average_oracle_gap",
-    "empirical_zero_entries", "error", "error_numerical_bound", "discounted_residual", "oracle_gap",
+    "gain_true", "average_residual",
+    "empirical_zero_entries", "error", "discounted_residual",
     "iterations", "estimate_min", "estimate_max", "status", "message",
 ]
 
