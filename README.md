@@ -70,7 +70,7 @@ $$
 
 **Garnet 环境：[make_garnet()](environments.py)。**
 
-每个 `(s,a)` 的转移行从 $\operatorname{Dirichlet}(1,\ldots,1)$ 抽取；每个 `(s,a)` 抽取 $\sigma\sim U(0,1)$；每个 `(s,a,x)` 的奖励先取 $\sigma(s,a)Z$，其中 $Z\sim N(0,1)$，再用整张奖励表的最小值和最大值统一缩放到 $[0,1]$。转移和奖励仅在创建 nominal MDP 时生成，此后的 trial 都从固定 P 抽样。
+每个 `(s,a)` 的转移行从 $\mathrm{Dirichlet}(1,\ldots,1)$ 抽取；每个 `(s,a)` 抽取 $\sigma\sim U(0,1)$；每个 `(s,a,x)` 的奖励先取 $\sigma(s,a)Z$，其中 $Z\sim N(0,1)$，再用整张奖励表的最小值和最大值统一缩放到 $[0,1]$。转移和奖励仅在创建 nominal MDP 时生成，此后的 trial 都从固定 P 抽样。
 
 因此，两种环境的区别还包括 P、R 的生成规则；仅把 Garnet 的尺寸改为 2×2，得到的仍是小型随机 Garnet。
 
@@ -180,7 +180,7 @@ $$
 3. `sampling_seed()` 固定本次随机种子；`sample_kernel()` 对每个 (s,a) 抽 n 次，形成 $\widehat P=\mathrm{counts}/n$，总样本数是 $nSA$，不加平滑。
 4. 令 $\gamma_n=1-n^{-1/2}$，八个模型分别调用同一个 `solve_robust_discounted_value(P_hat, R, gamma, spec)`。
 5. 通用求解器反复调用 `robust_bellman_backup()`，按上述八个对偶式计算 operator 的最优值。即时奖励始终以 $r(s,a,x)+\gamma V(x)$ 进入同一个对偶目标；AMDP 使用 $\gamma=1$。
-6. 求解器沿用 `DR_AMDP` 的直接迭代结构，迭代下标记为 $j$，避免与 $f_k$ 的指数 $k$ 混用。DMDP 从 $V_0=0$ 开始迭代 $V_{j+1}=\mathcal T_\gamma^*(V_j)$，以 $\lVert V_{j+1}-V_j\rVert_\infty$ 判停并返回 `scaled_value=(1-gamma)*V`；AMDP 从 $u_0=0$ 开始迭代 $u_{j+1}=\mathcal T^*(u_j)$，以 $\operatorname{Span}(u_{j+1}-u_j)$ 判停，得到 $g_\delta^*$、$u_\delta^*$ 的数值近似。AMDP 的迭代向量 `u_iterate` 只在输出时平移为 `u[0]=0`；代码不使用 reference-state 加速或松弛迭代。
+6. 求解器沿用 `DR_AMDP` 的直接迭代结构，迭代下标记为 $j$，避免与 $f_k$ 的指数 $k$ 混用。DMDP 从 $V_0=0$ 开始迭代 $V_{j+1}=\mathcal T_\gamma^*(V_j)$，以 $\lVert V_{j+1}-V_j\rVert_\infty$ 判停并返回 `scaled_value=(1-gamma)*V`；AMDP 从 $u_0=0$ 开始迭代 $u_{j+1}=\mathcal T^*(u_j)$，以 $\mathrm{Span}(u_{j+1}-u_j)$ 判停，得到 $g_\delta^*$、$u_\delta^*$ 的数值近似。AMDP 的迭代向量 `u_iterate` 只在输出时平移为 `u[0]=0`；代码不使用 reference-state 加速或松弛迭代。
 7. `evaluate_sample()` 记录单次误差
 
    $$
