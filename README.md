@@ -92,8 +92,50 @@ P(next_state | state=1, action=a) = (p, 1-p)
 
 这些函数都在 [robust_bellman.py](robust_bellman.py)，按论文第 3.4 节 Lemma 1--8 实现。
 
-- SA-rec 的 `*_sa_dual()` 固定 `(s,a)`，返回该 action 的对偶最优值，由 Bellman 入口对 actions 取最大值。
-- S-rec 的 `*_s_dual()` 固定 `s`，保留概率单纯形中的动作分布 `phi`，返回该状态联合优化后的 Bellman value。
+### 一个 dual 函数到底解决什么
+
+每个 dual 函数只解决 **一次 Bellman backup 中的局部优化问题**，不直接求解完整的 DMDP 或 AMDP。它的输入是当前 value 产生的一步回报 `z` 和 nominal transition `p`，输出是一个标量：当前 `(s,a)` 或当前 `s` 的最坏情况一步价值。
+
+`robust_bellman_backup()` 先计算：
+
+```text
+z[s,a,x] = reward[s,a,x] + gamma * value[x]
+```
+
+随后按 rectangularity 分成两条调用路径：
+
+```text
+SA-rec:
+    对固定状态 s 的每个 action a：
+        action_value[a] = *_sa_dual(P[s,a,:], z[s,a,:], ...)
+    backup[s] = max(action_value)
+
+S-rec:
+    对固定状态 s：
+        backup[s] = *_s_dual(P[s,:,:], z[s,:,:], ...)
+```
+
+因此：
+
+- `*_sa_dual()` 的一次调用固定一个 `(s,a)`，在这个 action 的 ambiguity set 内找最坏转移，返回该 action 的标量价值。Bellman backup 再对所有 action 取最大值。
+- `*_s_dual()` 的一次调用固定一个 `s`，同时优化动作分布 `phi` 和该 uncertainty family 的对偶变量，直接返回该状态的标量价值。这里不能先逐 action 求解再取最大值，因为所有 action 共享一个 S-rec ambiguity budget。
+
+八个函数分别完成以下数值优化：
+
+| 函数 | 一次调用固定什么 | 实际优化变量 | SciPy 求解器 | 返回值 |
+| --- | --- | --- | --- | --- |
+| `kl_sa_dual()` | `(s,a)` | 一个 `lambda` | `minimize_scalar` | SA-KL 下该 action 的最坏一步价值 |
+| `kl_s_dual()` | `s` | `phi` 和一个共享的 `lambda` | `minimize` + SLSQP | S-KL 下该状态的 Bellman value |
+| `fk_sa_dual()` | `(s,a)` | 一个 `theta` | `minimize_scalar` | SA-fk 下该 action 的最坏一步价值 |
+| `fk_s_dual()` | `s` | `phi` 和每个 action 的 `theta` | `minimize` + SLSQP | S-fk 下该状态的 Bellman value |
+| `tv_sa_dual()` | `(s,a)` | 单 action 的 TV LP 变量 | 调用 `tv_s_dual()` 的单 action LP | SA-TV 下该 action 的最坏一步价值 |
+| `tv_s_dual()` | `s` | `phi`、`mu` 和 span 辅助变量 | `linprog` + HiGHS | S-TV 下该状态的 Bellman value |
+| `wasserstein_sa_dual()` | `(s,a)` | 单 action 的 Wasserstein LP 变量 | 调用 `wasserstein_s_dual()` 的单 action LP | SA-Wasserstein 下该 action 的最坏一步价值 |
+| `wasserstein_s_dual()` | `s` | `phi`、`lambda` 和 transport 辅助变量 | `linprog` + HiGHS | S-Wasserstein 下该状态的 Bellman value |
+
+例如，使用 SA-KL 时，若 MDP 有 `S` 个状态和 `A` 个动作，一次 `robust_bellman_backup()` 会调用 `kl_sa_dual()` 共 `S*A` 次，最后得到长度为 `S` 的 backup 向量。使用 S-KL 时则会调用 `kl_s_dual()` 共 `S` 次，因为每次调用已经联合处理该状态的全部 action。
+
+完整问题由外层迭代解决：`solve_robust_discounted_value()` 反复计算 discounted backup，直到 value 基本不再变化；`solve_robust_average_reward()` 反复计算 average-reward backup，直到相邻增量的 span 足够小。也就是说，dual 函数负责“一步”，两个 `solve_*()` 函数负责把这一步迭代到固定点。
 
 S-KL/TV 和 S-Wasserstein 使用共享预算，S-fk 使用对偶范数系数：
 
