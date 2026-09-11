@@ -1,4 +1,4 @@
-"""用独立 primal 优化和解析解核对论文 Lemma 1--8 的对偶实现。"""
+"""用独立 primal 优化和解析解核对 robust Bellman operator。"""
 
 import numpy as np
 import pytest
@@ -6,7 +6,7 @@ from scipy.optimize import linprog, minimize
 from scipy.special import xlogy
 
 from robust_bellman import (
-    robust_bellman_backup, make_spec, solve_robust_average_reward,
+    robust_bellman_operator, make_spec, solve_robust_average_reward,
     solve_robust_discounted_value,
 )
 from tests.two_state_reference import (
@@ -21,7 +21,7 @@ def _one_row(p, z, model, radius):
 
     kernel = np.broadcast_to(np.asarray(p), (len(p), 1, len(p)))
     reward = np.broadcast_to(np.asarray(z), kernel.shape)
-    value = robust_bellman_backup(
+    value = robust_bellman_operator(
         np.zeros(len(p)), kernel, reward, 1.0, make_spec(model, radius)
     )
     return value[0]
@@ -33,7 +33,7 @@ def test_general_zero_radius_and_transition_reward(model):
     p = rng.dirichlet(np.ones(4), size=(4, 3))
     reward = rng.uniform(size=(4, 3, 4))
     value = rng.normal(size=4)
-    actual = robust_bellman_backup(value, p, reward, .97, make_spec(model, 0))
+    actual = robust_bellman_operator(value, p, reward, .97, make_spec(model, 0))
     expected = np.max(np.sum(p * (reward + .97 * value), axis=-1), axis=-1)
     np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
 
@@ -107,7 +107,7 @@ def test_asymmetric_actions_against_binary_primal(model, delta, probabilities):
     spec = make_spec(model, delta)
     primal_solver = sa_effective_probability if spec.rectangularity == "SA" else s_effective_probability
     expected = primal_solver(p_state0, spec, "low")
-    actual = robust_bellman_backup(np.array([1., 0.]), P, np.zeros(P.shape), 1., spec)
+    actual = robust_bellman_operator(np.array([1., 0.]), P, np.zeros(P.shape), 1., spec)
     np.testing.assert_allclose(actual, expected, atol=2e-8, rtol=0)
 
 
@@ -117,9 +117,9 @@ def test_full_discounted_bellman_residual(model):
     spec = make_spec(model, .01)
     solution = solve_robust_discounted_value(instance.transition, instance.reward,
                                         .8, spec, tolerance=1e-9)
-    backed_up = robust_bellman_backup(solution.value, instance.transition,
+    bellman_value = robust_bellman_operator(solution.value, instance.transition,
                                      instance.reward, .8, spec)
-    checked = np.max(np.abs(backed_up - solution.value))
+    checked = np.max(np.abs(bellman_value - solution.value))
     assert solution.converged
     assert checked == pytest.approx(solution.residual, abs=1e-12)
 
@@ -166,23 +166,25 @@ def test_nominal_discounted_matches_dense_linear_algebra():
     assert np.max(np.abs(result.scaled_value - (1 - gamma) * expected)) < 1e-10
 
 
-def test_discounted_solver_starts_with_a_direct_bellman_update():
+def test_discounted_solver_recovers_value_from_first_centered_update():
     instance = HardInstance(.1)
     spec = make_spec("sa_kl", 0)
-    expected = robust_bellman_backup(
+    update = robust_bellman_operator(
         np.zeros(2), instance.transition, instance.reward, .9, spec
     )
+    constant = (update.min() + update.max()) / 2
     result = solve_robust_discounted_value(
         instance.transition, instance.reward, .9, spec, max_iterations=1
     )
-    np.testing.assert_allclose(result.value, expected)
+    np.testing.assert_allclose(result.value, np.full(2, constant / (1 - .9)))
+    np.testing.assert_allclose(result.scaled_value, np.full(2, constant))
     assert not result.converged
 
 
 def test_average_solver_starts_with_a_direct_relative_value_update():
     instance = HardInstance(.1)
     spec = make_spec("sa_kl", 0)
-    expected = robust_bellman_backup(
+    expected = robust_bellman_operator(
         np.zeros(2), instance.transition, instance.reward, 1.0, spec
     )
     result = solve_robust_average_reward(
@@ -210,6 +212,58 @@ def test_nonconvergence_is_reported():
 
 
 @pytest.mark.parametrize("model", MODELS)
+@pytest.mark.parametrize("reward_value", [-.4, 0., 1.25])
+@pytest.mark.parametrize("gamma", [0., .9, 1.])
+def test_direct_iteration_with_constant_rewards(model, reward_value, gamma):
+    p = np.full((3, 2, 3), 1/3)
+    r = np.full(p.shape, reward_value)
+    spec = make_spec(model, .05)
+    if gamma == 1:
+        result = solve_robust_average_reward(p, r, spec)
+        assert result.gain == pytest.approx(reward_value, abs=1e-10)
+        np.testing.assert_array_equal(result.bias, np.zeros(3))
+        assert result.iterations == 1
+    else:
+        result = solve_robust_discounted_value(p, r, gamma, spec)
+        np.testing.assert_allclose(result.value, reward_value/(1-gamma), atol=1e-7, rtol=0)
+        np.testing.assert_allclose(result.scaled_value, reward_value, atol=1e-8, rtol=0)
+    assert result.converged
+    assert result.residual <= 1e-8
+
+
+def test_periodic_average_iteration_does_not_report_false_convergence():
+    p = np.array([[[0., 1.]], [[1., 0.]]])
+    r = np.broadcast_to(np.array([0., 1.])[:, None, None], p.shape)
+    result = solve_robust_average_reward(p, r, make_spec("sa_tv", 0.), max_iterations=7)
+    assert not result.converged
+    assert result.iterations == 7
+    assert result.gain == .5
+    assert result.residual == .5
+    np.testing.assert_array_equal(result.bias, [0., 1.])
+
+
+@pytest.mark.parametrize("average", [False, True])
+@pytest.mark.parametrize("parameters", [
+    {"dual_tol": 0.}, {"dual_tol": 1e-8}, {"tolerance": 0.}, {"max_iterations": 0},
+])
+def test_solvers_reject_invalid_accuracy_settings(average, parameters):
+    instance = HardInstance(.1)
+    spec = make_spec("sa_kl", .01)
+    solver = solve_robust_average_reward if average else solve_robust_discounted_value
+    args = (spec,) if average else (.9, spec)
+    with pytest.raises(ValueError, match="dual_tol < tolerance"):
+        solver(instance.transition, instance.reward, *args, **parameters)
+
+
+@pytest.mark.parametrize("gamma", [-.1, 1., np.nan, np.inf])
+def test_discounted_solver_rejects_invalid_gamma(gamma):
+    instance = HardInstance(.1)
+    with pytest.raises(ValueError, match="gamma must be"):
+        solve_robust_discounted_value(instance.transition, instance.reward, gamma,
+                                      make_spec("sa_kl", .01))
+
+
+@pytest.mark.parametrize("model", MODELS)
 def test_zero_support_all_models(model):
     actual = _one_row([1, 0], [1, 0], model, .2)
     expected = 1 if model.endswith(("kl", "fk")) else (.96 if model.endswith("wasserstein") else .8)
@@ -221,9 +275,9 @@ def test_s_randomized_strategy_is_necessary():
     # 联合 adversary 把两者降到 .45，用掉 .15+.05；controller 混合各一半。
     p = np.broadcast_to([[.4, .6], [.5, .5]], (2, 2, 2))
     r = np.broadcast_to([0., 1.], p.shape)
-    actual = robust_bellman_backup(np.zeros(2), p, r, 1, make_spec("s_tv", .1))
+    actual = robust_bellman_operator(np.zeros(2), p, r, 1, make_spec("s_tv", .1))
     np.testing.assert_allclose(actual, .45, atol=1e-10, rtol=0)
-    sa = robust_bellman_backup(np.zeros(2), p, r, 1, make_spec("sa_tv", .1))
+    sa = robust_bellman_operator(np.zeros(2), p, r, 1, make_spec("sa_tv", .1))
     assert np.all(sa > .49)  # 独立 SA 给 .5，而只允许纯策略的 S 给 .4。
 
 
@@ -233,8 +287,8 @@ def test_w2_is_tv_with_squared_radius(rect):
     p = rng.dirichlet(np.ones(4), size=(4, 3))
     r = rng.uniform(size=p.shape)
     v = rng.uniform(size=4)
-    w = robust_bellman_backup(v, p, r, .99, make_spec(rect + "_wasserstein", .2))
-    tv = robust_bellman_backup(v, p, r, .99, make_spec(rect + "_tv", .2**2))
+    w = robust_bellman_operator(v, p, r, .99, make_spec(rect + "_wasserstein", .2))
+    tv = robust_bellman_operator(v, p, r, .99, make_spec(rect + "_tv", .2**2))
     np.testing.assert_allclose(w, tv, atol=1e-9, rtol=0)
 
 
@@ -277,7 +331,7 @@ def test_s_against_independent_primal(kind, radius):
     assert oracle.success, oracle.message
     kernel = np.broadcast_to(p, (size, a, size))
     reward = np.broadcast_to(z, kernel.shape)
-    actual = robust_bellman_backup(np.zeros(size), kernel, reward, 1, make_spec("s_"+kind, radius))
+    actual = robust_bellman_operator(np.zeros(size), kernel, reward, 1, make_spec("s_"+kind, radius))
     assert actual[0] == pytest.approx(oracle.fun, abs=2e-7)
 
 
@@ -294,16 +348,14 @@ def test_sa_f2_against_independent_primal(radius):
 
 
 @pytest.mark.parametrize("rect", ["sa", "s"])
-@pytest.mark.parametrize("k", [1.5, 3., 4.])
-def test_fk_dual_for_general_k_against_primal(rect, k):
+def test_f2_operator_against_primal(rect):
     p = np.array([[.2, .5, .3], [.4, .2, .4]])
     z = np.array([[.1, .8, .4], [.9, .2, .3]])
     radius = .1
     actions, size = p.shape
 
     def divergence(q, center):
-        ratio = q / center
-        return np.sum(center * (ratio**k - k * ratio + k - 1) / (k * (k - 1)))
+        return .5 * np.sum((q-center)**2 / center)
 
     if rect == "sa":
         answers = []
@@ -327,13 +379,13 @@ def test_fk_dual_for_general_k_against_primal(rect, k):
         expected = result.fun
     kernel = np.broadcast_to(p, (size, actions, size))
     reward = np.broadcast_to(z, kernel.shape)
-    actual = robust_bellman_backup(np.zeros(size), kernel, reward, 1, make_spec(rect + "_fk", radius, k=k))
+    actual = robust_bellman_operator(np.zeros(size), kernel, reward, 1, make_spec(rect + "_fk", radius))
     np.testing.assert_allclose(actual, expected, atol=2e-7, rtol=0)
 
 
 @pytest.mark.parametrize("rect", ["sa", "s"])
 @pytest.mark.parametrize("order,distance", [(1., 2.), (2., .7), (3., 1.4)])
-def test_wasserstein_dual_against_transport_primal(rect, order, distance):
+def test_wasserstein_operator_against_transport_primal(rect, order, distance):
     p = np.array([[.2, 0., .8], [.4, .2, .4]])
     z = np.array([[.3, -.2, .8], [.9, .2, .3]])
     radius = .25
@@ -365,7 +417,7 @@ def test_wasserstein_dual_against_transport_primal(rect, order, distance):
     kernel = np.broadcast_to(p, (size, actions, size))
     reward = np.broadcast_to(z, kernel.shape)
     spec = make_spec(rect + "_wasserstein", radius, order=order, ground_distance=distance)
-    actual = robust_bellman_backup(np.zeros(size), kernel, reward, 1, spec)
+    actual = robust_bellman_operator(np.zeros(size), kernel, reward, 1, spec)
     np.testing.assert_allclose(actual, expected, atol=1e-9, rtol=0)
 
 
@@ -382,4 +434,4 @@ def test_high_discount_direct_solver_against_closed_form():
 def test_reward_shape_is_not_implicitly_broadcast(shape):
     instance = HardInstance(.1)
     with pytest.raises(ValueError, match=r"shape \(S,A,S\)"):
-        robust_bellman_backup(np.zeros(2), instance.transition, np.ones(shape), .9, make_spec("sa_kl", 0))
+        robust_bellman_operator(np.zeros(2), instance.transition, np.ones(shape), .9, make_spec("sa_kl", 0))

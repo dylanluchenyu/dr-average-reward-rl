@@ -1,4 +1,5 @@
 {
+  "bellman_method": "validated_specialized_bellman_operator",
   "cases": [
     {
       "case_id": "p=0.1",
@@ -89,7 +90,7 @@
         100000
       ],
       "replicates": 30,
-      "workers": 8
+      "workers": 4
     },
     "smoke": {
       "environment": {},
@@ -105,8 +106,8 @@
       }
     },
     "solver": {
+      "dual_tol": 1e-10,
       "max_iterations": 10000,
-      "oracle_tol": 1e-10,
       "tolerance": 1e-09
     },
     "statistics": {
@@ -117,19 +118,18 @@
       ]
     }
   },
-  "created_utc": "2026-09-09T12:46:40.921805+00:00",
+  "created_utc": "2026-09-11T05:44:14.797927+00:00",
   "dependencies": {
     "numpy": "1.26.4",
     "platform": "macOS-26.6.2-arm64-arm-64bit",
     "python": "3.11.15",
     "scipy": "1.11.4"
   },
-  "duration_seconds": 179.31120137503603,
+  "duration_seconds": 296.17804162501125,
   "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
   "independent_kernels": 1800,
   "instance_sha256": "8e87cd38ac8c0147eeaa841652725dc6f6ce02ec9b0a5fa605985b229e220a4f",
-  "max_discounted_residual": 9.999976278575284e-10,
-  "max_oracle_gap": 8.999566369904954e-11,
+  "max_discounted_residual": 9.99893501330007e-10,
   "mode": "formal",
   "model_specs": [
     [
@@ -356,19 +356,19 @@
     ]
   ],
   "raw_rows": 14400,
+  "residual_definition": "numerical Bellman residual; not a certified solution error bound",
   "samples_indexing": "counts[sample_index,s,a,x]; scaled_value[sample_index,model_index,s]",
-  "schema_version": 1,
+  "schema_version": 2,
   "slope_rows": 24,
   "source_hashes": {
-    "common/__init__.py": "3d8656ba0ce3f7a751615792b4e8fb16b26a5afaa5a406178d6ac97c019367f3",
-    "common/environments.py": "91e995336fac94f8969b575da67fd218279d0f33f17c7eeb3778c82ebdada649",
-    "common/results.py": "b3e5c0df4109df7b28b7a54032a45acc180b7d51842dcd96e7111fb5f60ec6ec",
-    "common/robust_bellman.py": "9803723c2659e8e45ae985355d1d97467f209d0b58104d27a39812d0772ebfca",
-    "common/sampling.py": "69b1fff956d9c6770da8ff3a97438de29d521c902419ef59612d0796f0182b5e",
-    "common/seeding.py": "6b306f9c325a20590364594b964d833b50e472a46950b320b40244f75399f3e5",
-    "run.py": "b241f5af646b9f364d195565257bcae44be768d4417044b0180b566e790053d8"
+    "environments.py": "f492a2dd9460c9bbf61cb6acf2b65eafbbae294e25e79c353adaf57a2656da98",
+    "results.py": "69a0f12e1e2bb110f355c86b17057e37bcd8011672929b5bf5f380dc0ae8cc17",
+    "robust_bellman.py": "dfc8732cfd0c1565da7b914f4f85e30d63831809bb93d6b88e83b7ef53c71b23",
+    "run.py": "e8330c5fb19d787129cff44f14017cc1461dac1dce6a7b17935cd864245ea085",
+    "sampling.py": "69b1fff956d9c6770da8ff3a97438de29d521c902419ef59612d0796f0182b5e",
+    "seeding.py": "6b306f9c325a20590364594b964d833b50e472a46950b320b40244f75399f3e5"
   },
   "status": "completed",
   "summary_rows": 480,
-  "workers": 8
+  "workers": 4
 }

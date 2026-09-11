@@ -212,7 +212,7 @@ def run_experiment(config, output, previous_data=None, smoke=False):
     sources = sorted(ROOT.glob("*.py"))
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
     metadata = {"schema_version": 2, "status": "running", "mode": "smoke" if smoke else "formal",
-                "bellman_method": "manuscript_lemmas_1_to_8_dual_optimization",
+                "bellman_method": "validated_specialized_bellman_operator",
                 "residual_definition": "numerical Bellman residual; not a certified solution error bound",
                 "config": config, "created_utc": datetime.now(timezone.utc).isoformat(), "source_hashes": hashes,
                 "dependencies": {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,

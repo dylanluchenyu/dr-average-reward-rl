@@ -21,7 +21,7 @@ The default commands run the complete experiments and generate all plots. The `-
 ```text
 run.py                         Main entry point: configuration, environments, models, sampling, and solvers
 environments.py               Nominal MDP generators
-robust_bellman.py              Eight robust models, Bellman backups, and value solvers
+robust_bellman.py              Eight robust models, Bellman operator evaluations, and value solvers
 sampling.py                    Samples n transitions independently for each (s,a) to construct P_hat
 seeding.py                     Derives a sampling seed for each case, n, and trial
 results.py                     Shared CSV output, aggregation, slope fitting, and plotting
@@ -77,123 +77,92 @@ The implementation is in [make_garnet()](environments.py). For each `(s,a)`, the
 
 Transitions and rewards are generated only when the nominal MDP is created. All later trials sample from the same fixed `P`. A 2-state, 2-action Garnet remains a small random Garnet; it is not equivalent to the hand-crafted hard instance because the two environments use different rules for generating both `P` and `R`.
 
-## Robust Models and Dual Problems
+## Robust Models and Bellman Problems
 
-[build_model_specs()](run.py) calls [make_spec()](robust_bellman.py) for each nominal case and constructs all eight combinations in `SA/S x KL/f2/TV/W2`. The models share the same true `P` and `R`, and all models within a trial share the same empirical kernel `P_hat`.
+[build_model_specs()](run.py) constructs the eight combinations in `SA/S x KL/f2/TV/W2`. All models share the true `P,R` and, within a trial, the same empirical kernel `P_hat`.
 
-| Manuscript result | Model | Dual variables and numerical method | Implementation |
-| --- | --- | --- | --- |
-| Lemma 1 | SA-KL | `lambda`; scalar optimization | `kl_sa_dual()` |
-| Lemma 2 | S-KL | `phi, lambda`; constrained optimization | `kl_s_dual()` |
-| Lemma 3 | SA-fk | `theta`; scalar optimization | `fk_sa_dual()` |
-| Lemma 4 | S-fk | `phi, theta`; constrained optimization | `fk_s_dual()` |
-| Lemma 5 | SA-TV | `mu`; dual linear program | `tv_sa_dual()` |
-| Lemma 6 | S-TV | `phi, mu`; dual linear program | `tv_s_dual()` |
-| Lemma 7 | SA-Wasserstein | `lambda` and auxiliary variables; dual linear program | `wasserstein_sa_dual()` |
-| Lemma 8 | S-Wasserstein | `phi, lambda` and auxiliary variables; dual linear program | `wasserstein_s_dual()` |
+The production operator uses the validated fast algorithms from `dea267a`, with direct outer value iterations. See the [solver guide](docs/robust_bellman.md) for the methods, notation, and a short timing check.
 
-All eight functions are implemented in [robust_bellman.py](robust_bellman.py) from the dual forms in Section 3.4, Lemmas 1-8, of the manuscript.
+| Model | Method used by the operator |
+| --- | --- |
+| SA-KL | Batched exponential tilting and scalar root search |
+| S-KL | Shared payoff target with KL projections |
+| SA-f2 | Batched active-set formula |
+| S-f2 | Shared payoff target with f2 projections |
+| SA-TV | Sorted probability-mass transfer |
+| S-TV | Shared payoff target with TV projections |
+| SA-Wasserstein | Exact reduction to TV for the configured discrete metric |
+| S-Wasserstein | The same reduction with a shared budget |
 
-### What Does One Dual Function Solve?
+There is one public operator entry point, `robust_bellman_operator()`. It calls only the batched helpers needed for these models; there are no separate `*_dual()` interfaces or general-k optimization branches. The config/model names `sa_fk` and `s_fk` are retained for result compatibility, but only `k=2` is supported.
 
-A dual function solves one **local optimization problem inside a single Bellman backup**. It does not solve the complete discounted MDP or average-reward MDP. Its inputs are the nominal transition probabilities `p` and the one-step return `z` induced by the current value vector. Its output is one scalar: the worst-case one-step value for a fixed `(s,a)` or a fixed `s`.
+The five inner numerical helpers and operator flow are restored from the validated fast revision `dea267a`, before the lemma-based rewrite. The current public names and strict reward shape are retained. The discounted solver uses the same centered relative-value recovery as the fast revision; the average-reward solver directly iterates the raw gain/bias sequence. The later generic scalar/SLSQP/LP abstractions are not used.
 
-`robust_bellman_backup()` first computes
+The implementation no longer hands Lemmas 1-8 to generic scalar/SLSQP/LP solvers. It still solves the same robust problems: KL and the S-rectangular projection algorithms use primal/dual relationships to bound their numerical values. Removing the old functions does not discard those mathematical relationships. The historical dual implementation is loaded only by validation tools.
+
+### Local Problems Within the Operator
+
+For a given value vector, form `z[s,a,x] = r[s,a,x] + gamma*V[x]`.
+
+- SA-rectangular: solve the worst-case expectation for each `(s,a)`, then maximize over actions at each state.
+- S-rectangular: solve one joint problem per state, with a shared ambiguity budget and a randomized action distribution.
+
+For S-rectangular models the equivalent minimax formulation is
 
 ```text
-z[s,a,x] = reward[s,a,x] + gamma * value[x]
+max over action distributions phi:
+    min over jointly feasible q: sum_a phi[a] * (q[a] @ z[a])
+
+= min over jointly feasible q: max_a (q[a] @ z[a])
 ```
 
-It then follows one of two paths:
+The implementation searches for a common payoff target and the least divergence needed to lower each action to that target. This computes the same optimal value without imposing a deterministic policy. The operator does not return a policy.
+
+### Budgets and Support
 
 ```text
-SA-rectangular:
-    for each action a at a fixed state s:
-        action_value[a] = *_sa_dual(P[s,a,:], z[s,a,:], ...)
-    backup[s] = max(action_value)
-
-S-rectangular:
-    for a fixed state s:
-        backup[s] = *_s_dual(P[s,:,:], z[s,:,:], ...)
-```
-
-One call to `*_sa_dual()` therefore fixes one `(s,a)`, finds the worst transition within that action's ambiguity set, and returns the resulting scalar action value. The Bellman backup subsequently maximizes over actions.
-
-One call to `*_s_dual()` fixes one state `s`, jointly optimizes the action distribution `phi` and the dual variables for the selected ambiguity family, and directly returns the scalar Bellman value at that state. The actions cannot be optimized independently because they share one S-rectangular ambiguity budget.
-
-| Function | Fixed by one call | Optimization variables | SciPy solver | Return value |
-| --- | --- | --- | --- | --- |
-| `kl_sa_dual()` | `(s,a)` | One `lambda` | `minimize_scalar` | Worst-case SA-KL value for that action |
-| `kl_s_dual()` | `s` | `phi` and one shared `lambda` | `minimize` with SLSQP | S-KL Bellman value for that state |
-| `fk_sa_dual()` | `(s,a)` | One `theta` | `minimize_scalar` | Worst-case SA-fk value for that action |
-| `fk_s_dual()` | `s` | `phi` and one `theta` per action | `minimize` with SLSQP | S-fk Bellman value for that state |
-| `tv_sa_dual()` | `(s,a)` | Single-action TV LP variables | Calls the single-action form of `tv_s_dual()` | Worst-case SA-TV value for that action |
-| `tv_s_dual()` | `s` | `phi`, `mu`, and span auxiliaries | `linprog` with HiGHS | S-TV Bellman value for that state |
-| `wasserstein_sa_dual()` | `(s,a)` | Single-action Wasserstein LP variables | Calls the single-action form of `wasserstein_s_dual()` | Worst-case SA-Wasserstein value for that action |
-| `wasserstein_s_dual()` | `s` | `phi`, `lambda`, and transport auxiliaries | `linprog` with HiGHS | S-Wasserstein Bellman value for that state |
-
-For example, if an MDP has `S` states and `A` actions, one SA-KL Bellman backup calls `kl_sa_dual()` exactly `S*A` times and combines the results into a vector of length `S`. One S-KL Bellman backup instead calls `kl_s_dual()` exactly `S` times because each call jointly handles all actions at one state.
-
-The outer solvers handle the complete problem. `solve_robust_discounted_value()` repeatedly applies the discounted backup until the value vector stabilizes. `solve_robust_average_reward()` repeatedly applies the average-reward backup until the span of consecutive increments is sufficiently small. In short, a dual function solves one step, `robust_bellman_backup()` assembles all statewise results, and a `solve_*()` function iterates the backup to a fixed point.
-
-### Numerical Formulations
-
-S-KL/TV and S-Wasserstein use shared statewise budgets. S-fk uses a dual-norm coefficient:
-
-```text
-S-KL/TV budget          = A * delta
-S-fk coefficient        = A^(1/k) * (1 + k*(k-1)*delta)^(1/k)
+S-KL/f2/TV budget       = A * delta
 S-Wasserstein budget    = A * delta^ell
 ```
 
-KL and fk are restricted to the nominal support. TV and Wasserstein retain all target states.
+KL and fk restrict `q` to the support of `p`. TV and Wasserstein can move mass into target states with zero nominal probability. Here `TV(q,p) = 0.5*sum(abs(q-p))`, and `f2(q,p) = 0.5*sum((q-p)^2/p)` on the nominal support.
 
-The scalar duals use SciPy bounded scalar optimization. S-KL and S-fk use SLSQP with analytical gradients. TV and Wasserstein use HiGHS linear programs.
-
-The TV programs use lower endpoint, upper endpoint, and span variables to represent the span terms in Lemmas 5 and 6. The Wasserstein programs use `transport_envelope[a,x]` to represent the finite-state infimum in Lemmas 7 and 8:
+The configured ground metric is zero on the diagonal and `ground_distance` elsewhere. For this metric, exactly,
 
 ```text
-transport_envelope[a,x] <= phi[a] * z[s,a,y] + lambda * rho(x,y)^ell
-for every a, x, y
+W_ell(q,p)^ell = ground_distance^ell * TV(q,p)
+SA effective TV radius = (delta/ground_distance)^ell
+S effective TV budget  = A * (delta/ground_distance)^ell
 ```
 
-These are implementation auxiliaries for the linear programs, not additional manuscript notation, and they do not use the relative-value symbol `u`. The SA-TV and SA-Wasserstein implementations reuse the corresponding S-rectangular LP with a single action.
-
-The current ground metric is
-
-```text
-rho(x,y) = 0                 if x == y
-rho(x,y) = ground_distance   if x != y
-```
-
-Wasserstein models are solved from their own dual forms. The fk search interval uses the compact-set bound from Appendix Lemma 13. The experiment configurations use `k=2`.
+This eliminates transport LPs without changing the answer. The reduction does not apply to an arbitrary ground metric. Experiments use `k=2`, `ell=2`, and `ground_distance=1`. Other fk exponents are rejected explicitly.
 
 ## Bellman Operator and Solver Notation
 
-The common Bellman entry point is
+The common entry point is
 
 ```python
-robust_bellman_backup(V, P, r, gamma, spec, dual_tol)
+robust_bellman_operator(V, P, r, gamma, spec, dual_tol)
 ```
 
-It evaluates the manuscript's discounted robust optimal Bellman operator. Setting `gamma=1` evaluates the average-reward operator. The function returns only a numerical vector of shape `(S,)`. The environment must supply a reward array with shape `(S,A,S)`; the solver does not broadcast lower-dimensional reward arrays.
+It returns only a numerical vector of shape `(S,)`. Setting `gamma=1` evaluates the average-reward operator. The environment must supply both `P` and `r` with shape `(S,A,S)`; rewards are not implicitly broadcast.
 
-Each local dual objective is positively shifted and scaled to improve numerical conditioning, and its value is transformed back afterward. The outer solvers still iterate the complete, unnormalized value vector.
+Within an operator evaluation, the historical calculation removes the common value offset and restores it in the result. KL routines additionally normalize their own payoff rows. There is no extra global payoff-rescaling wrapper. The discounted solver also centers its outer iterate: the centered vector is a discounted relative value used to recover the complete `V`, not the average-reward bias.
 
-| Manuscript notation | Code name and meaning |
+| Symbol | Code meaning |
 | --- | --- |
-| `P`, `p[s,a,x]` | Full array `P` and local dual input `p`; an empirical `P_hat` uses the same interface |
-| `r[s,a,x]` | Local solver array `r`; `R` is the same reward array in environments and stored results |
-| `V`, `z[s,a,x]` | `V` and `z`, where `z = r + gamma*V`; `z_normalized` is used only for local conditioning |
-| `delta` | Dual-function argument `delta`, supplied by the configuration field `radius` |
-| `phi`, `lambda`, `theta`, `mu` | Code variables `phi`, `lam`, `theta`, and `mu`; `lambda` is a Python keyword |
-| `k`, `k_star` | `k_star = k/(k-1)`; `ModelSpec.f_k` stores the exponent `k` |
-| `ell`, `rho(x,y)` | `ell` is `wasserstein_order`; `ground_distance` is the off-diagonal distance |
-| `S`, `A` | `num_states` and `num_actions`; lowercase `s,a,x,y` are indices |
-| `V_gamma_star`, `(1-gamma)*V_gamma_star` | `value` and `scaled_value` in a discounted solution |
-| `g_delta_star`, `u_delta_star` | `gain` and `bias` in an average-reward solution; local variables are `g` and `u` |
-
-This README uses the phrases discounted robust operator, average-reward robust operator, and nominal operator to keep the three operators distinct. Optimization vectors are named `dual_variables`, while `*_index` and `*_start` identify array positions. Numerical tolerances `tolerance` and `dual_tol` are unrelated to the manuscript's statistical error `epsilon`.
+| `P, p` | Full transition kernel and local probability rows; the empirical kernel uses the same interface |
+| `r, R` | The same next-state-dependent reward array |
+| `V, z` | Discounted value vector and one-step return `r+gamma*V` |
+| `delta` | `ModelSpec.radius`; not a statistical error tolerance |
+| `phi` | Action probability vector in the mathematical S-rectangular problem; implicit in the specialized solver |
+| `lambda` | KL divergence multiplier used in the derivation of exponential tilting |
+| `target, beta, psi` | Auxiliary payoff threshold, projection multiplier, and projection dual value; defined in the solver guide |
+| `k` | Fixed at 2 for the f2 models |
+| `ell, rho` | Wasserstein order and ground metric |
+| `value, scaled_value` | Numerical `V_gamma_star` and `(1-gamma)*V_gamma_star` |
+| `gain, bias` | Numerical `g_delta_star, u_delta_star`, with `bias[0]=0` |
+| `j` | Outer iteration index, unrelated to the fk exponent `k` |
 
 ## Ambiguity Radii
 
@@ -218,7 +187,7 @@ as lambda decreases to 0:
 
 The implementation therefore never substitutes zero directly into the exponential expression. Multiple states may attain the minimum, and the minimum is taken only over the nominal support. This agrees with the [KL dual derivation and endpoint discussion by Hu and Hong](https://jeffhonglab.github.io/uploads/papers/preprints/report/HuHong2013_technicalreport.pdf) after replacing their maximized payoff by `-z`.
 
-When `delta=0`, the Bellman entry point returns the nominal backup directly. Lemmas 1-8 themselves state the results for `delta>0`.
+When `delta=0`, the local bounds reduce to nominal expectations and the Bellman entry point returns their action maximum, up to floating-point roundoff. Lemmas 1-8 themselves state the results for `delta>0`.
 
 ## Experiment Workflow
 
@@ -228,26 +197,28 @@ The common experiment driver is [run_experiment()](run.py), and [evaluate_sample
 2. `population_truth()` calls `solve_robust_average_reward(P, R, spec)` to compute the robust average reward `g_delta_star` under the true kernel for each `(case, model)`. This is the error benchmark.
 3. `sampling_seed()` fixes the trial seed. `sample_kernel()` draws `n` transitions independently for each `(s,a)`, producing `P_hat=counts/n`. The total sample count is `n*S*A`, and no smoothing is applied.
 4. The discount factor is `gamma_n=1-n^(-1/2)`. Each of the eight models calls `solve_robust_discounted_value(P_hat, R, gamma, spec)`.
-5. The solver repeatedly calls `robust_bellman_backup()`. Immediate rewards enter every dual objective through `r(s,a,x)+gamma*V(x)`. The average-reward solver uses `gamma=1`.
-6. The solvers follow the direct iteration structure used by `DR_AMDP`. The iteration index is `j`, which avoids confusion with the fk exponent `k`.
+5. The solver repeatedly calls `robust_bellman_operator()`. Immediate rewards enter every dual objective through `r(s,a,x)+gamma*V(x)`. The average-reward solver uses `gamma=1`.
+6. The solvers repeatedly evaluate the same Bellman operator, but use different outer variables. The iteration index is `j`, which avoids confusion with the fk exponent `k`.
 
    The discounted solver uses
 
    ```text
-   V[0] = 0
-   V[j+1] = discounted_robust_operator(V[j])
-   stop when max_abs(V[j+1] - V[j]) <= tolerance
+   h[0] = 0
+   y = discounted_robust_operator(h[j])
+   c = midpoint of y - h[j]
+   stop when max_abs(y - h[j] - c) <= tolerance
+   recover V = h[j] + c/(1-gamma)
    ```
 
-   It returns `scaled_value=(1-gamma)*V`. The average-reward solver uses
+   It returns `value=V` and `scaled_value=(1-gamma)*V`. The average-reward solver uses
 
    ```text
-   u[0] = 0
-   u[j+1] = average_reward_robust_operator(u[j])
-   stop when span(u[j+1] - u[j]) <= tolerance
+   U[0] = 0
+   U[j+1] = average_reward_robust_operator(U[j])
+   stop when span(U[j+1] - U[j]) <= tolerance
    ```
 
-   This produces numerical approximations of `g_delta_star` and `u_delta_star`. The internal `u_iterate` vector is translated to satisfy `u[0]=0` only when constructing the output. The implementation does not use reference-state acceleration or relaxed iteration.
+   This produces numerical approximations of `g_delta_star` and `u_delta_star`. The internal `U` vector is translated to satisfy `u[0]=0` only when constructing the output and checking its residual. The implementation does not use the later generic dual-solver loop.
 7. `evaluate_sample()` records the error
 
    ```text
@@ -256,7 +227,7 @@ The common experiment driver is [run_experiment()](run.py), and [evaluate_sample
 
 8. [summarize()](results.py) averages the error across trials with the same `(model,case_id,n)`. [plot_results()](results.py) plots these means and log-log fitted lines without confidence intervals.
 
-`solver.dual_tol` controls the inner optimizer, while `solver.tolerance` controls the outer iteration. Scalar solvers use a parameter tolerance, SLSQP uses an objective/optimality tolerance, and HiGHS uses feasibility and optimality tolerances with lower limits of `1e-10` and `1e-12`, respectively. These settings are not rigorous Bellman error certificates.
+`solver.dual_tol` controls the inner numerical bound gap for the specialized paths, while `solver.tolerance` controls the outer iteration. Floating-point padding is not a formal interval-arithmetic certificate, and neither setting alone certifies the statistical error of Algorithm 2.
 
 The reported `residual` is the numerical inconsistency obtained by substituting the solution back into the Bellman operator. The average-reward solver also checks the increment span. An optimizer failure or failure of the outer iteration to converge is reported as an error.
 
@@ -275,7 +246,7 @@ Every `results/<name>/data/` directory uses the same files:
 | `summary_results.csv` | Mean, sample standard deviation, and slope for every `(model,case,n)`; this is the plotting input |
 | `slope_results.csv` | Log-log OLS slope, intercept, and `R^2` for every `(model,case)` curve |
 
-New results use `schema_version=2`. They retain `average_residual` and `discounted_residual` and remove the former `gain_lower/upper`, `oracle_gap`, `average_oracle_gap`, and `error_numerical_bound` fields. Existing results are not recomputed automatically. On a new run, the truth cache is invalidated by the solver source hash and records the updated computation method.
+New results use `schema_version=2` and `bellman_method=validated_specialized_bellman_operator`. They retain `average_residual` and `discounted_residual` and do not expose the internal optimization bounds as solution-error certificates. Existing results are not recomputed automatically. On a new run, the truth cache is invalidated by the solver source hash and records the updated computation method.
 
 The two experiments use identical raw CSV columns. Use `case_id` to distinguish environments. `hard_p` is empty for Garnet cases, and `instance_seed` is empty for hard-instance cases. Complete state vectors are stored in NPZ rather than in two-state-specific columns such as `estimate_state0/1`:
 

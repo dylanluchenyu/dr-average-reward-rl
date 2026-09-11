@@ -177,10 +177,17 @@ def test_f2_is_half_pearson() -> None:
 def test_fk_and_wasserstein_config_parameters_are_used() -> None:
     """确认配置中的 k/order 真的进入 ModelSpec 和距离半径换算。"""
 
-    assert make_spec("sa_fk", 0.01, k=3.0).f_k == 3.0
+    assert make_spec("sa_fk", 0.01, k=2.0).f_k == 2.0
     w2 = make_spec("sa_wasserstein", 0.2, order=2.0)
     assert w2.radius_cost == pytest.approx(0.04)
     assert extreme_probability(0.3, w2, "low") == pytest.approx(0.26)
+
+
+@pytest.mark.parametrize("model", ["sa_fk", "s_fk"])
+@pytest.mark.parametrize("k", [1., 1.5, 3., 4., np.nan, np.inf])
+def test_unsupported_fk_exponents_are_rejected(model, k):
+    with pytest.raises(ValueError, match="only f2"):
+        make_spec(model, .01, k=k)
 
 
 def test_support_endpoints_are_stable() -> None:
