@@ -253,7 +253,7 @@ def run_experiment(config, output, previous_data=None, smoke=False):
         points, slopes = summarize(rows, config)
         write_csv(data / "summary_results.csv", points)
         write_csv(data / "slope_results.csv", slopes)
-        plot_results(data, output / "graph", config, smoke)
+        plot_results(data, output / "graph", config, smoke, raw_rows=rows)
         metadata.update(status="completed", summary_rows=len(points), slope_rows=len(slopes),
                         max_discounted_residual=max(r["discounted_residual"] for r in rows))
     except BaseException as exc:

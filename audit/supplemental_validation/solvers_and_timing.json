@@ -1,0 +1,6903 @@
+{
+  "legacy_revision": "dea267a309be2a8c184dc6f6c12c333694be86a2",
+  "dual_revision": "807e5c80f54c2eff1fe6b558edcf7b0d64347bd5",
+  "working_source_sha256": "dfc8732cfd0c1565da7b914f4f85e30d63831809bb93d6b88e83b7ef53c71b23",
+  "python": "3.11.15",
+  "numpy": "1.26.4",
+  "scipy": "1.11.4",
+  "dual_tol": 1e-10,
+  "outer_tolerance": 1e-09,
+  "repeats": 1,
+  "solver_comparisons": [
+    {
+      "case": "hard-0.1",
+      "model": "sa_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.419813835909057,
+          1.9088925144132565
+        ],
+        "scaled_value": [
+          0.5419813835909056,
+          0.1908892514413256
+        ],
+        "residual": 8.164846576619311e-10,
+        "iterations": 187,
+        "converged": true,
+        "seconds": 0.11729579197708517
+      },
+      "working": {
+        "value": [
+          5.419813843484768,
+          1.908892528386362
+        ],
+        "scaled_value": [
+          0.5419813843484766,
+          0.19088925283863617
+        ],
+        "residual": 9.197940187277709e-10,
+        "iterations": 61,
+        "converged": true,
+        "seconds": 0.06727037497330457
+      },
+      "value_difference": 1.397310556150444e-08,
+      "scaled_value_difference": 1.3973105728037893e-09,
+      "working_residual_under_dual": 9.286535984642796e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "sa_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.2941700383447081,
+        "bias": [
+          0.0,
+          -4.86945735108268
+        ],
+        "residual": 3.618039201569445e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.057533749961294234
+      },
+      "working": {
+        "gain": 0.29417003836626954,
+        "bias": [
+          0.0,
+          -4.869457351213594
+        ],
+        "residual": 3.618030319785248e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.09992362500634044
+      },
+      "gain_difference": 2.156141931664024e-11,
+      "bias_difference": 1.3091394635011966e-10,
+      "working_residual_under_dual": 3.7545611064615514e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "sa_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.422008341691113,
+          1.850579770262537
+        ],
+        "scaled_value": [
+          0.5422008341691111,
+          0.18505797702625368
+        ],
+        "residual": 8.877691914932484e-10,
+        "iterations": 186,
+        "converged": true,
+        "seconds": 0.09321175003424287
+      },
+      "working": {
+        "value": [
+          5.422008349732036,
+          1.850579785384948
+        ],
+        "scaled_value": [
+          0.5422008349732035,
+          0.18505797853849476
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.0034612079616636038
+      },
+      "value_difference": 1.5122410879087056e-08,
+      "scaled_value_difference": 1.5122410823575905e-09,
+      "working_residual_under_dual": 9.914087328866117e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "sa_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.2878679658500882,
+        "bias": [
+          0.0,
+          -4.999999996114656
+        ],
+        "residual": 4.297442401934859e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.04566991695901379
+      },
+      "working": {
+        "gain": 0.28786796585008645,
+        "bias": [
+          0.0,
+          -4.9999999961146635
+        ],
+        "residual": 4.297433520150662e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.004850249970331788
+      },
+      "gain_difference": 1.7763568394002505e-15,
+      "bias_difference": 7.105427357601002e-15,
+      "working_residual_under_dual": 4.297415756582268e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "sa_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          3.5714285695255046,
+          0.0
+        ],
+        "scaled_value": [
+          0.3571428569525504,
+          0.0
+        ],
+        "residual": 5.328586460962015e-10,
+        "iterations": 65,
+        "converged": true,
+        "seconds": 0.08840391697594896
+      },
+      "working": {
+        "value": [
+          3.571428574261165,
+          9.91407711481429e-09
+        ],
+        "scaled_value": [
+          0.3571428574261164,
+          9.914076781747383e-10
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.0026277080178260803
+      },
+      "value_difference": 9.91407711481429e-09,
+      "scaled_value_difference": 9.914076781747383e-10,
+      "working_residual_under_dual": 9.91407844708192e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "sa_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 4.856675062114846e-10,
+        "bias": [
+          0.0,
+          -4.9999999961146635
+        ],
+        "residual": 4.856675062114846e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.11942237504990771
+      },
+      "working": {
+        "gain": 4.856670621222747e-10,
+        "bias": [
+          0.0,
+          -4.999999996114663
+        ],
+        "residual": 4.856670621222747e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.003657875000499189
+      },
+      "gain_difference": 4.440892098500626e-16,
+      "bias_difference": 8.881784197001252e-16,
+      "working_residual_under_dual": 4.856670621222747e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "sa_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.464285706091038,
+          2.8928571346624663
+        ],
+        "scaled_value": [
+          0.6464285706091037,
+          0.28928571346624654
+        ],
+        "residual": 8.194680489737038e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.21573358302703127
+      },
+      "working": {
+        "value": [
+          6.4642857113823045,
+          2.8928571470352162
+        ],
+        "scaled_value": [
+          0.6464285711382303,
+          0.28928571470352155
+        ],
+        "residual": 9.914079557304945e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.0025642919936217368
+      },
+      "value_difference": 1.2372749935707361e-08,
+      "scaled_value_difference": 1.2372750046729664e-09,
+      "working_residual_under_dual": 9.91407844708192e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "sa_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4500000000485649,
+        "bias": [
+          0.0,
+          -4.999999996114667
+        ],
+        "residual": 3.9824499253882095e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.10664224997162819
+      },
+      "working": {
+        "gain": 0.4500000000485649,
+        "bias": [
+          0.0,
+          -4.999999996114667
+        ],
+        "residual": 3.9824499253882095e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.0036529579665511847
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 3.9824499253882095e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.419813835848066,
+          1.9088925143069058
+        ],
+        "scaled_value": [
+          0.5419813835848065,
+          0.19088925143069052
+        ],
+        "residual": 8.164846576619311e-10,
+        "iterations": 187,
+        "converged": true,
+        "seconds": 0.09833416703622788
+      },
+      "working": {
+        "value": [
+          5.419813843327973,
+          1.9088925282757945
+        ],
+        "scaled_value": [
+          0.5419813843327972,
+          0.1908892528275794
+        ],
+        "residual": 9.197940187277709e-10,
+        "iterations": 61,
+        "converged": true,
+        "seconds": 0.3850402919924818
+      },
+      "value_difference": 1.3968888712412308e-08,
+      "scaled_value_difference": 1.396888882343461e-09,
+      "working_residual_under_dual": 9.332117301141807e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.2941700383303729,
+        "bias": [
+          0.0,
+          -4.8694573511796335
+        ],
+        "residual": 3.618012556216854e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.04865841695573181
+      },
+      "working": {
+        "gain": 0.2941700383471364,
+        "bias": [
+          0.0,
+          -4.869457351114846
+        ],
+        "residual": 3.618012556216854e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.5884965839795768
+      },
+      "gain_difference": 1.6763479493420164e-11,
+      "bias_difference": 6.478728664660593e-11,
+      "working_residual_under_dual": 3.8247893741072403e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.422008341672731,
+          1.8505797702299276
+        ],
+        "scaled_value": [
+          0.5422008341672729,
+          0.18505797702299273
+        ],
+        "residual": 8.877691914932484e-10,
+        "iterations": 186,
+        "converged": true,
+        "seconds": 0.10376220900798216
+      },
+      "working": {
+        "value": [
+          5.422008349523907,
+          1.8505797853121067
+        ],
+        "scaled_value": [
+          0.5422008349523906,
+          0.18505797853121064
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.05184595799073577
+      },
+      "value_difference": 1.50821790612099e-08,
+      "scaled_value_difference": 1.508217911672105e-09,
+      "working_residual_under_dual": 1.0295497787637942e-09
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.2878679658456509,
+        "bias": [
+          0.0,
+          -4.999999996145654
+        ],
+        "residual": 4.297433520150662e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.04789333400549367
+      },
+      "working": {
+        "gain": 0.2878679658491201,
+        "bias": [
+          0.0,
+          -4.99999999610305
+        ],
+        "residual": 4.297433520150662e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.08512354199774563
+      },
+      "gain_difference": 3.469224907348689e-12,
+      "bias_difference": 4.260414243617561e-11,
+      "working_residual_under_dual": 4.3566572571762663e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          3.5714285695255046,
+          0.0
+        ],
+        "scaled_value": [
+          0.3571428569525504,
+          0.0
+        ],
+        "residual": 5.328586460962015e-10,
+        "iterations": 65,
+        "converged": true,
+        "seconds": 0.049961915996391326
+      },
+      "working": {
+        "value": [
+          3.5714285742614043,
+          9.914830290114196e-09
+        ],
+        "scaled_value": [
+          0.3571428574261403,
+          9.914830068069591e-10
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.008588791999500245
+      },
+      "value_difference": 9.914830290114196e-09,
+      "scaled_value_difference": 9.914830068069591e-10,
+      "working_residual_under_dual": 9.9148302901142e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 4.856675062114846e-10,
+        "bias": [
+          0.0,
+          -4.9999999961146635
+        ],
+        "residual": 4.856675062114846e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.06921795796370134
+      },
+      "working": {
+        "gain": 4.85784745762885e-10,
+        "bias": [
+          0.0,
+          -4.999999996113602
+        ],
+        "residual": 4.856675062114846e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.012729291978757828
+      },
+      "gain_difference": 1.1723955140041653e-13,
+      "bias_difference": 1.0613732115416497e-12,
+      "working_residual_under_dual": 4.85784745762885e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.464285706091038,
+          2.8928571346624663
+        ],
+        "scaled_value": [
+          0.6464285706091037,
+          0.28928571346624654
+        ],
+        "residual": 8.194680489737038e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.13376454199897125
+      },
+      "working": {
+        "value": [
+          6.464285711381347,
+          2.8928571470341113
+        ],
+        "scaled_value": [
+          0.6464285711381346,
+          0.2892857147034111
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.00827795802615583
+      },
+      "value_difference": 1.2371645041753254e-08,
+      "scaled_value_difference": 1.2371645374820162e-09,
+      "working_residual_under_dual": 9.914895571228044e-10
+    },
+    {
+      "case": "hard-0.1",
+      "model": "s_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4500000000485649,
+        "bias": [
+          0.0,
+          -4.999999996114667
+        ],
+        "residual": 3.9824499253882095e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.0650704589788802
+      },
+      "working": {
+        "gain": 0.45000000004840857,
+        "bias": [
+          0.0,
+          -4.999999996115044
+        ],
+        "residual": 3.9824588071724065e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.012214165995828807
+      },
+      "gain_difference": 1.5631940186722204e-13,
+      "bias_difference": 3.765876499528531e-13,
+      "working_residual_under_dual": 3.980549223570051e-10
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.8646668588500255,
+          3.864666858850025
+        ],
+        "scaled_value": [
+          0.4864666858850024,
+          0.38646668588500244
+        ],
+        "residual": 8.688534336442899e-10,
+        "iterations": 190,
+        "converged": true,
+        "seconds": 0.12194145796820521
+      },
+      "working": {
+        "value": [
+          4.864666867597402,
+          3.8646668675974016
+        ],
+        "scaled_value": [
+          0.48646668675974003,
+          0.38646668675974005
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0023084579734131694
+      },
+      "value_difference": 8.747376600837242e-09,
+      "scaled_value_difference": 8.747376156748032e-10,
+      "working_residual_under_dual": 5.88462611972318e-12
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.42940742972650603,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0013311670045368373
+      },
+      "working": {
+        "gain": 0.4294074297330445,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 5.551115123125783e-17,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.002316833008080721
+      },
+      "gain_difference": 6.538491970076166e-12,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 6.538491970076166e-12
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.863603888245969,
+          3.8636038882459687
+        ],
+        "scaled_value": [
+          0.48636038882459676,
+          0.3863603888245968
+        ],
+        "residual": 8.686140695601807e-10,
+        "iterations": 190,
+        "converged": true,
+        "seconds": 0.07191362499725074
+      },
+      "working": {
+        "value": [
+          4.8636038969321085,
+          3.8636038969321085
+        ],
+        "scaled_value": [
+          0.4863603896932107,
+          0.38636038969321074
+        ],
+        "residual": 5.551115123125783e-17,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.00018704100511968136
+      },
+      "value_difference": 8.686139807423388e-09,
+      "scaled_value_difference": 8.686139585378783e-10,
+      "working_residual_under_dual": 0.0
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4292893218813454,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0007974589825607836
+      },
+      "working": {
+        "gain": 0.42928932188134533,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 5.551115123125783e-17,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.00017108401516452432
+      },
+      "gain_difference": 5.551115123125783e-17,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 5.551115123125783e-17
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.5999999910072145,
+          3.5999999910072145
+        ],
+        "scaled_value": [
+          0.45999999910072137,
+          0.3599999991007214
+        ],
+        "residual": 8.992788735895374e-10,
+        "iterations": 189,
+        "converged": true,
+        "seconds": 0.24032070796238258
+      },
+      "working": {
+        "value": [
+          4.600000000000001,
+          3.6000000000000014
+        ],
+        "scaled_value": [
+          0.46,
+          0.36000000000000004
+        ],
+        "residual": 5.551115123125783e-17,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.00017620902508497238
+      },
+      "value_difference": 8.992786959538535e-09,
+      "scaled_value_difference": 8.992786515449325e-10,
+      "working_residual_under_dual": 0.0
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.39999999999999997,
+        "bias": [
+          0.0,
+          -0.9999999999999999
+        ],
+        "residual": 1.1102230246251565e-16,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0026151249767281115
+      },
+      "working": {
+        "gain": 0.39999999999999997,
+        "bias": [
+          0.0,
+          -0.9999999999999999
+        ],
+        "residual": 5.551115123125783e-17,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.00015833298675715923
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 1.1102230246251565e-16
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.409999991076908,
+          4.4099999910769085
+        ],
+        "scaled_value": [
+          0.5409999991076907,
+          0.4409999991076908
+        ],
+        "residual": 8.923093375301505e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.21514108299743384
+      },
+      "working": {
+        "value": [
+          5.41,
+          4.41
+        ],
+        "scaled_value": [
+          0.5409999999999999,
+          0.44099999999999995
+        ],
+        "residual": 8.881784197001252e-16,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0001694579841569066
+      },
+      "value_difference": 8.923092487123085e-09,
+      "scaled_value_difference": 8.923092265078481e-10,
+      "working_residual_under_dual": 0.0
+    },
+    {
+      "case": "hard-0.5",
+      "model": "sa_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.49,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.002305791014805436
+      },
+      "working": {
+        "gain": 0.49,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0001558329677209258
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 0.0
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.864666858466887,
+          3.8646668584668857
+        ],
+        "scaled_value": [
+          0.48646668584668856,
+          0.3864666858466885
+        ],
+        "residual": 8.688534336442899e-10,
+        "iterations": 190,
+        "converged": true,
+        "seconds": 0.1170637920149602
+      },
+      "working": {
+        "value": [
+          4.864666867891553,
+          3.864666867891553
+        ],
+        "scaled_value": [
+          0.48646668678915517,
+          0.3864666867891552
+        ],
+        "residual": 9.992007221626409e-16,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.012145250046160072
+      },
+      "value_difference": 9.4246672688314e-09,
+      "scaled_value_difference": 9.424667157809097e-10,
+      "working_residual_under_dual": 7.361400378158578e-11
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.429407429683935,
+        "bias": [
+          0.0,
+          -0.9999999999999999
+        ],
+        "residual": 1.1102230246251565e-16,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0012477499549277127
+      },
+      "working": {
+        "gain": 0.42940742976572915,
+        "bias": [
+          0.0,
+          -0.9999999999999999
+        ],
+        "residual": 2.7755575615628914e-16,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.011967249971348792
+      },
+      "gain_difference": 8.179412702702393e-11,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 8.17940715158727e-11
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.863603888189658,
+          3.863603888189658
+        ],
+        "scaled_value": [
+          0.4863603888189657,
+          0.3863603888189657
+        ],
+        "residual": 8.686140695601807e-10,
+        "iterations": 190,
+        "converged": true,
+        "seconds": 0.10144404199672863
+      },
+      "working": {
+        "value": [
+          4.8636038968651425,
+          3.8636038968651425
+        ],
+        "scaled_value": [
+          0.4863603896865141,
+          0.38636038968651415
+        ],
+        "residual": 1.0547118733938987e-15,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0015712499734945595
+      },
+      "value_difference": 8.675484330922245e-09,
+      "scaled_value_difference": 8.675484219899943e-10,
+      "working_residual_under_dual": 1.0658141036401503e-12
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4292893218750886,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0011244170018471777
+      },
+      "working": {
+        "gain": 0.4292893218739058,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.001612874970305711
+      },
+      "gain_difference": 1.1828316104356418e-12,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 1.1828316104356418e-12
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.5999999910072145,
+          3.5999999910072145
+        ],
+        "scaled_value": [
+          0.45999999910072137,
+          0.3599999991007214
+        ],
+        "residual": 8.992788735895374e-10,
+        "iterations": 189,
+        "converged": true,
+        "seconds": 0.14190899999812245
+      },
+      "working": {
+        "value": [
+          4.599999999999761,
+          3.5999999999997607
+        ],
+        "scaled_value": [
+          0.45999999999997593,
+          0.35999999999997595
+        ],
+        "residual": 1.0547118733938987e-15,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0004268329939804971
+      },
+      "value_difference": 8.992546263186796e-09,
+      "scaled_value_difference": 8.992545597052981e-10,
+      "working_residual_under_dual": 2.398081733190338e-14
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.39999999999999997,
+        "bias": [
+          0.0,
+          -0.9999999999999999
+        ],
+        "residual": 1.1102230246251565e-16,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0015252919984050095
+      },
+      "working": {
+        "gain": 0.3999999999999744,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 5.551115123125783e-17,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0003943339688703418
+      },
+      "gain_difference": 2.5590640717609858e-14,
+      "bias_difference": 1.1102230246251565e-16,
+      "working_residual_under_dual": 2.5646151868841116e-14
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.409999991076908,
+          4.4099999910769085
+        ],
+        "scaled_value": [
+          0.5409999991076907,
+          0.4409999991076908
+        ],
+        "residual": 8.923093375301505e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.13390491699101403
+      },
+      "working": {
+        "value": [
+          5.40999999999971,
+          4.40999999999971
+        ],
+        "scaled_value": [
+          0.5409999999999708,
+          0.44099999999997086
+        ],
+        "residual": 1.1102230246251565e-15,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.00042574998224154115
+      },
+      "value_difference": 8.922802052779844e-09,
+      "scaled_value_difference": 8.922801386646029e-10,
+      "working_residual_under_dual": 2.930988785010413e-14
+    },
+    {
+      "case": "hard-0.5",
+      "model": "s_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.49,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.0014422090025618672
+      },
+      "working": {
+        "gain": 0.4899999999999687,
+        "bias": [
+          0.0,
+          -1.0
+        ],
+        "residual": 0.0,
+        "iterations": 2,
+        "converged": true,
+        "seconds": 0.00039112503873184323
+      },
+      "gain_difference": 3.1308289294429414e-14,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 3.1308289294429414e-14
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.069715171371224,
+          4.486684107684777
+        ],
+        "scaled_value": [
+          0.5069715171371223,
+          0.4486684107684776
+        ],
+        "residual": 8.676286356035234e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.10864254197804257
+      },
+      "working": {
+        "value": [
+          5.069715180323272,
+          4.48668411770947
+        ],
+        "scaled_value": [
+          0.5069715180323271,
+          0.44866841177094685
+        ],
+        "residual": 9.197940187277709e-10,
+        "iterations": 61,
+        "converged": true,
+        "seconds": 0.058131333033088595
+      },
+      "value_difference": 1.0024693075649793e-08,
+      "scaled_value_difference": 1.0024692742582886e-09,
+      "working_residual_under_dual": 9.602896255955784e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4764467363672651,
+        "bias": [
+          0.0,
+          -0.5572153423498918
+        ],
+        "residual": 3.617942612166303e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.05288020899752155
+      },
+      "working": {
+        "gain": 0.4764467364101712,
+        "bias": [
+          0.0,
+          -0.5572153423497781
+        ],
+        "residual": 3.618004784655682e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.0877317080157809
+      },
+      "gain_difference": 4.290612309887365e-11,
+      "bias_difference": 1.1368683772161603e-13,
+      "working_residual_under_dual": 3.352192412542365e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.0686990251375565,
+          4.487303676300347
+        ],
+        "scaled_value": [
+          0.5068699025137555,
+          0.4487303676300346
+        ],
+        "residual": 8.675975493588339e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.07486383296782151
+      },
+      "working": {
+        "value": [
+          5.068699033949745,
+          4.487303683959736
+        ],
+        "scaled_value": [
+          0.5068699033949744,
+          0.4487303683959735
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.0034362919977866113
+      },
+      "value_difference": 8.81218831239039e-09,
+      "scaled_value_difference": 8.8121887564796e-10,
+      "working_residual_under_dual": 9.91407844708192e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4764297739375536,
+        "bias": [
+          0.0,
+          -0.5555555551238527
+        ],
+        "residual": 4.297431854816125e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.03590570902451873
+      },
+      "working": {
+        "gain": 0.4764297739375536,
+        "bias": [
+          0.0,
+          -0.5555555551238456
+        ],
+        "residual": 4.2974968028630656e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.004856959043536335
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 7.105427357601002e-15,
+      "working_residual_under_dual": 4.297499023309115e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.767441851472331,
+          4.186046502635121
+        ],
+        "scaled_value": [
+          0.47674418514723294,
+          0.418604650263512
+        ],
+        "residual": 8.992788735895374e-10,
+        "iterations": 190,
+        "converged": true,
+        "seconds": 0.24317341699497774
+      },
+      "working": {
+        "value": [
+          4.767441860003998,
+          4.1860465100139885
+        ],
+        "scaled_value": [
+          0.47674418600039964,
+          0.4186046510013987
+        ],
+        "residual": 9.914079002193432e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.0025525829987600446
+      },
+      "value_difference": 8.531666928490722e-09,
+      "scaled_value_difference": 8.531667039513025e-10,
+      "working_residual_under_dual": 9.91407844708192e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4444444443904807,
+        "bias": [
+          0.0,
+          -0.5555555551238527
+        ],
+        "residual": 4.856666180330649e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.1193877499899827
+      },
+      "working": {
+        "gain": 0.44444444439048425,
+        "bias": [
+          0.0,
+          -0.5555555551238456
+        ],
+        "residual": 4.856701707467437e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.00372270803200081
+      },
+      "gain_difference": 3.552713678800501e-15,
+      "bias_difference": 7.105427357601002e-15,
+      "working_residual_under_dual": 4.856701707467437e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.238372084919632,
+          4.656976736082423
+        ],
+        "scaled_value": [
+          0.5238372084919631,
+          0.46569767360824216
+        ],
+        "residual": 8.103633319933579e-10,
+        "iterations": 192,
+        "converged": true,
+        "seconds": 0.2216758750146255
+      },
+      "working": {
+        "value": [
+          5.238372093495904,
+          4.656976743505895
+        ],
+        "scaled_value": [
+          0.5238372093495903,
+          0.46569767435058945
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.0026066669961437583
+      },
+      "value_difference": 8.576272136906482e-09,
+      "scaled_value_difference": 8.576271914861877e-10,
+      "working_residual_under_dual": 9.91407844708192e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "sa_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.49444444443905056,
+        "bias": [
+          0.0,
+          -0.5555555551238527
+        ],
+        "residual": 3.982434937377377e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.10660083300899714
+      },
+      "working": {
+        "gain": 0.494444444439047,
+        "bias": [
+          0.0,
+          -0.5555555551238527
+        ],
+        "residual": 3.982469909402653e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.0036312079755589366
+      },
+      "gain_difference": 3.552713678800501e-15,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 3.982470464514165e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.069715171360043,
+          4.486684107674847
+        ],
+        "scaled_value": [
+          0.5069715171360042,
+          0.4486684107674846
+        ],
+        "residual": 8.676286356035234e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.10073120804736391
+      },
+      "working": {
+        "value": [
+          5.06971518009981,
+          4.486684117492742
+        ],
+        "scaled_value": [
+          0.5069715180099809,
+          0.4486684117492741
+        ],
+        "residual": 9.197940187277709e-10,
+        "iterations": 61,
+        "converged": true,
+        "seconds": 0.33465854095993564
+      },
+      "value_difference": 9.817894941477334e-09,
+      "scaled_value_difference": 9.817894830455032e-10,
+      "working_residual_under_dual": 9.43829014943276e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.47644673636614954,
+        "bias": [
+          0.0,
+          -0.5572153423486057
+        ],
+        "residual": 3.6180775042637947e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.04856466600904241
+      },
+      "working": {
+        "gain": 0.4764467363868157,
+        "bias": [
+          0.0,
+          -0.5572153423429427
+        ],
+        "residual": 3.6180258788931496e-10,
+        "iterations": 92,
+        "converged": true,
+        "seconds": 0.5043970420374535
+      },
+      "gain_difference": 2.0666135469582514e-11,
+      "bias_difference": 5.6630256040079985e-12,
+      "working_residual_under_dual": 3.464625253357667e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.0686990251342445,
+          4.487303676297413
+        ],
+        "scaled_value": [
+          0.5068699025134243,
+          0.44873036762974117
+        ],
+        "residual": 8.675975493588339e-10,
+        "iterations": 191,
+        "converged": true,
+        "seconds": 0.09571954200509936
+      },
+      "working": {
+        "value": [
+          5.068699033918889,
+          4.487303683925296
+        ],
+        "scaled_value": [
+          0.5068699033918888,
+          0.4487303683925295
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.05170204205205664
+      },
+      "value_difference": 8.78464412323865e-09,
+      "scaled_value_difference": 8.78464412323865e-10,
+      "working_residual_under_dual": 9.976162118618959e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4764297739372232,
+        "bias": [
+          0.0,
+          -0.555555555123469
+        ],
+        "residual": 4.297436850819736e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.04719258297700435
+      },
+      "working": {
+        "gain": 0.47642977393407904,
+        "bias": [
+          0.0,
+          -0.5555555551274907
+        ],
+        "residual": 4.29741631169378e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.07747416704660282
+      },
+      "gain_difference": 3.1441516057384433e-12,
+      "bias_difference": 4.021671884402167e-12,
+      "working_residual_under_dual": 4.2909770181509543e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          4.767441851472331,
+          4.186046502635121
+        ],
+        "scaled_value": [
+          0.47674418514723294,
+          0.418604650263512
+        ],
+        "residual": 8.992788735895374e-10,
+        "iterations": 190,
+        "converged": true,
+        "seconds": 0.14145804103463888
+      },
+      "working": {
+        "value": [
+          4.767441860004004,
+          4.186046510013982
+        ],
+        "scaled_value": [
+          0.47674418600040025,
+          0.4186046510013981
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.008452790963929147
+      },
+      "value_difference": 8.53167314573966e-09,
+      "scaled_value_difference": 8.53167314573966e-10,
+      "working_residual_under_dual": 9.914202792060678e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.4444444443904807,
+        "bias": [
+          0.0,
+          -0.5555555551238527
+        ],
+        "residual": 4.856666180330649e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.06981629197252914
+      },
+      "working": {
+        "gain": 0.44444444439048425,
+        "bias": [
+          0.0,
+          -0.5555555551238598
+        ],
+        "residual": 4.856689495014166e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.012429416994564235
+      },
+      "gain_difference": 3.552713678800501e-15,
+      "bias_difference": 7.105427357601002e-15,
+      "working_residual_under_dual": 4.856559598920285e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.238372084919632,
+          4.656976736082423
+        ],
+        "scaled_value": [
+          0.5238372084919631,
+          0.46569767360824216
+        ],
+        "residual": 8.103633319933579e-10,
+        "iterations": 192,
+        "converged": true,
+        "seconds": 0.1333694169879891
+      },
+      "working": {
+        "value": [
+          5.2383720934957365,
+          4.656976743505733
+        ],
+        "scaled_value": [
+          0.5238372093495736,
+          0.4656976743505732
+        ],
+        "residual": 9.91407844708192e-10,
+        "iterations": 62,
+        "converged": true,
+        "seconds": 0.008152499969583005
+      },
+      "value_difference": 8.576104271185159e-09,
+      "scaled_value_difference": 8.576104271185159e-10,
+      "working_residual_under_dual": 9.91419391027648e-10
+    },
+    {
+      "case": "hard-0.9",
+      "model": "s_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.49444444443905056,
+        "bias": [
+          0.0,
+          -0.5555555551238527
+        ],
+        "residual": 3.982434937377377e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.06487704196479172
+      },
+      "working": {
+        "gain": 0.49444444443902924,
+        "bias": [
+          0.0,
+          -0.5555555551238385
+        ],
+        "residual": 3.9825653885827705e-10,
+        "iterations": 94,
+        "converged": true,
+        "seconds": 0.012028625002130866
+      },
+      "gain_difference": 2.1316282072803006e-14,
+      "bias_difference": 1.4210854715202004e-14,
+      "working_residual_under_dual": 3.982777441180474e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.131323475811876,
+          6.492311190882045,
+          6.181401488452409
+        ],
+        "scaled_value": [
+          0.6131323475811875,
+          0.6492311190882044,
+          0.6181401488452408
+        ],
+        "residual": 8.378355786931024e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.19343812495935708
+      },
+      "working": {
+        "value": [
+          6.131323483984587,
+          6.492311198412322,
+          6.181401497567885
+        ],
+        "scaled_value": [
+          0.6131323483984585,
+          0.649231119841232,
+          0.6181401497567883
+        ],
+        "residual": 4.469377090643434e-10,
+        "iterations": 24,
+        "converged": true,
+        "seconds": 0.027153333008755
+      },
+      "value_difference": 9.115475485543811e-09,
+      "scaled_value_difference": 9.115475041454602e-10,
+      "working_residual_under_dual": 4.5011550042772797e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_kl",
+      "gamma": 0.99,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          62.87971025609116,
+          63.25057895497767,
+          62.915078874226225
+        ],
+        "scaled_value": [
+          0.6287971025609121,
+          0.6325057895497772,
+          0.6291507887422628
+        ],
+        "residual": 9.807195056055207e-10,
+        "iterations": 2018,
+        "converged": true,
+        "seconds": 2.1181109999888577
+      },
+      "working": {
+        "value": [
+          62.87971035399181,
+          63.25057905141011,
+          62.91507897446745
+        ],
+        "scaled_value": [
+          0.6287971035399187,
+          0.6325057905141016,
+          0.629150789744675
+        ],
+        "residual": 9.217231422553596e-10,
+        "iterations": 28,
+        "converged": true,
+        "seconds": 0.03145474998746067
+      },
+      "value_difference": 1.0024122332197294e-07,
+      "scaled_value_difference": 1.0024121532836716e-09,
+      "working_residual_under_dual": 9.226113206750597e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.630471593207055,
+        "bias": [
+          0.0,
+          0.3721205114913708,
+          0.03340521132535912
+        ],
+        "residual": 2.0948931478415034e-10,
+        "iterations": 30,
+        "converged": true,
+        "seconds": 0.030782375019043684
+      },
+      "working": {
+        "gain": 0.6304715932241063,
+        "bias": [
+          0.0,
+          0.3721205115086761,
+          0.03340521129578988
+        ],
+        "residual": 2.1524559912222685e-10,
+        "iterations": 30,
+        "converged": true,
+        "seconds": 0.032977874972857535
+      },
+      "gain_difference": 1.7051249301403004e-11,
+      "bias_difference": 2.956923594865657e-11,
+      "working_residual_under_dual": 2.1541701755722897e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.138295894249146,
+          6.500568719537337,
+          6.188136052098523
+        ],
+        "scaled_value": [
+          0.6138295894249145,
+          0.6500568719537335,
+          0.6188136052098522
+        ],
+        "residual": 8.388445493778818e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.11528299999190494
+      },
+      "working": {
+        "value": [
+          6.138295902316655,
+          6.500568726923926,
+          6.1881360611608125
+        ],
+        "scaled_value": [
+          0.6138295902316653,
+          0.6500568726923924,
+          0.618813606116081
+        ],
+        "residual": 4.6543835452439453e-10,
+        "iterations": 24,
+        "converged": true,
+        "seconds": 0.0014357080217450857
+      },
+      "value_difference": 9.062289585415328e-09,
+      "scaled_value_difference": 9.062288697236909e-10,
+      "working_residual_under_dual": 4.6543835452439453e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_fk",
+      "gamma": 0.99,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          62.95310313638502,
+          63.32540939332421,
+          62.988021416200596
+        ],
+        "scaled_value": [
+          0.6295310313638507,
+          0.6332540939332426,
+          0.6298802141620066
+        ],
+        "residual": 9.818634794100944e-10,
+        "iterations": 2018,
+        "converged": true,
+        "seconds": 1.2606077500386164
+      },
+      "working": {
+        "value": [
+          62.95310323469195,
+          63.325409490597096,
+          62.98802151619142
+        ],
+        "scaled_value": [
+          0.6295310323469201,
+          0.6332540949059715,
+          0.6298802151619147
+        ],
+        "residual": 6.48143538839463e-10,
+        "iterations": 29,
+        "converged": true,
+        "seconds": 0.001700167020317167
+      },
+      "value_difference": 9.999082095646372e-08,
+      "scaled_value_difference": 9.99908156273932e-10,
+      "working_residual_under_dual": 6.481428727056482e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6311993290638025,
+        "bias": [
+          0.0,
+          0.37358708709149724,
+          0.03288781858541867
+        ],
+        "residual": 1.5968126820808948e-10,
+        "iterations": 31,
+        "converged": true,
+        "seconds": 0.01865608396474272
+      },
+      "working": {
+        "gain": 0.6311993290638043,
+        "bias": [
+          0.0,
+          0.3735870870915008,
+          0.032887818585422224
+        ],
+        "residual": 1.5968337763183627e-10,
+        "iterations": 31,
+        "converged": true,
+        "seconds": 0.0017229579971171916
+      },
+      "gain_difference": 1.7763568394002505e-15,
+      "bias_difference": 3.552713678800501e-15,
+      "working_residual_under_dual": 1.5968337763183627e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.91334762877437,
+          6.242215891349319,
+          5.978862320194155
+        ],
+        "scaled_value": [
+          0.5913347628774369,
+          0.6242215891349318,
+          0.5978862320194154
+        ],
+        "residual": 8.973888299124155e-10,
+        "iterations": 193,
+        "converged": true,
+        "seconds": 0.38449450000189245
+      },
+      "working": {
+        "value": [
+          5.91334763757822,
+          6.242215898638694,
+          5.978862330469866
+        ],
+        "scaled_value": [
+          0.5913347637578219,
+          0.6242215898638693,
+          0.5978862330469864
+        ],
+        "residual": 8.826345210266595e-10,
+        "iterations": 21,
+        "converged": true,
+        "seconds": 0.0009480000007897615
+      },
+      "value_difference": 1.0275710948803862e-08,
+      "scaled_value_difference": 1.0275710282670047e-09,
+      "working_residual_under_dual": 8.82634410004357e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_tv",
+      "gamma": 0.99,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          60.588270054330046,
+          60.92482930757019,
+          60.644688060971745
+        ],
+        "scaled_value": [
+          0.605882700543301,
+          0.6092482930757025,
+          0.606446880609718
+        ],
+        "residual": 9.837464176598587e-10,
+        "iterations": 2014,
+        "converged": true,
+        "seconds": 3.9994494169950485
+      },
+      "working": {
+        "value": [
+          60.588270151270855,
+          60.924829403468806,
+          60.64468815892542
+        ],
+        "scaled_value": [
+          0.6058827015127091,
+          0.6092482940346886,
+          0.6064468815892547
+        ],
+        "residual": 5.653788548443117e-10,
+        "iterations": 24,
+        "converged": true,
+        "seconds": 0.0010792920365929604
+      },
+      "value_difference": 9.795367361675744e-08,
+      "scaled_value_difference": 9.795367850173875e-10,
+      "working_residual_under_dual": 5.653788548443117e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6074955891477849,
+        "bias": [
+          0.0,
+          0.33749373143174566,
+          0.05533043219019618
+        ],
+        "residual": 1.5232415329080595e-10,
+        "iterations": 25,
+        "converged": true,
+        "seconds": 0.051628375018481165
+      },
+      "working": {
+        "gain": 0.607495589147784,
+        "bias": [
+          0.0,
+          0.33749373143174566,
+          0.0553304321901944
+        ],
+        "residual": 1.523249304469232e-10,
+        "iterations": 25,
+        "converged": true,
+        "seconds": 0.0010379590094089508
+      },
+      "gain_difference": 8.881784197001252e-16,
+      "bias_difference": 1.7763568394002505e-15,
+      "working_residual_under_dual": 1.5232481942462073e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.430328355006109,
+          6.8399317164570155,
+          6.428829667528077
+        ],
+        "scaled_value": [
+          0.6430328355006107,
+          0.6839931716457014,
+          0.6428829667528075
+        ],
+        "residual": 8.786038563357579e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.37636420800117776
+      },
+      "working": {
+        "value": [
+          6.4303283627679955,
+          6.839931723354817,
+          6.428829677062856
+        ],
+        "scaled_value": [
+          0.6430328362767994,
+          0.6839931723354815,
+          0.6428829677062855
+        ],
+        "residual": 6.412665953803298e-10,
+        "iterations": 29,
+        "converged": true,
+        "seconds": 0.0012491249945014715
+      },
+      "value_difference": 9.534779188413722e-09,
+      "scaled_value_difference": 9.534779632502932e-10,
+      "working_residual_under_dual": 6.412657072019101e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_wasserstein",
+      "gamma": 0.99,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          66.03792504871491,
+          66.46231221142673,
+          66.00799235132256
+        ],
+        "scaled_value": [
+          0.6603792504871497,
+          0.6646231221142679,
+          0.6600799235132262
+        ],
+        "residual": 9.89388126981794e-10,
+        "iterations": 2022,
+        "converged": true,
+        "seconds": 3.8876763749867678
+      },
+      "working": {
+        "value": [
+          66.03792513635148,
+          66.4623122976105,
+          66.0079924419399
+        ],
+        "scaled_value": [
+          0.6603792513635153,
+          0.6646231229761055,
+          0.6600799244193996
+        ],
+        "residual": 9.643084109001165e-10,
+        "iterations": 33,
+        "converged": true,
+        "seconds": 0.0014299590256996453
+      },
+      "value_difference": 9.061734829174384e-08,
+      "scaled_value_difference": 9.061733585724596e-10,
+      "working_residual_under_dual": 9.643059684094624e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "sa_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6622567745014862,
+        "bias": [
+          0.0,
+          0.42623867045428554,
+          -0.0335200380495273
+        ],
+        "residual": 2.6855118129276434e-10,
+        "iterations": 35,
+        "converged": true,
+        "seconds": 0.06887774995993823
+      },
+      "working": {
+        "gain": 0.6622567745014862,
+        "bias": [
+          0.0,
+          0.4262386704542891,
+          -0.03352003804952375
+        ],
+        "residual": 2.685507372035545e-10,
+        "iterations": 35,
+        "converged": true,
+        "seconds": 0.001448541006539017
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 3.552713678800501e-15,
+      "working_residual_under_dual": 2.685507372035545e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.990692839101792,
+          6.327979983339004,
+          6.0581990498909075
+        ],
+        "scaled_value": [
+          0.599069283910179,
+          0.6327979983339003,
+          0.6058199049890907
+        ],
+        "residual": 8.186100686202735e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.2089428750332445
+      },
+      "working": {
+        "value": [
+          5.990692847422693,
+          6.327979990956926,
+          6.058199059023703
+        ],
+        "scaled_value": [
+          0.5990692847422692,
+          0.6327979990956925,
+          0.6058199059023702
+        ],
+        "residual": 4.654090446365444e-10,
+        "iterations": 21,
+        "converged": true,
+        "seconds": 0.029075249971356243
+      },
+      "value_difference": 9.132795852906384e-09,
+      "scaled_value_difference": 9.132795630861779e-10,
+      "working_residual_under_dual": 4.869091796422254e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_kl",
+      "gamma": 0.99,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          61.43302608516381,
+          61.777847663872805,
+          61.491534936020024
+        ],
+        "scaled_value": [
+          0.6143302608516387,
+          0.6177784766387286,
+          0.6149153493602008
+        ],
+        "residual": 9.875193995867448e-10,
+        "iterations": 2015,
+        "converged": true,
+        "seconds": 2.2592167910188437
+      },
+      "working": {
+        "value": [
+          61.43302618524803,
+          61.7778477626185,
+          61.491535037811396
+        ],
+        "scaled_value": [
+          0.6143302618524809,
+          0.6177784776261855,
+          0.6149153503781145
+        ],
+        "residual": 8.326943579106683e-10,
+        "iterations": 24,
+        "converged": true,
+        "seconds": 0.03241924999747425
+      },
+      "value_difference": 1.017913717760166e-07,
+      "scaled_value_difference": 1.0179137532873028e-09,
+      "working_residual_under_dual": 8.352785130227858e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6159864433810496,
+        "bias": [
+          0.0,
+          0.3457617761807086,
+          0.057318028187092196
+        ],
+        "residual": 1.2675061000777532e-10,
+        "iterations": 26,
+        "converged": true,
+        "seconds": 0.0299141249852255
+      },
+      "working": {
+        "gain": 0.6159864433899793,
+        "bias": [
+          0.0,
+          0.34576177614158965,
+          0.05731802813151887
+        ],
+        "residual": 1.284243822397002e-10,
+        "iterations": 26,
+        "converged": true,
+        "seconds": 0.0348604170139879
+      },
+      "gain_difference": 8.929745831665059e-12,
+      "bias_difference": 5.5573323720636836e-11,
+      "working_residual_under_dual": 1.259592430358225e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.003246147274076,
+          6.342974243186646,
+          6.070400250867658
+        ],
+        "scaled_value": [
+          0.6003246147274075,
+          0.6342974243186644,
+          0.6070400250867657
+        ],
+        "residual": 8.204050772064875e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.24597354198340327
+      },
+      "working": {
+        "value": [
+          6.003246155357919,
+          6.3429742505649624,
+          6.070400259752278
+        ],
+        "scaled_value": [
+          0.6003246155357918,
+          0.634297425056496,
+          0.6070400259752277
+        ],
+        "residual": 4.593841973488111e-10,
+        "iterations": 21,
+        "converged": true,
+        "seconds": 0.0014162500156089664
+      },
+      "value_difference": 8.884619262516935e-09,
+      "scaled_value_difference": 8.884619706606145e-10,
+      "working_residual_under_dual": 4.594200575525065e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_fk",
+      "gamma": 0.99,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          61.575816934035075,
+          61.92324792158515,
+          61.63406645319437
+        ],
+        "scaled_value": [
+          0.6157581693403513,
+          0.6192324792158521,
+          0.6163406645319442
+        ],
+        "residual": 9.898215580506076e-10,
+        "iterations": 2015,
+        "converged": true,
+        "seconds": 2.5032047089771368
+      },
+      "working": {
+        "value": [
+          61.57581703392344,
+          61.92324801995852,
+          61.63406655499296
+        ],
+        "scaled_value": [
+          0.615758170339235,
+          0.6192324801995858,
+          0.6163406655499302
+        ],
+        "residual": 9.203375839206274e-10,
+        "iterations": 24,
+        "converged": true,
+        "seconds": 0.0016148330178111792
+      },
+      "value_difference": 1.0179859089021193e-07,
+      "scaled_value_difference": 1.0179859177839035e-09,
+      "working_residual_under_dual": 9.296101666222967e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6174306028256007,
+        "bias": [
+          0.0,
+          0.34839463452025043,
+          0.057051928056107926
+        ],
+        "residual": 1.4720580310267906e-10,
+        "iterations": 26,
+        "converged": true,
+        "seconds": 0.034024792024865746
+      },
+      "working": {
+        "gain": 0.6174306028312895,
+        "bias": [
+          0.0,
+          0.34839463452966335,
+          0.05705192805802106
+        ],
+        "residual": 1.4720380470123473e-10,
+        "iterations": 26,
+        "converged": true,
+        "seconds": 0.00164808303816244
+      },
+      "gain_difference": 5.688782778179302e-12,
+      "bias_difference": 9.412914891981927e-12,
+      "working_residual_under_dual": 1.516051728600587e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.428177257406393,
+          5.669489132822934,
+          5.52553702301763
+        ],
+        "scaled_value": [
+          0.5428177257406391,
+          0.5669489132822934,
+          0.5525537023017629
+        ],
+        "residual": 8.20720380545481e-10,
+        "iterations": 193,
+        "converged": true,
+        "seconds": 0.23774537502322346
+      },
+      "working": {
+        "value": [
+          5.428177264063504,
+          5.669489140997874,
+          5.525537029065324
+        ],
+        "scaled_value": [
+          0.5428177264063503,
+          0.5669489140997873,
+          0.5525537029065323
+        ],
+        "residual": 7.424940662303925e-10,
+        "iterations": 15,
+        "converged": true,
+        "seconds": 0.0034204170224256814
+      },
+      "value_difference": 8.174939836180783e-09,
+      "scaled_value_difference": 8.174939614136179e-10,
+      "working_residual_under_dual": 7.424940662303925e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_tv",
+      "gamma": 0.99,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          55.36294128717099,
+          55.606379273215836,
+          55.45743078954955
+        ],
+        "scaled_value": [
+          0.5536294128717104,
+          0.5560637927321589,
+          0.554574307895496
+        ],
+        "residual": 9.836469416768523e-10,
+        "iterations": 2005,
+        "converged": true,
+        "seconds": 2.5351204580510966
+      },
+      "working": {
+        "value": [
+          55.362941378571314,
+          55.606379365461216,
+          55.457430880610566
+        ],
+        "scaled_value": [
+          0.5536294137857136,
+          0.5560637936546127,
+          0.5545743088061061
+        ],
+        "residual": 3.9550940300614457e-10,
+        "iterations": 16,
+        "converged": true,
+        "seconds": 0.0024755410267971456
+      },
+      "value_difference": 9.224537933505417e-08,
+      "scaled_value_difference": 9.224537800278654e-10,
+      "working_residual_under_dual": 3.9550940300614457e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.5548260473718472,
+        "bias": [
+          0.0,
+          0.24369744637752255,
+          0.0941638405547387
+        ],
+        "residual": 1.8275703173031843e-10,
+        "iterations": 16,
+        "converged": true,
+        "seconds": 0.02148366702022031
+      },
+      "working": {
+        "gain": 0.5548260473718472,
+        "bias": [
+          0.0,
+          0.24369744637752433,
+          0.09416384055473692
+        ],
+        "residual": 1.8275814195334306e-10,
+        "iterations": 16,
+        "converged": true,
+        "seconds": 0.002493874984793365
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 1.7763568394002505e-15,
+      "working_residual_under_dual": 1.8275825297564552e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.367890583893035,
+          6.76875676928322,
+          6.3757452701437956
+        ],
+        "scaled_value": [
+          0.6367890583893034,
+          0.6768756769283218,
+          0.6375745270143794
+        ],
+        "residual": 8.69952110349459e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.26837104104924947
+      },
+      "working": {
+        "value": [
+          6.367890591839169,
+          6.768756776460091,
+          6.375745279584589
+        ],
+        "scaled_value": [
+          0.6367890591839167,
+          0.6768756776460089,
+          0.6375745279584587
+        ],
+        "residual": 5.516724854714994e-10,
+        "iterations": 29,
+        "converged": true,
+        "seconds": 0.001610791019629687
+      },
+      "value_difference": 9.440793036219475e-09,
+      "scaled_value_difference": 9.440792592130265e-10,
+      "working_residual_under_dual": 5.516724854714994e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_wasserstein",
+      "gamma": 0.99,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          65.35640461786772,
+          65.77161220898941,
+          65.33751945751305
+        ],
+        "scaled_value": [
+          0.6535640461786778,
+          0.6577161220898947,
+          0.6533751945751312
+        ],
+        "residual": 9.89047066468629e-10,
+        "iterations": 2021,
+        "converged": true,
+        "seconds": 2.6634229590417817
+      },
+      "working": {
+        "value": [
+          65.35640470883705,
+          65.77161229864902,
+          65.33751955102714
+        ],
+        "scaled_value": [
+          0.653564047088371,
+          0.6577161229864907,
+          0.653375195510272
+        ],
+        "residual": 8.404650309046247e-10,
+        "iterations": 33,
+        "converged": true,
+        "seconds": 0.0016895830049179494
+      },
+      "value_difference": 9.351408891689061e-08,
+      "scaled_value_difference": 9.351408536417694e-10,
+      "working_residual_under_dual": 8.404725804211921e-10
+    },
+    {
+      "case": "garnet-3-2",
+      "model": "s_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6553788185800187,
+        "bias": [
+          0.0,
+          0.4170061004143122,
+          -0.022254403764968345
+        ],
+        "residual": 2.2934720789180574e-10,
+        "iterations": 35,
+        "converged": true,
+        "seconds": 0.04665283299982548
+      },
+      "working": {
+        "gain": 0.6553788185800187,
+        "bias": [
+          0.0,
+          0.4170061004143122,
+          -0.022254403764968345
+        ],
+        "residual": 2.2934720789180574e-10,
+        "iterations": 35,
+        "converged": true,
+        "seconds": 0.0016880409675650299
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 2.2934720789180574e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.308994081136649,
+          6.763780918256425,
+          6.364351236862338
+        ],
+        "scaled_value": [
+          0.6308994081136647,
+          0.6763780918256423,
+          0.6364351236862337
+        ],
+        "residual": 8.681988461489709e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.20076341595267877
+      },
+      "working": {
+        "value": [
+          6.308994090228257,
+          6.763780925548113,
+          6.3643512478184805
+        ],
+        "scaled_value": [
+          0.6308994090228256,
+          0.6763780925548113,
+          0.6364351247818479
+        ],
+        "residual": 8.642606630360206e-10,
+        "iterations": 30,
+        "converged": true,
+        "seconds": 0.03369870799360797
+      },
+      "value_difference": 1.0956142659779289e-08,
+      "scaled_value_difference": 1.0956142659779289e-09,
+      "working_residual_under_dual": 8.651586114183374e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6556768819584962,
+        "bias": [
+          0.0,
+          0.4754105422806436,
+          0.04381871726820563
+        ],
+        "residual": 1.7770340754452718e-10,
+        "iterations": 16,
+        "converged": true,
+        "seconds": 0.01649870804976672
+      },
+      "working": {
+        "gain": 0.6556768819768459,
+        "bias": [
+          0.0,
+          0.4754105422567516,
+          0.043818717260991846
+        ],
+        "residual": 1.7153123366142609e-10,
+        "iterations": 16,
+        "converged": true,
+        "seconds": 0.018194040982052684
+      },
+      "gain_difference": 1.8349766151004587e-11,
+      "bias_difference": 2.389199948993337e-11,
+      "working_residual_under_dual": 1.6567303084968898e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.316890886998726,
+          6.774101127877184,
+          6.371738681554383
+        ],
+        "scaled_value": [
+          0.6316890886998725,
+          0.6774101127877182,
+          0.6371738681554382
+        ],
+        "residual": 8.693081809951764e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.12312979198759422
+      },
+      "working": {
+        "value": [
+          6.316890895951363,
+          6.774101135359483,
+          6.371738692076063
+        ],
+        "scaled_value": [
+          0.6316890895951361,
+          0.677410113535948,
+          0.6371738692076061
+        ],
+        "residual": 6.927153295421817e-10,
+        "iterations": 31,
+        "converged": true,
+        "seconds": 0.001776832970790565
+      },
+      "value_difference": 1.0521679527641936e-08,
+      "scaled_value_difference": 1.0521679083552726e-09,
+      "working_residual_under_dual": 6.927152185198793e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6570990864546191,
+        "bias": [
+          0.0,
+          0.4773823258267047,
+          0.04513865791199123
+        ],
+        "residual": 1.6301782146399546e-10,
+        "iterations": 16,
+        "converged": true,
+        "seconds": 0.010227166989352554
+      },
+      "working": {
+        "gain": 0.6570990864546182,
+        "bias": [
+          0.0,
+          0.4773823258267029,
+          0.045138657911989455
+        ],
+        "residual": 1.6301893168702009e-10,
+        "iterations": 16,
+        "converged": true,
+        "seconds": 0.0009421659633517265
+      },
+      "gain_difference": 8.881784197001252e-16,
+      "bias_difference": 1.7763568394002505e-15,
+      "working_residual_under_dual": 1.63019153731625e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.0602105663232235,
+          6.470478236971195,
+          6.134802818526422
+        ],
+        "scaled_value": [
+          0.6060210566323222,
+          0.6470478236971193,
+          0.6134802818526421
+        ],
+        "residual": 8.330252043720066e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.3839107090025209
+      },
+      "working": {
+        "value": [
+          6.0602105748770985,
+          6.470478244402114,
+          6.1348028277942035
+        ],
+        "scaled_value": [
+          0.6060210574877097,
+          0.6470478244402112,
+          0.6134802827794202
+        ],
+        "residual": 4.97809793387205e-10,
+        "iterations": 25,
+        "converged": true,
+        "seconds": 0.0011020830133929849
+      },
+      "value_difference": 9.267781209132409e-09,
+      "scaled_value_difference": 9.267780987087804e-10,
+      "working_residual_under_dual": 4.97809793387205e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6233020080054263,
+        "bias": [
+          0.0,
+          0.43431894149898653,
+          0.05094019242795511
+        ],
+        "residual": 2.202438231790893e-10,
+        "iterations": 40,
+        "converged": true,
+        "seconds": 0.08048816700465977
+      },
+      "working": {
+        "gain": 0.6233020080054246,
+        "bias": [
+          0.0,
+          0.434318941498983,
+          0.05094019242795156
+        ],
+        "residual": 2.2024160273304005e-10,
+        "iterations": 40,
+        "converged": true,
+        "seconds": 0.0016347500495612621
+      },
+      "gain_difference": 1.7763568394002505e-15,
+      "bias_difference": 3.552713678800501e-15,
+      "working_residual_under_dual": 2.2024160273304005e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.714622224316768,
+          7.211376699595853,
+          6.756571622871345
+        ],
+        "scaled_value": [
+          0.6714622224316766,
+          0.7211376699595852,
+          0.6756571622871343
+        ],
+        "residual": 8.387388561459375e-10,
+        "iterations": 195,
+        "converged": true,
+        "seconds": 0.37704520899569616
+      },
+      "working": {
+        "value": [
+          6.7146222326167955,
+          7.211376708036844,
+          6.7565716315476765
+        ],
+        "scaled_value": [
+          0.6714622232616794,
+          0.7211376708036842,
+          0.6756571631547675
+        ],
+        "residual": 1.936735216645502e-10,
+        "iterations": 14,
+        "converged": true,
+        "seconds": 0.0006669579888693988
+      },
+      "value_difference": 8.676331653134639e-09,
+      "scaled_value_difference": 8.676331875179244e-10,
+      "working_residual_under_dual": 1.936735216645502e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "sa_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.7073827960594432,
+        "bias": [
+          0.0,
+          0.5093110053656726,
+          0.05578565686028014
+        ],
+        "residual": 1.5137313624791204e-10,
+        "iterations": 14,
+        "converged": true,
+        "seconds": 0.0291097920271568
+      },
+      "working": {
+        "gain": 0.7073827960594423,
+        "bias": [
+          0.0,
+          0.5093110053656726,
+          0.05578565686028014
+        ],
+        "residual": 1.5137402442633174e-10,
+        "iterations": 14,
+        "converged": true,
+        "seconds": 0.0006371669587679207
+      },
+      "gain_difference": 8.881784197001252e-16,
+      "bias_difference": 0.0,
+      "working_residual_under_dual": 1.5137402442633174e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_kl",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.167050844837242,
+          6.59271409723478,
+          6.245446437145116
+        ],
+        "scaled_value": [
+          0.6167050844837241,
+          0.6592714097234779,
+          0.6245446437145115
+        ],
+        "residual": 8.484732916258508e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.2161399169708602
+      },
+      "working": {
+        "value": [
+          6.167050853772171,
+          6.592714105097292,
+          6.2454464469401625
+        ],
+        "scaled_value": [
+          0.6167050853772169,
+          0.659271410509729,
+          0.624544644694016
+        ],
+        "residual": 5.001404845828006e-10,
+        "iterations": 27,
+        "converged": true,
+        "seconds": 0.03512866701930761
+      },
+      "value_difference": 9.795046551630548e-09,
+      "scaled_value_difference": 9.795045885496734e-10,
+      "working_residual_under_dual": 5.026032923183266e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_kl",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6374783290079424,
+        "bias": [
+          0.0,
+          0.4462270026880155,
+          0.06255505225885472
+        ],
+        "residual": 1.5030932054571622e-10,
+        "iterations": 32,
+        "converged": true,
+        "seconds": 0.038827957992907614
+      },
+      "working": {
+        "gain": 0.637478329031012,
+        "bias": [
+          0.0,
+          0.44622700269087545,
+          0.06255505227105118
+        ],
+        "residual": 1.5131562669523646e-10,
+        "iterations": 32,
+        "converged": true,
+        "seconds": 0.2640533749945462
+      },
+      "gain_difference": 2.3069546273291053e-11,
+      "bias_difference": 1.219646605932212e-11,
+      "working_residual_under_dual": 1.7602008739459052e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_fk",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.183309902549189,
+          6.613242271833601,
+          6.261790977010925
+        ],
+        "scaled_value": [
+          0.6183309902549188,
+          0.6613242271833599,
+          0.6261790977010924
+        ],
+        "residual": 8.509601912010112e-10,
+        "iterations": 194,
+        "converged": true,
+        "seconds": 0.2671407079906203
+      },
+      "working": {
+        "value": [
+          6.183309911593489,
+          6.613242279280718,
+          6.261790987409788
+        ],
+        "scaled_value": [
+          0.6183309911593488,
+          0.6613242279280717,
+          0.6261790987409787
+        ],
+        "residual": 7.406499857864901e-10,
+        "iterations": 27,
+        "converged": true,
+        "seconds": 0.003151583019644022
+      },
+      "value_difference": 1.0398863103944223e-08,
+      "scaled_value_difference": 1.0398862881899618e-09,
+      "working_residual_under_dual": 7.421387948625124e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_fk",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 0.01,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6391098182543669,
+        "bias": [
+          0.0,
+          0.45152141347589136,
+          0.06152191579059263
+        ],
+        "residual": 2.410747157455262e-10,
+        "iterations": 32,
+        "converged": true,
+        "seconds": 0.04376508400309831
+      },
+      "working": {
+        "gain": 0.6391098182769337,
+        "bias": [
+          0.0,
+          0.45152141346768815,
+          0.06152191583594657
+        ],
+        "residual": 2.594096049080008e-10,
+        "iterations": 32,
+        "converged": true,
+        "seconds": 0.04256187501596287
+      },
+      "gain_difference": 2.2566837287740782e-11,
+      "bias_difference": 4.5353942823567195e-11,
+      "working_residual_under_dual": 2.7668167756900175e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_tv",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          5.5366128399270975,
+          5.842784724269669,
+          5.646946817608926
+        ],
+        "scaled_value": [
+          0.5536612839927096,
+          0.5842784724269667,
+          0.5646946817608924
+        ],
+        "residual": 8.414628993591577e-10,
+        "iterations": 193,
+        "converged": true,
+        "seconds": 0.23564541601808742
+      },
+      "working": {
+        "value": [
+          5.5366128500267555,
+          5.842784732908974,
+          5.646946828055204
+        ],
+        "scaled_value": [
+          0.5536612850026754,
+          0.5842784732908973,
+          0.5646946828055203
+        ],
+        "residual": 5.870273156460826e-10,
+        "iterations": 17,
+        "converged": true,
+        "seconds": 0.002423832949716598
+      },
+      "value_difference": 1.0446277620701494e-08,
+      "scaled_value_difference": 1.0446278286835309e-09,
+      "working_residual_under_dual": 5.870273156460826e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_tv",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.5685131506804417,
+        "bias": [
+          0.0,
+          0.3131413110019299,
+          0.10702846117983711
+        ],
+        "residual": 1.5476198100827787e-10,
+        "iterations": 20,
+        "converged": true,
+        "seconds": 0.025448250002227724
+      },
+      "working": {
+        "gain": 0.5685131506804417,
+        "bias": [
+          0.0,
+          0.31314131100193165,
+          0.10702846117983711
+        ],
+        "residual": 1.5476153691906802e-10,
+        "iterations": 20,
+        "converged": true,
+        "seconds": 0.0025357920094393194
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 1.7763568394002505e-15,
+      "working_residual_under_dual": 1.5476153691906802e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_wasserstein",
+      "gamma": 0.9,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "value": [
+          6.621226744655482,
+          7.1108163818558,
+          6.6605826002930995
+        ],
+        "scaled_value": [
+          0.6621226744655481,
+          0.7110816381855799,
+          0.6660582600293098
+        ],
+        "residual": 8.257963202140672e-10,
+        "iterations": 195,
+        "converged": true,
+        "seconds": 0.2562170830206014
+      },
+      "working": {
+        "value": [
+          6.621226752934025,
+          7.110816390462281,
+          6.660582609366455
+        ],
+        "scaled_value": [
+          0.6621226752934024,
+          0.711081639046228,
+          0.6660582609366453
+        ],
+        "residual": 4.055342728292999e-10,
+        "iterations": 14,
+        "converged": true,
+        "seconds": 0.0007956249755807221
+      },
+      "value_difference": 9.073355400346372e-09,
+      "scaled_value_difference": 9.073355400346372e-10,
+      "working_residual_under_dual": 4.055342728292999e-10
+    },
+    {
+      "case": "empirical-3-2-n100",
+      "model": "s_wasserstein",
+      "gamma": 1.0,
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "dual": {
+        "gain": 0.6969330177824702,
+        "bias": [
+          0.0,
+          0.5018013242465944,
+          0.052977751991553745
+        ],
+        "residual": 2.214359806629318e-10,
+        "iterations": 14,
+        "converged": true,
+        "seconds": 0.019627041998319328
+      },
+      "working": {
+        "gain": 0.6969330177824702,
+        "bias": [
+          0.0,
+          0.5018013242465926,
+          0.05297775199155197
+        ],
+        "residual": 2.2143642475214165e-10,
+        "iterations": 14,
+        "converged": true,
+        "seconds": 0.002387334010563791
+      },
+      "gain_difference": 0.0,
+      "bias_difference": 1.7763568394002505e-15,
+      "working_residual_under_dual": 2.2143620270753672e-10
+    }
+  ],
+  "operator_benchmarks": [
+    {
+      "case": "nominal-20-30",
+      "model": "sa_kl",
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 3.2748865441910323e-06,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.8106021440779785,
+            0.6663953474148712,
+            0.9224445504785446,
+            1.122164081830268,
+            0.8292344457541003,
+            0.9376347456540475,
+            0.9042643844995446,
+            0.7893527200176347,
+            1.0522069591135004,
+            0.9653210417264864,
+            0.8747256684935849,
+            0.9118698153755695,
+            1.0334946614076992,
+            0.9117622897496591,
+            0.7933584441149505,
+            0.9073027918242773,
+            0.9282048721265765,
+            0.9031336050844776,
+            0.7899017989011321,
+            1.2133790986929123
+          ],
+          "gap": 5.139244585450342e-11,
+          "seconds": 0.008668833994306624
+        },
+        "runs": [
+          {
+            "value": [
+              0.8106021440779785,
+              0.6663953474148712,
+              0.9224445504785446,
+              1.122164081830268,
+              0.8292344457541003,
+              0.9376347456540475,
+              0.9042643844995446,
+              0.7893527200176347,
+              1.0522069591135004,
+              0.9653210417264864,
+              0.8747256684935849,
+              0.9118698153755695,
+              1.0334946614076992,
+              0.9117622897496591,
+              0.7933584441149505,
+              0.9073027918242773,
+              0.9282048721265765,
+              0.9031336050844776,
+              0.7899017989011321,
+              1.2133790986929123
+            ],
+            "gap": 5.139244585450342e-11,
+            "seconds": 0.008485750004183501
+          }
+        ],
+        "median_seconds": 0.008485750004183501
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.810602144073538,
+            0.6663953474111958,
+            0.9224445504696961,
+            1.1221640818194125,
+            0.8292344457443437,
+            0.9376347456426132,
+            0.9042643844938127,
+            0.7893527200078666,
+            1.052206959112603,
+            0.9653210417270479,
+            0.8747256684838081,
+            0.9118698153658108,
+            1.0334946613944354,
+            0.9117622897445197,
+            0.7933584441005527,
+            0.9073027918195695,
+            0.9282048721152673,
+            0.9031336050696879,
+            0.7899017988994863,
+            1.2133790986933635
+          ],
+          "gap": null,
+          "seconds": 0.17041987500851974
+        },
+        "runs": [
+          {
+            "value": [
+              0.810602144073538,
+              0.6663953474111958,
+              0.9224445504696961,
+              1.1221640818194125,
+              0.8292344457443437,
+              0.9376347456426132,
+              0.9042643844938127,
+              0.7893527200078666,
+              1.052206959112603,
+              0.9653210417270479,
+              0.8747256684838081,
+              0.9118698153658108,
+              1.0334946613944354,
+              0.9117622897445197,
+              0.7933584441005527,
+              0.9073027918195695,
+              0.9282048721152673,
+              0.9031336050696879,
+              0.7899017988994863,
+              1.2133790986933635
+            ],
+            "gap": null,
+            "seconds": 0.17686562496237457
+          }
+        ],
+        "median_seconds": 0.17686562496237457
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.8106021440779785,
+            0.6663953474148712,
+            0.9224445504785446,
+            1.122164081830268,
+            0.8292344457541003,
+            0.9376347456540475,
+            0.9042643844995446,
+            0.7893527200176347,
+            1.0522069591135004,
+            0.9653210417264864,
+            0.8747256684935849,
+            0.9118698153755695,
+            1.0334946614076992,
+            0.9117622897496591,
+            0.7933584441149505,
+            0.9073027918242773,
+            0.9282048721265765,
+            0.9031336050844776,
+            0.7899017989011321,
+            1.2133790986929123
+          ],
+          "gap": null,
+          "seconds": 0.008611291006673127
+        },
+        "runs": [
+          {
+            "value": [
+              0.8106021440779785,
+              0.6663953474148712,
+              0.9224445504785446,
+              1.122164081830268,
+              0.8292344457541003,
+              0.9376347456540475,
+              0.9042643844995446,
+              0.7893527200176347,
+              1.0522069591135004,
+              0.9653210417264864,
+              0.8747256684935849,
+              0.9118698153755695,
+              1.0334946614076992,
+              0.9117622897496591,
+              0.7933584441149505,
+              0.9073027918242773,
+              0.9282048721265765,
+              0.9031336050844776,
+              0.7899017989011321,
+              1.2133790986929123
+            ],
+            "gap": null,
+            "seconds": 0.008696042001247406
+          }
+        ],
+        "median_seconds": 0.008696042001247406
+      },
+      "legacy_dual_difference": 1.478972500024156e-11,
+      "working_dual_difference": 1.478972500024156e-11,
+      "dual_over_working_time": 20.338635086744524
+    },
+    {
+      "case": "nominal-20-30",
+      "model": "sa_fk",
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 1.637437909666285e-06,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.8114891725086648,
+            0.6670223046426096,
+            0.9231154609807739,
+            1.1228893889023472,
+            0.8298672813951631,
+            0.9383063124754989,
+            0.9050598510914958,
+            0.7901834102029521,
+            1.0527739610750422,
+            0.9660741527547556,
+            0.8754719095326313,
+            0.9126234756001581,
+            1.034401139241855,
+            0.9124874229584192,
+            0.794097481960859,
+            0.9079124949966155,
+            0.9290952004854913,
+            0.9039459871632067,
+            0.7906303894882423,
+            1.2142038304625828
+          ],
+          "gap": 5.960010263095228e-12,
+          "seconds": 0.0002471250481903553
+        },
+        "runs": [
+          {
+            "value": [
+              0.8114891725086648,
+              0.6670223046426096,
+              0.9231154609807739,
+              1.1228893889023472,
+              0.8298672813951631,
+              0.9383063124754989,
+              0.9050598510914958,
+              0.7901834102029521,
+              1.0527739610750422,
+              0.9660741527547556,
+              0.8754719095326313,
+              0.9126234756001581,
+              1.034401139241855,
+              0.9124874229584192,
+              0.794097481960859,
+              0.9079124949966155,
+              0.9290952004854913,
+              0.9039459871632067,
+              0.7906303894882423,
+              1.2142038304625828
+            ],
+            "gap": 5.960010263095228e-12,
+            "seconds": 0.00020037498325109482
+          }
+        ],
+        "median_seconds": 0.00020037498325109482
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8114891725087716,
+            0.6670223046426375,
+            0.9231154609808279,
+            1.1228893889024845,
+            0.8298672813951922,
+            0.938306312475586,
+            0.9050598510915786,
+            0.7901834102030659,
+            1.0527739610751805,
+            0.9660741527548835,
+            0.8754719095327586,
+            0.9126234756002792,
+            1.0344011392419712,
+            0.9124874229585298,
+            0.7940974819609664,
+            0.907912494996649,
+            0.9290952004856013,
+            0.903945987163278,
+            0.7906303894882996,
+            1.2142038304626044
+          ],
+          "gap": null,
+          "seconds": 0.09240808297181502
+        },
+        "runs": [
+          {
+            "value": [
+              0.8114891725087716,
+              0.6670223046426375,
+              0.9231154609808279,
+              1.1228893889024845,
+              0.8298672813951922,
+              0.938306312475586,
+              0.9050598510915786,
+              0.7901834102030659,
+              1.0527739610751805,
+              0.9660741527548835,
+              0.8754719095327586,
+              0.9126234756002792,
+              1.0344011392419712,
+              0.9124874229585298,
+              0.7940974819609664,
+              0.907912494996649,
+              0.9290952004856013,
+              0.903945987163278,
+              0.7906303894882996,
+              1.2142038304626044
+            ],
+            "gap": null,
+            "seconds": 0.09308737504761666
+          }
+        ],
+        "median_seconds": 0.09308737504761666
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.8114891725086648,
+            0.6670223046426096,
+            0.9231154609807739,
+            1.1228893889023472,
+            0.8298672813951631,
+            0.9383063124754989,
+            0.9050598510914958,
+            0.7901834102029521,
+            1.0527739610750422,
+            0.9660741527547556,
+            0.8754719095326313,
+            0.9126234756001581,
+            1.034401139241855,
+            0.9124874229584192,
+            0.794097481960859,
+            0.9079124949966155,
+            0.9290952004854913,
+            0.9039459871632067,
+            0.7906303894882423,
+            1.2142038304625828
+          ],
+          "gap": null,
+          "seconds": 0.00021104200277477503
+        },
+        "runs": [
+          {
+            "value": [
+              0.8114891725086648,
+              0.6670223046426096,
+              0.9231154609807739,
+              1.1228893889023472,
+              0.8298672813951631,
+              0.9383063124754989,
+              0.9050598510914958,
+              0.7901834102029521,
+              1.0527739610750422,
+              0.9660741527547556,
+              0.8754719095326313,
+              0.9126234756001581,
+              1.034401139241855,
+              0.9124874229584192,
+              0.794097481960859,
+              0.9079124949966155,
+              0.9290952004854913,
+              0.9039459871632067,
+              0.7906303894882423,
+              1.2142038304625828
+            ],
+            "gap": null,
+            "seconds": 0.00018679199274629354
+          }
+        ],
+        "median_seconds": 0.00018679199274629354
+      },
+      "legacy_dual_difference": 1.383337888682945e-13,
+      "working_dual_difference": 1.383337888682945e-13,
+      "dual_over_working_time": 498.347780753379
+    },
+    {
+      "case": "nominal-20-30",
+      "model": "sa_tv",
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.49275185562760937,
+            0.35097987202835745,
+            0.6113023753996867,
+            0.7979425840627024,
+            0.5465343888683052,
+            0.6347825846874096,
+            0.5912391091097604,
+            0.45887297166462404,
+            0.7596810354405836,
+            0.6435530222534616,
+            0.5508093129288354,
+            0.5861508185262423,
+            0.7224452503683876,
+            0.6104143890271769,
+            0.4974151329925369,
+            0.580749747897477,
+            0.598078265510142,
+            0.6198126312284384,
+            0.4847061452652499,
+            0.8945233336655323
+          ],
+          "gap": 2.9857782912756647e-12,
+          "seconds": 0.0003192080184817314
+        },
+        "runs": [
+          {
+            "value": [
+              0.49275185562760937,
+              0.35097987202835745,
+              0.6113023753996867,
+              0.7979425840627024,
+              0.5465343888683052,
+              0.6347825846874096,
+              0.5912391091097604,
+              0.45887297166462404,
+              0.7596810354405836,
+              0.6435530222534616,
+              0.5508093129288354,
+              0.5861508185262423,
+              0.7224452503683876,
+              0.6104143890271769,
+              0.4974151329925369,
+              0.580749747897477,
+              0.598078265510142,
+              0.6198126312284384,
+              0.4847061452652499,
+              0.8945233336655323
+            ],
+            "gap": 2.9857782912756647e-12,
+            "seconds": 0.00022666604490950704
+          }
+        ],
+        "median_seconds": 0.00022666604490950704
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.49275185562760937,
+            0.35097987202835734,
+            0.6113023753996869,
+            0.7979425840627028,
+            0.5465343888683052,
+            0.6347825846874092,
+            0.5912391091097597,
+            0.45887297166462415,
+            0.7596810354405833,
+            0.643553022253462,
+            0.5508093129288358,
+            0.5861508185262424,
+            0.7224452503683872,
+            0.6104143890271769,
+            0.4974151329925368,
+            0.580749747897477,
+            0.5980782655101416,
+            0.6198126312284385,
+            0.48470614526525013,
+            0.8945233336655323
+          ],
+          "gap": null,
+          "seconds": 0.38221141701797023
+        },
+        "runs": [
+          {
+            "value": [
+              0.49275185562760937,
+              0.35097987202835734,
+              0.6113023753996869,
+              0.7979425840627028,
+              0.5465343888683052,
+              0.6347825846874092,
+              0.5912391091097597,
+              0.45887297166462415,
+              0.7596810354405833,
+              0.643553022253462,
+              0.5508093129288358,
+              0.5861508185262424,
+              0.7224452503683872,
+              0.6104143890271769,
+              0.4974151329925368,
+              0.580749747897477,
+              0.5980782655101416,
+              0.6198126312284385,
+              0.48470614526525013,
+              0.8945233336655323
+            ],
+            "gap": null,
+            "seconds": 0.3796835830435157
+          }
+        ],
+        "median_seconds": 0.3796835830435157
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.49275185562760937,
+            0.35097987202835745,
+            0.6113023753996867,
+            0.7979425840627024,
+            0.5465343888683052,
+            0.6347825846874096,
+            0.5912391091097604,
+            0.45887297166462404,
+            0.7596810354405836,
+            0.6435530222534616,
+            0.5508093129288354,
+            0.5861508185262423,
+            0.7224452503683876,
+            0.6104143890271769,
+            0.4974151329925369,
+            0.580749747897477,
+            0.598078265510142,
+            0.6198126312284384,
+            0.4847061452652499,
+            0.8945233336655323
+          ],
+          "gap": null,
+          "seconds": 0.00023891701130196452
+        },
+        "runs": [
+          {
+            "value": [
+              0.49275185562760937,
+              0.35097987202835745,
+              0.6113023753996867,
+              0.7979425840627024,
+              0.5465343888683052,
+              0.6347825846874096,
+              0.5912391091097604,
+              0.45887297166462404,
+              0.7596810354405836,
+              0.6435530222534616,
+              0.5508093129288354,
+              0.5861508185262423,
+              0.7224452503683876,
+              0.6104143890271769,
+              0.4974151329925369,
+              0.580749747897477,
+              0.598078265510142,
+              0.6198126312284384,
+              0.4847061452652499,
+              0.8945233336655323
+            ],
+            "gap": null,
+            "seconds": 0.0002297920291312039
+          }
+        ],
+        "median_seconds": 0.0002297920291312039
+      },
+      "legacy_dual_difference": 6.661338147750939e-16,
+      "working_dual_difference": 6.661338147750939e-16,
+      "dual_over_working_time": 1652.2922247521847
+    },
+    {
+      "case": "nominal-20-30",
+      "model": "sa_wasserstein",
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.7815423501434138,
+            0.6363684300483896,
+            0.8901715337832192,
+            1.091970258622997,
+            0.8014055712900332,
+            0.9092701261628429,
+            0.8735571941508178,
+            0.7588576686596644,
+            1.0227348641762297,
+            0.9354580990255219,
+            0.8426156191687599,
+            0.8816128752937324,
+            1.0051742871976035,
+            0.8827958051144533,
+            0.766035268634256,
+            0.8741783313325839,
+            0.8979275536216782,
+            0.8744598241368713,
+            0.7616213174384818,
+            1.1840262297928816
+          ],
+          "gap": 2.986721980846596e-12,
+          "seconds": 0.00030741700902581215
+        },
+        "runs": [
+          {
+            "value": [
+              0.7815423501434138,
+              0.6363684300483896,
+              0.8901715337832192,
+              1.091970258622997,
+              0.8014055712900332,
+              0.9092701261628429,
+              0.8735571941508178,
+              0.7588576686596644,
+              1.0227348641762297,
+              0.9354580990255219,
+              0.8426156191687599,
+              0.8816128752937324,
+              1.0051742871976035,
+              0.8827958051144533,
+              0.766035268634256,
+              0.8741783313325839,
+              0.8979275536216782,
+              0.8744598241368713,
+              0.7616213174384818,
+              1.1840262297928816
+            ],
+            "gap": 2.986721980846596e-12,
+            "seconds": 0.0002312079886905849
+          }
+        ],
+        "median_seconds": 0.0002312079886905849
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.7815423501434144,
+            0.6363684300483899,
+            0.890171533783219,
+            1.0919702586229973,
+            0.8014055712900321,
+            0.909270126162843,
+            0.8735571941508176,
+            0.7588576686596648,
+            1.02273486417623,
+            0.9354580990255226,
+            0.8426156191687604,
+            0.8816128752937328,
+            1.0051742871976028,
+            0.8827958051144535,
+            0.7660352686342567,
+            0.8741783313325833,
+            0.8979275536216781,
+            0.8744598241368711,
+            0.761621317438482,
+            1.1840262297928814
+          ],
+          "gap": null,
+          "seconds": 2.165859124972485
+        },
+        "runs": [
+          {
+            "value": [
+              0.7815423501434144,
+              0.6363684300483899,
+              0.890171533783219,
+              1.0919702586229973,
+              0.8014055712900321,
+              0.909270126162843,
+              0.8735571941508176,
+              0.7588576686596648,
+              1.02273486417623,
+              0.9354580990255226,
+              0.8426156191687604,
+              0.8816128752937328,
+              1.0051742871976028,
+              0.8827958051144535,
+              0.7660352686342567,
+              0.8741783313325833,
+              0.8979275536216781,
+              0.8744598241368711,
+              0.761621317438482,
+              1.1840262297928814
+            ],
+            "gap": null,
+            "seconds": 2.176103957986925
+          }
+        ],
+        "median_seconds": 2.176103957986925
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.7815423501434138,
+            0.6363684300483896,
+            0.8901715337832192,
+            1.091970258622997,
+            0.8014055712900332,
+            0.9092701261628429,
+            0.8735571941508178,
+            0.7588576686596644,
+            1.0227348641762297,
+            0.9354580990255219,
+            0.8426156191687599,
+            0.8816128752937324,
+            1.0051742871976035,
+            0.8827958051144533,
+            0.766035268634256,
+            0.8741783313325839,
+            0.8979275536216782,
+            0.8744598241368713,
+            0.7616213174384818,
+            1.1840262297928816
+          ],
+          "gap": null,
+          "seconds": 0.00034079200122505426
+        },
+        "runs": [
+          {
+            "value": [
+              0.7815423501434138,
+              0.6363684300483896,
+              0.8901715337832192,
+              1.091970258622997,
+              0.8014055712900332,
+              0.9092701261628429,
+              0.8735571941508178,
+              0.7588576686596644,
+              1.0227348641762297,
+              0.9354580990255219,
+              0.8426156191687599,
+              0.8816128752937324,
+              1.0051742871976035,
+              0.8827958051144533,
+              0.766035268634256,
+              0.8741783313325839,
+              0.8979275536216782,
+              0.8744598241368713,
+              0.7616213174384818,
+              1.1840262297928816
+            ],
+            "gap": null,
+            "seconds": 0.00029779202304780483
+          }
+        ],
+        "median_seconds": 0.00029779202304780483
+      },
+      "legacy_dual_difference": 1.1102230246251565e-15,
+      "working_dual_difference": 1.1102230246251565e-15,
+      "dual_over_working_time": 7307.462220496057
+    },
+    {
+      "case": "nominal-20-30",
+      "model": "s_kl",
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 1.0916288480636774e-07,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.8106021440779785,
+            0.6663953474148712,
+            0.9224445504785446,
+            1.122164081830268,
+            0.8292344457541003,
+            0.9376347456540475,
+            0.9042643844995446,
+            0.7893527200176347,
+            1.0522069591135004,
+            0.9653210417264864,
+            0.8747256684935849,
+            0.9118698153755695,
+            1.0334946614076992,
+            0.9117622897496591,
+            0.7933584441149505,
+            0.9073027918242773,
+            0.9282048721265765,
+            0.9031336050844776,
+            0.7899017989011321,
+            1.2133790986929123
+          ],
+          "gap": 3.526312575274915e-11,
+          "seconds": 0.0015964159974828362
+        },
+        "runs": [
+          {
+            "value": [
+              0.8106021440779785,
+              0.6663953474148712,
+              0.9224445504785446,
+              1.122164081830268,
+              0.8292344457541003,
+              0.9376347456540475,
+              0.9042643844995446,
+              0.7893527200176347,
+              1.0522069591135004,
+              0.9653210417264864,
+              0.8747256684935849,
+              0.9118698153755695,
+              1.0334946614076992,
+              0.9117622897496591,
+              0.7933584441149505,
+              0.9073027918242773,
+              0.9282048721265765,
+              0.9031336050844776,
+              0.7899017989011321,
+              1.2133790986929123
+            ],
+            "gap": 3.526312575274915e-11,
+            "seconds": 0.0015084170154295862
+          }
+        ],
+        "median_seconds": 0.0015084170154295862
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8106021440730808,
+            0.6663953473979409,
+            0.9224445504700018,
+            1.122164081819916,
+            0.8292344457422465,
+            0.9376347456295151,
+            0.9042643844592091,
+            0.7893527200076642,
+            1.0522069591117722,
+            0.965321041726362,
+            0.8747256684831668,
+            0.9118698153652005,
+            1.0334946613930194,
+            0.9117622897441497,
+            0.7933584440603145,
+            0.9073027918142722,
+            0.9282048721147778,
+            0.9031336050679064,
+            0.7899017988993455,
+            1.2133790986924549
+          ],
+          "gap": null,
+          "seconds": 0.05277900001965463
+        },
+        "runs": [
+          {
+            "value": [
+              0.8106021440730808,
+              0.6663953473979409,
+              0.9224445504700018,
+              1.122164081819916,
+              0.8292344457422465,
+              0.9376347456295151,
+              0.9042643844592091,
+              0.7893527200076642,
+              1.0522069591117722,
+              0.965321041726362,
+              0.8747256684831668,
+              0.9118698153652005,
+              1.0334946613930194,
+              0.9117622897441497,
+              0.7933584440603145,
+              0.9073027918142722,
+              0.9282048721147778,
+              0.9031336050679064,
+              0.7899017988993455,
+              1.2133790986924549
+            ],
+            "gap": null,
+            "seconds": 0.05150750000029802
+          }
+        ],
+        "median_seconds": 0.05150750000029802
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.8106021440779785,
+            0.6663953474148712,
+            0.9224445504785446,
+            1.122164081830268,
+            0.8292344457541003,
+            0.9376347456540475,
+            0.9042643844995446,
+            0.7893527200176347,
+            1.0522069591135004,
+            0.9653210417264864,
+            0.8747256684935849,
+            0.9118698153755695,
+            1.0334946614076992,
+            0.9117622897496591,
+            0.7933584441149505,
+            0.9073027918242773,
+            0.9282048721265765,
+            0.9031336050844776,
+            0.7899017989011321,
+            1.2133790986929123
+          ],
+          "gap": null,
+          "seconds": 0.0014855829649604857
+        },
+        "runs": [
+          {
+            "value": [
+              0.8106021440779785,
+              0.6663953474148712,
+              0.9224445504785446,
+              1.122164081830268,
+              0.8292344457541003,
+              0.9376347456540475,
+              0.9042643844995446,
+              0.7893527200176347,
+              1.0522069591135004,
+              0.9653210417264864,
+              0.8747256684935849,
+              0.9118698153755695,
+              1.0334946614076992,
+              0.9117622897496591,
+              0.7933584441149505,
+              0.9073027918242773,
+              0.9282048721265765,
+              0.9031336050844776,
+              0.7899017989011321,
+              1.2133790986929123
+            ],
+            "gap": null,
+            "seconds": 0.0014209159999154508
+          }
+        ],
+        "median_seconds": 0.0014209159999154508
+      },
+      "legacy_dual_difference": 5.4635962420945816e-11,
+      "working_dual_difference": 5.4635962420945816e-11,
+      "dual_over_working_time": 36.24950384355084
+    },
+    {
+      "case": "nominal-20-30",
+      "model": "s_fk",
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 5.458126365554283e-08,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.8114891725086648,
+            0.6670223046426096,
+            0.9231154609807739,
+            1.1228893889023472,
+            0.8298672813951631,
+            0.9383063124754989,
+            0.9050598510914958,
+            0.7901834102029521,
+            1.0527739610750422,
+            0.9660741527547556,
+            0.8754719095326313,
+            0.9126234756001581,
+            1.034401139241855,
+            0.9124874229584192,
+            0.794097481960859,
+            0.9079124949966155,
+            0.9290952004854913,
+            0.9039459871632067,
+            0.7906303894882423,
+            1.2142038304625828
+          ],
+          "gap": 5.743183706385935e-12,
+          "seconds": 0.00013949995627626777
+        },
+        "runs": [
+          {
+            "value": [
+              0.8114891725086648,
+              0.6670223046426096,
+              0.9231154609807739,
+              1.1228893889023472,
+              0.8298672813951631,
+              0.9383063124754989,
+              0.9050598510914958,
+              0.7901834102029521,
+              1.0527739610750422,
+              0.9660741527547556,
+              0.8754719095326313,
+              0.9126234756001581,
+              1.034401139241855,
+              0.9124874229584192,
+              0.794097481960859,
+              0.9079124949966155,
+              0.9290952004854913,
+              0.9039459871632067,
+              0.7906303894882423,
+              1.2142038304625828
+            ],
+            "gap": 5.743183706385935e-12,
+            "seconds": 0.00011666701175272465
+          }
+        ],
+        "median_seconds": 0.00011666701175272465
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8114891723190722,
+            0.667022300684541,
+            0.9231154607171999,
+            1.122889388292279,
+            0.8298672810290524,
+            0.9383063115347343,
+            0.9050598502001144,
+            0.7901834095025588,
+            1.0527739608544326,
+            0.9660741521772434,
+            0.8754719094602983,
+            0.9126234752488853,
+            1.0344011387442096,
+            0.9124874227860267,
+            0.7940974800370271,
+            0.9079124945366626,
+            0.9290951977586754,
+            0.9039459848162341,
+            0.7906303864567577,
+            1.214203830312357
+          ],
+          "gap": null,
+          "seconds": 0.4219187499838881
+        },
+        "runs": [
+          {
+            "value": [
+              0.8114891723190722,
+              0.667022300684541,
+              0.9231154607171999,
+              1.122889388292279,
+              0.8298672810290524,
+              0.9383063115347343,
+              0.9050598502001144,
+              0.7901834095025588,
+              1.0527739608544326,
+              0.9660741521772434,
+              0.8754719094602983,
+              0.9126234752488853,
+              1.0344011387442096,
+              0.9124874227860267,
+              0.7940974800370271,
+              0.9079124945366626,
+              0.9290951977586754,
+              0.9039459848162341,
+              0.7906303864567577,
+              1.214203830312357
+            ],
+            "gap": null,
+            "seconds": 0.4227911249618046
+          }
+        ],
+        "median_seconds": 0.4227911249618046
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.8114891725086648,
+            0.6670223046426096,
+            0.9231154609807739,
+            1.1228893889023472,
+            0.8298672813951631,
+            0.9383063124754989,
+            0.9050598510914958,
+            0.7901834102029521,
+            1.0527739610750422,
+            0.9660741527547556,
+            0.8754719095326313,
+            0.9126234756001581,
+            1.034401139241855,
+            0.9124874229584192,
+            0.794097481960859,
+            0.9079124949966155,
+            0.9290952004854913,
+            0.9039459871632067,
+            0.7906303894882423,
+            1.2142038304625828
+          ],
+          "gap": null,
+          "seconds": 0.0001450830022804439
+        },
+        "runs": [
+          {
+            "value": [
+              0.8114891725086648,
+              0.6670223046426096,
+              0.9231154609807739,
+              1.1228893889023472,
+              0.8298672813951631,
+              0.9383063124754989,
+              0.9050598510914958,
+              0.7901834102029521,
+              1.0527739610750422,
+              0.9660741527547556,
+              0.8754719095326313,
+              0.9126234756001581,
+              1.034401139241855,
+              0.9124874229584192,
+              0.794097481960859,
+              0.9079124949966155,
+              0.9290952004854913,
+              0.9039459871632067,
+              0.7906303894882423,
+              1.2142038304625828
+            ],
+            "gap": null,
+            "seconds": 0.00010720797581598163
+          }
+        ],
+        "median_seconds": 0.00010720797581598163
+      },
+      "legacy_dual_difference": 3.958068539589021e-09,
+      "working_dual_difference": 3.958068539589021e-09,
+      "dual_over_working_time": 3943.653648376958
+    },
+    {
+      "case": "nominal-20-30",
+      "model": "s_tv",
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.06572258101042538,
+            0.1435102669846503,
+            0.18644494459897432,
+            0.2676151211772009,
+            0.14875423581546088,
+            0.16684193752893672,
+            0.130115003267269,
+            0.11892149322311307,
+            0.22151378501216645,
+            0.21090964997090078,
+            0.20252407080149892,
+            0.19974233893164794,
+            0.24845953720908465,
+            0.12506392172839853,
+            0.13358494513397634,
+            0.1686269002469053,
+            0.18749376886130698,
+            0.18239821259751443,
+            0.16319607231280564,
+            0.20275101687474306
+          ],
+          "gap": 6.180600475858e-11,
+          "seconds": 0.01137012499384582
+        },
+        "runs": [
+          {
+            "value": [
+              0.06572258101042538,
+              0.1435102669846503,
+              0.18644494459897432,
+              0.2676151211772009,
+              0.14875423581546088,
+              0.16684193752893672,
+              0.130115003267269,
+              0.11892149322311307,
+              0.22151378501216645,
+              0.21090964997090078,
+              0.20252407080149892,
+              0.19974233893164794,
+              0.24845953720908465,
+              0.12506392172839853,
+              0.13358494513397634,
+              0.1686269002469053,
+              0.18749376886130698,
+              0.18239821259751443,
+              0.16319607231280564,
+              0.20275101687474306
+            ],
+            "gap": 6.180600475858e-11,
+            "seconds": 0.0109790830174461
+          }
+        ],
+        "median_seconds": 0.0109790830174461
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.06572258099732875,
+            0.14351026697107505,
+            0.18644494458538197,
+            0.267615121173717,
+            0.14875423579718938,
+            0.16684193750177512,
+            0.13011500323906033,
+            0.11892149322009282,
+            0.22151378500285168,
+            0.21090964996980355,
+            0.20252407078782753,
+            0.19974233890986803,
+            0.2484595371995002,
+            0.1250639217005487,
+            0.13358494512274088,
+            0.16862690022311888,
+            0.1874937688352436,
+            0.18239821257321842,
+            0.16319607230476652,
+            0.2027510168491624
+          ],
+          "gap": null,
+          "seconds": 0.24736224999651313
+        },
+        "runs": [
+          {
+            "value": [
+              0.06572258099732875,
+              0.14351026697107505,
+              0.18644494458538197,
+              0.267615121173717,
+              0.14875423579718938,
+              0.16684193750177512,
+              0.13011500323906033,
+              0.11892149322009282,
+              0.22151378500285168,
+              0.21090964996980355,
+              0.20252407078782753,
+              0.19974233890986803,
+              0.2484595371995002,
+              0.1250639217005487,
+              0.13358494512274088,
+              0.16862690022311888,
+              0.1874937688352436,
+              0.18239821257321842,
+              0.16319607230476652,
+              0.2027510168491624
+            ],
+            "gap": null,
+            "seconds": 0.25212270801421255
+          }
+        ],
+        "median_seconds": 0.25212270801421255
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.06572258101042538,
+            0.1435102669846503,
+            0.18644494459897432,
+            0.2676151211772009,
+            0.14875423581546088,
+            0.16684193752893672,
+            0.130115003267269,
+            0.11892149322311307,
+            0.22151378501216645,
+            0.21090964997090078,
+            0.20252407080149892,
+            0.19974233893164794,
+            0.24845953720908465,
+            0.12506392172839853,
+            0.13358494513397634,
+            0.1686269002469053,
+            0.18749376886130698,
+            0.18239821259751443,
+            0.16319607231280564,
+            0.20275101687474306
+          ],
+          "gap": null,
+          "seconds": 0.011318833974655718
+        },
+        "runs": [
+          {
+            "value": [
+              0.06572258101042538,
+              0.1435102669846503,
+              0.18644494459897432,
+              0.2676151211772009,
+              0.14875423581546088,
+              0.16684193752893672,
+              0.130115003267269,
+              0.11892149322311307,
+              0.22151378501216645,
+              0.21090964997090078,
+              0.20252407080149892,
+              0.19974233893164794,
+              0.24845953720908465,
+              0.12506392172839853,
+              0.13358494513397634,
+              0.1686269002469053,
+              0.18749376886130698,
+              0.18239821259751443,
+              0.16319607231280564,
+              0.20275101687474306
+            ],
+            "gap": null,
+            "seconds": 0.010858791996724904
+          }
+        ],
+        "median_seconds": 0.010858791996724904
+      },
+      "legacy_dual_difference": 2.820865763197844e-11,
+      "working_dual_difference": 2.820865763197844e-11,
+      "dual_over_working_time": 23.218301638916625
+    },
+    {
+      "case": "nominal-20-30",
+      "model": "s_wasserstein",
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.4767715519621517,
+            0.5054527121201241,
+            0.5642219742403313,
+            0.7619683896183328,
+            0.5753549195689363,
+            0.6261061498294634,
+            0.5645377768029864,
+            0.534679675557328,
+            0.677728139721284,
+            0.6840583422045571,
+            0.6312783254705836,
+            0.627034270089035,
+            0.7472849254110413,
+            0.5705941468909073,
+            0.5188304829099039,
+            0.6303737143692788,
+            0.5882194965089758,
+            0.6710142125208,
+            0.5805206521723808,
+            0.6701094282269798
+          ],
+          "gap": 8.366685122496165e-11,
+          "seconds": 0.006174500042106956
+        },
+        "runs": [
+          {
+            "value": [
+              0.4767715519621517,
+              0.5054527121201241,
+              0.5642219742403313,
+              0.7619683896183328,
+              0.5753549195689363,
+              0.6261061498294634,
+              0.5645377768029864,
+              0.534679675557328,
+              0.677728139721284,
+              0.6840583422045571,
+              0.6312783254705836,
+              0.627034270089035,
+              0.7472849254110413,
+              0.5705941468909073,
+              0.5188304829099039,
+              0.6303737143692788,
+              0.5882194965089758,
+              0.6710142125208,
+              0.5805206521723808,
+              0.6701094282269798
+            ],
+            "gap": 8.366685122496165e-11,
+            "seconds": 0.006621417007409036
+          }
+        ],
+        "median_seconds": 0.006621417007409036
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.4767715519384583,
+            0.505452712113184,
+            0.5642219742323307,
+            0.7619683896020653,
+            0.5753549195620526,
+            0.6261061498154497,
+            0.5645377767790924,
+            0.5346796755329257,
+            0.6777281397114878,
+            0.684058342197758,
+            0.631278325457574,
+            0.6270342700863147,
+            0.7472849253878058,
+            0.5705941468640594,
+            0.5188304829052526,
+            0.6303737143572186,
+            0.5882194965073944,
+            0.6710142125019751,
+            0.5805206521646187,
+            0.6701094281881332
+          ],
+          "gap": null,
+          "seconds": 2.580508707964327
+        },
+        "runs": [
+          {
+            "value": [
+              0.4767715519384583,
+              0.505452712113184,
+              0.5642219742323307,
+              0.7619683896020653,
+              0.5753549195620526,
+              0.6261061498154497,
+              0.5645377767790924,
+              0.5346796755329257,
+              0.6777281397114878,
+              0.684058342197758,
+              0.631278325457574,
+              0.6270342700863147,
+              0.7472849253878058,
+              0.5705941468640594,
+              0.5188304829052526,
+              0.6303737143572186,
+              0.5882194965073944,
+              0.6710142125019751,
+              0.5805206521646187,
+              0.6701094281881332
+            ],
+            "gap": null,
+            "seconds": 2.5809317090315744
+          }
+        ],
+        "median_seconds": 2.5809317090315744
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.4767715519621517,
+            0.5054527121201241,
+            0.5642219742403313,
+            0.7619683896183328,
+            0.5753549195689363,
+            0.6261061498294634,
+            0.5645377768029864,
+            0.534679675557328,
+            0.677728139721284,
+            0.6840583422045571,
+            0.6312783254705836,
+            0.627034270089035,
+            0.7472849254110413,
+            0.5705941468909073,
+            0.5188304829099039,
+            0.6303737143692788,
+            0.5882194965089758,
+            0.6710142125208,
+            0.5805206521723808,
+            0.6701094282269798
+          ],
+          "gap": null,
+          "seconds": 0.007788916991557926
+        },
+        "runs": [
+          {
+            "value": [
+              0.4767715519621517,
+              0.5054527121201241,
+              0.5642219742403313,
+              0.7619683896183328,
+              0.5753549195689363,
+              0.6261061498294634,
+              0.5645377768029864,
+              0.534679675557328,
+              0.677728139721284,
+              0.6840583422045571,
+              0.6312783254705836,
+              0.627034270089035,
+              0.7472849254110413,
+              0.5705941468909073,
+              0.5188304829099039,
+              0.6303737143692788,
+              0.5882194965089758,
+              0.6710142125208,
+              0.5805206521723808,
+              0.6701094282269798
+            ],
+            "gap": null,
+            "seconds": 0.0073206250090152025
+          }
+        ],
+        "median_seconds": 0.0073206250090152025
+      },
+      "legacy_dual_difference": 3.8846592609331765e-11,
+      "working_dual_difference": 3.8846592609331765e-11,
+      "dual_over_working_time": 352.5561964795641
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "sa_kl",
+      "spec": {
+        "name": "sa_kl",
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "radius": 3.2748865441910323e-06,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.849023655624499,
+            0.7405961795362543,
+            1.0015713325901041,
+            1.1626168956230463,
+            0.9215096537083909,
+            0.9221889733793658,
+            0.8195518195047744,
+            0.7640015384684196,
+            1.1371564551986393,
+            1.1408853340544212,
+            1.017747644939529,
+            0.9288738963006411,
+            1.1281139068309618,
+            0.926678774618444,
+            0.8779220751456764,
+            0.9154196851515612,
+            0.9377686943798003,
+            1.212671485632245,
+            0.8771906959923079,
+            1.1188196737986484
+          ],
+          "gap": 5.313838258302894e-11,
+          "seconds": 0.013828083989210427
+        },
+        "runs": [
+          {
+            "value": [
+              0.849023655624499,
+              0.7405961795362543,
+              1.0015713325901041,
+              1.1626168956230463,
+              0.9215096537083909,
+              0.9221889733793658,
+              0.8195518195047744,
+              0.7640015384684196,
+              1.1371564551986393,
+              1.1408853340544212,
+              1.017747644939529,
+              0.9288738963006411,
+              1.1281139068309618,
+              0.926678774618444,
+              0.8779220751456764,
+              0.9154196851515612,
+              0.9377686943798003,
+              1.212671485632245,
+              0.8771906959923079,
+              1.1188196737986484
+            ],
+            "gap": 5.313838258302894e-11,
+            "seconds": 0.01352495898026973
+          }
+        ],
+        "median_seconds": 0.01352495898026973
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8490236556129362,
+            0.7405961795126101,
+            1.001571332579647,
+            1.162616895610361,
+            0.9215096537025913,
+            0.9221889733673282,
+            0.8195518194930711,
+            0.7640015384537475,
+            1.1371564551971955,
+            1.140885334039943,
+            1.0177476449271852,
+            0.9288738962887743,
+            1.1281139068246973,
+            0.9266787746137606,
+            0.8779220751366074,
+            0.9154196851461205,
+            0.9377686943664443,
+            1.212671485611632,
+            0.8771906959918697,
+            1.1188196737827587
+          ],
+          "gap": null,
+          "seconds": 0.16369704098906368
+        },
+        "runs": [
+          {
+            "value": [
+              0.8490236556129362,
+              0.7405961795126101,
+              1.001571332579647,
+              1.162616895610361,
+              0.9215096537025913,
+              0.9221889733673282,
+              0.8195518194930711,
+              0.7640015384537475,
+              1.1371564551971955,
+              1.140885334039943,
+              1.0177476449271852,
+              0.9288738962887743,
+              1.1281139068246973,
+              0.9266787746137606,
+              0.8779220751366074,
+              0.9154196851461205,
+              0.9377686943664443,
+              1.212671485611632,
+              0.8771906959918697,
+              1.1188196737827587
+            ],
+            "gap": null,
+            "seconds": 0.1626762499799952
+          }
+        ],
+        "median_seconds": 0.1626762499799952
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.849023655624499,
+            0.7405961795362543,
+            1.0015713325901041,
+            1.1626168956230463,
+            0.9215096537083909,
+            0.9221889733793658,
+            0.8195518195047744,
+            0.7640015384684196,
+            1.1371564551986393,
+            1.1408853340544212,
+            1.017747644939529,
+            0.9288738963006411,
+            1.1281139068309618,
+            0.926678774618444,
+            0.8779220751456764,
+            0.9154196851515612,
+            0.9377686943798003,
+            1.212671485632245,
+            0.8771906959923079,
+            1.1188196737986484
+          ],
+          "gap": null,
+          "seconds": 0.014311000006273389
+        },
+        "runs": [
+          {
+            "value": [
+              0.849023655624499,
+              0.7405961795362543,
+              1.0015713325901041,
+              1.1626168956230463,
+              0.9215096537083909,
+              0.9221889733793658,
+              0.8195518195047744,
+              0.7640015384684196,
+              1.1371564551986393,
+              1.1408853340544212,
+              1.017747644939529,
+              0.9288738963006411,
+              1.1281139068309618,
+              0.926678774618444,
+              0.8779220751456764,
+              0.9154196851515612,
+              0.9377686943798003,
+              1.212671485632245,
+              0.8771906959923079,
+              1.1188196737986484
+            ],
+            "gap": null,
+            "seconds": 0.013328250031918287
+          }
+        ],
+        "median_seconds": 0.013328250031918287
+      },
+      "legacy_dual_difference": 2.3644197710837034e-11,
+      "working_dual_difference": 2.3644197710837034e-11,
+      "dual_over_working_time": 12.205372017363166
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "sa_fk",
+      "spec": {
+        "name": "sa_fk",
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "radius": 1.637437909666285e-06,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.8499268602300647,
+            0.7415219380423463,
+            1.0022265859632624,
+            1.1633690189121777,
+            0.9223322154534885,
+            0.9229643214127539,
+            0.8202770962031185,
+            0.7647411734941205,
+            1.137761315000161,
+            1.1415777521870558,
+            1.0185710700793875,
+            0.9295910503525648,
+            1.1287652970098974,
+            0.9273812819388143,
+            0.8786857315265129,
+            0.9162255290896406,
+            0.9384885547015271,
+            1.2134982414834583,
+            0.8779920369955845,
+            1.1196315931410246
+          ],
+          "gap": 5.9605653746075404e-12,
+          "seconds": 0.0006122920312918723
+        },
+        "runs": [
+          {
+            "value": [
+              0.8499268602300647,
+              0.7415219380423463,
+              1.0022265859632624,
+              1.1633690189121777,
+              0.9223322154534885,
+              0.9229643214127539,
+              0.8202770962031185,
+              0.7647411734941205,
+              1.137761315000161,
+              1.1415777521870558,
+              1.0185710700793875,
+              0.9295910503525648,
+              1.1287652970098974,
+              0.9273812819388143,
+              0.8786857315265129,
+              0.9162255290896406,
+              0.9384885547015271,
+              1.2134982414834583,
+              0.8779920369955845,
+              1.1196315931410246
+            ],
+            "gap": 5.9605653746075404e-12,
+            "seconds": 0.00035324995405972004
+          }
+        ],
+        "median_seconds": 0.00035324995405972004
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8499268602302714,
+            0.7415219380424396,
+            1.002226585963404,
+            1.1633690189123438,
+            0.9223322154535463,
+            0.9229643214129065,
+            0.8202770962032109,
+            0.7647411734941472,
+            1.137761315000223,
+            1.1415777521871358,
+            1.018571070079444,
+            0.9295910503526997,
+            1.1287652970099324,
+            0.9273812819389651,
+            0.878685731526672,
+            0.9162255290896799,
+            0.9384885547015482,
+            1.2134982414836464,
+            0.8779920369957427,
+            1.11963159314108
+          ],
+          "gap": null,
+          "seconds": 0.09303641598671675
+        },
+        "runs": [
+          {
+            "value": [
+              0.8499268602302714,
+              0.7415219380424396,
+              1.002226585963404,
+              1.1633690189123438,
+              0.9223322154535463,
+              0.9229643214129065,
+              0.8202770962032109,
+              0.7647411734941472,
+              1.137761315000223,
+              1.1415777521871358,
+              1.018571070079444,
+              0.9295910503526997,
+              1.1287652970099324,
+              0.9273812819389651,
+              0.878685731526672,
+              0.9162255290896799,
+              0.9384885547015482,
+              1.2134982414836464,
+              0.8779920369957427,
+              1.11963159314108
+            ],
+            "gap": null,
+            "seconds": 0.09182683296967298
+          }
+        ],
+        "median_seconds": 0.09182683296967298
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.8499268602300647,
+            0.7415219380423463,
+            1.0022265859632624,
+            1.1633690189121777,
+            0.9223322154534885,
+            0.9229643214127539,
+            0.8202770962031185,
+            0.7647411734941205,
+            1.137761315000161,
+            1.1415777521870558,
+            1.0185710700793875,
+            0.9295910503525648,
+            1.1287652970098974,
+            0.9273812819388143,
+            0.8786857315265129,
+            0.9162255290896406,
+            0.9384885547015271,
+            1.2134982414834583,
+            0.8779920369955845,
+            1.1196315931410246
+          ],
+          "gap": null,
+          "seconds": 0.0004818330053240061
+        },
+        "runs": [
+          {
+            "value": [
+              0.8499268602300647,
+              0.7415219380423463,
+              1.0022265859632624,
+              1.1633690189121777,
+              0.9223322154534885,
+              0.9229643214127539,
+              0.8202770962031185,
+              0.7647411734941205,
+              1.137761315000161,
+              1.1415777521870558,
+              1.0185710700793875,
+              0.9295910503525648,
+              1.1287652970098974,
+              0.9273812819388143,
+              0.8786857315265129,
+              0.9162255290896406,
+              0.9384885547015271,
+              1.2134982414834583,
+              0.8779920369955845,
+              1.1196315931410246
+            ],
+            "gap": null,
+            "seconds": 0.00025824998738244176
+          }
+        ],
+        "median_seconds": 0.00025824998738244176
+      },
+      "legacy_dual_difference": 2.0672352718520415e-13,
+      "working_dual_difference": 2.0672352718520415e-13,
+      "dual_over_working_time": 355.57342674207706
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "sa_tv",
+      "spec": {
+        "name": "sa_tv",
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.5312284282264037,
+            0.41942037349131467,
+            0.6917663769638167,
+            0.8384871798630071,
+            0.6240735705581311,
+            0.6197496544296826,
+            0.5110408416960743,
+            0.44274136036591805,
+            0.8444657271278857,
+            0.8189100187450531,
+            0.7098233933446596,
+            0.6411289352144398,
+            0.8346261181566008,
+            0.6264306480264761,
+            0.5820622416267811,
+            0.6119213437843523,
+            0.6092431795907778,
+            0.8893481602515998,
+            0.5688479078641933,
+            0.7999205941598138
+          ],
+          "gap": 2.986277891636746e-12,
+          "seconds": 0.00039479200495406985
+        },
+        "runs": [
+          {
+            "value": [
+              0.5312284282264037,
+              0.41942037349131467,
+              0.6917663769638167,
+              0.8384871798630071,
+              0.6240735705581311,
+              0.6197496544296826,
+              0.5110408416960743,
+              0.44274136036591805,
+              0.8444657271278857,
+              0.8189100187450531,
+              0.7098233933446596,
+              0.6411289352144398,
+              0.8346261181566008,
+              0.6264306480264761,
+              0.5820622416267811,
+              0.6119213437843523,
+              0.6092431795907778,
+              0.8893481602515998,
+              0.5688479078641933,
+              0.7999205941598138
+            ],
+            "gap": 2.986277891636746e-12,
+            "seconds": 0.00032220897264778614
+          }
+        ],
+        "median_seconds": 0.00032220897264778614
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.5312284282264035,
+            0.41942037349131456,
+            0.6917663769638165,
+            0.8384871798630074,
+            0.6240735705581311,
+            0.6197496544296824,
+            0.5110408416960739,
+            0.44274136036591805,
+            0.8444657271278851,
+            0.8189100187450533,
+            0.7098233933446594,
+            0.6411289352144399,
+            0.8346261181566008,
+            0.6264306480264761,
+            0.5820622416267819,
+            0.6119213437843525,
+            0.609243179590778,
+            0.8893481602516002,
+            0.5688479078641927,
+            0.7999205941598138
+          ],
+          "gap": null,
+          "seconds": 0.3883754999842495
+        },
+        "runs": [
+          {
+            "value": [
+              0.5312284282264035,
+              0.41942037349131456,
+              0.6917663769638165,
+              0.8384871798630074,
+              0.6240735705581311,
+              0.6197496544296824,
+              0.5110408416960739,
+              0.44274136036591805,
+              0.8444657271278851,
+              0.8189100187450533,
+              0.7098233933446594,
+              0.6411289352144399,
+              0.8346261181566008,
+              0.6264306480264761,
+              0.5820622416267819,
+              0.6119213437843525,
+              0.609243179590778,
+              0.8893481602516002,
+              0.5688479078641927,
+              0.7999205941598138
+            ],
+            "gap": null,
+            "seconds": 0.3854249999858439
+          }
+        ],
+        "median_seconds": 0.3854249999858439
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.5312284282264037,
+            0.41942037349131467,
+            0.6917663769638167,
+            0.8384871798630071,
+            0.6240735705581311,
+            0.6197496544296826,
+            0.5110408416960743,
+            0.44274136036591805,
+            0.8444657271278857,
+            0.8189100187450531,
+            0.7098233933446596,
+            0.6411289352144398,
+            0.8346261181566008,
+            0.6264306480264761,
+            0.5820622416267811,
+            0.6119213437843523,
+            0.6092431795907778,
+            0.8893481602515998,
+            0.5688479078641933,
+            0.7999205941598138
+          ],
+          "gap": null,
+          "seconds": 0.0005156670231372118
+        },
+        "runs": [
+          {
+            "value": [
+              0.5312284282264037,
+              0.41942037349131467,
+              0.6917663769638167,
+              0.8384871798630071,
+              0.6240735705581311,
+              0.6197496544296826,
+              0.5110408416960743,
+              0.44274136036591805,
+              0.8444657271278857,
+              0.8189100187450531,
+              0.7098233933446596,
+              0.6411289352144398,
+              0.8346261181566008,
+              0.6264306480264761,
+              0.5820622416267811,
+              0.6119213437843523,
+              0.6092431795907778,
+              0.8893481602515998,
+              0.5688479078641933,
+              0.7999205941598138
+            ],
+            "gap": null,
+            "seconds": 0.00047679198905825615
+          }
+        ],
+        "median_seconds": 0.00047679198905825615
+      },
+      "legacy_dual_difference": 7.771561172376096e-16,
+      "working_dual_difference": 7.771561172376096e-16,
+      "dual_over_working_time": 808.3713838127245
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "sa_wasserstein",
+      "spec": {
+        "name": "sa_wasserstein",
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.8200189227422083,
+            0.7109588777062574,
+            0.9692447063990748,
+            1.1325148544233017,
+            0.8879366421462149,
+            0.8927824808633777,
+            0.7903370382815185,
+            0.733613758677053,
+            1.1078136740593487,
+            1.1108150955171132,
+            0.9894843540516896,
+            0.9023026410151582,
+            1.1007656342335597,
+            0.8988120641137527,
+            0.8506823772685006,
+            0.8875458279704345,
+            0.9071278349324132,
+            1.1828781820488066,
+            0.8463308903717153,
+            1.0894234902871631
+          ],
+          "gap": 2.987166070056446e-12,
+          "seconds": 0.0003452500095590949
+        },
+        "runs": [
+          {
+            "value": [
+              0.8200189227422083,
+              0.7109588777062574,
+              0.9692447063990748,
+              1.1325148544233017,
+              0.8879366421462149,
+              0.8927824808633777,
+              0.7903370382815185,
+              0.733613758677053,
+              1.1078136740593487,
+              1.1108150955171132,
+              0.9894843540516896,
+              0.9023026410151582,
+              1.1007656342335597,
+              0.8988120641137527,
+              0.8506823772685006,
+              0.8875458279704345,
+              0.9071278349324132,
+              1.1828781820488066,
+              0.8463308903717153,
+              1.0894234902871631
+            ],
+            "gap": 2.987166070056446e-12,
+            "seconds": 0.00029737502336502075
+          }
+        ],
+        "median_seconds": 0.00029737502336502075
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8200189227422083,
+            0.7109588777062574,
+            0.9692447063990748,
+            1.1325148544233012,
+            0.8879366421462154,
+            0.8927824808633781,
+            0.7903370382815182,
+            0.7336137586770526,
+            1.107813674059348,
+            1.1108150955171132,
+            0.9894843540516896,
+            0.9023026410151581,
+            1.1007656342335594,
+            0.8988120641137531,
+            0.8506823772685012,
+            0.8875458279704349,
+            0.907127834932413,
+            1.1828781820488068,
+            0.8463308903717152,
+            1.089423490287163
+          ],
+          "gap": null,
+          "seconds": 2.1951259580091573
+        },
+        "runs": [
+          {
+            "value": [
+              0.8200189227422083,
+              0.7109588777062574,
+              0.9692447063990748,
+              1.1325148544233012,
+              0.8879366421462154,
+              0.8927824808633781,
+              0.7903370382815182,
+              0.7336137586770526,
+              1.107813674059348,
+              1.1108150955171132,
+              0.9894843540516896,
+              0.9023026410151581,
+              1.1007656342335594,
+              0.8988120641137531,
+              0.8506823772685012,
+              0.8875458279704349,
+              0.907127834932413,
+              1.1828781820488068,
+              0.8463308903717152,
+              1.089423490287163
+            ],
+            "gap": null,
+            "seconds": 2.2423950829543173
+          }
+        ],
+        "median_seconds": 2.2423950829543173
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.8200189227422083,
+            0.7109588777062574,
+            0.9692447063990748,
+            1.1325148544233017,
+            0.8879366421462149,
+            0.8927824808633777,
+            0.7903370382815185,
+            0.733613758677053,
+            1.1078136740593487,
+            1.1108150955171132,
+            0.9894843540516896,
+            0.9023026410151582,
+            1.1007656342335597,
+            0.8988120641137527,
+            0.8506823772685006,
+            0.8875458279704345,
+            0.9071278349324132,
+            1.1828781820488066,
+            0.8463308903717153,
+            1.0894234902871631
+          ],
+          "gap": null,
+          "seconds": 0.0003940419992431998
+        },
+        "runs": [
+          {
+            "value": [
+              0.8200189227422083,
+              0.7109588777062574,
+              0.9692447063990748,
+              1.1325148544233017,
+              0.8879366421462149,
+              0.8927824808633777,
+              0.7903370382815185,
+              0.733613758677053,
+              1.1078136740593487,
+              1.1108150955171132,
+              0.9894843540516896,
+              0.9023026410151582,
+              1.1007656342335597,
+              0.8988120641137527,
+              0.8506823772685006,
+              0.8875458279704345,
+              0.9071278349324132,
+              1.1828781820488066,
+              0.8463308903717153,
+              1.0894234902871631
+            ],
+            "gap": null,
+            "seconds": 0.00031995802419260144
+          }
+        ],
+        "median_seconds": 0.00031995802419260144
+      },
+      "legacy_dual_difference": 6.661338147750939e-16,
+      "working_dual_difference": 6.661338147750939e-16,
+      "dual_over_working_time": 7008.403957403139
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "s_kl",
+      "spec": {
+        "name": "s_kl",
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "radius": 1.0916288480636774e-07,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.849023655624499,
+            0.7405961795362543,
+            1.0015713325901041,
+            1.1626168956230463,
+            0.9215096537083909,
+            0.9221889733793658,
+            0.8195518195047744,
+            0.7640015384684196,
+            1.1371564551986393,
+            1.1408853340544212,
+            1.017747644939529,
+            0.9288738963006411,
+            1.1281139068309618,
+            0.926678774618444,
+            0.8779220751456764,
+            0.9154196851515612,
+            0.9377686943798003,
+            1.212671485632245,
+            0.8771906959923079,
+            1.1188196737986484
+          ],
+          "gap": 5.313838258302894e-11,
+          "seconds": 0.001628166006412357
+        },
+        "runs": [
+          {
+            "value": [
+              0.849023655624499,
+              0.7405961795362543,
+              1.0015713325901041,
+              1.1626168956230463,
+              0.9215096537083909,
+              0.9221889733793658,
+              0.8195518195047744,
+              0.7640015384684196,
+              1.1371564551986393,
+              1.1408853340544212,
+              1.017747644939529,
+              0.9288738963006411,
+              1.1281139068309618,
+              0.926678774618444,
+              0.8779220751456764,
+              0.9154196851515612,
+              0.9377686943798003,
+              1.212671485632245,
+              0.8771906959923079,
+              1.1188196737986484
+            ],
+            "gap": 5.313838258302894e-11,
+            "seconds": 0.0015290409792214632
+          }
+        ],
+        "median_seconds": 0.0015290409792214632
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8490236556068083,
+            0.7405961795048575,
+            1.0015713325386983,
+            1.162616895594795,
+            0.9215096537022884,
+            0.9221889733470969,
+            0.8195518194930373,
+            0.7640015384420904,
+            1.1371564551882747,
+            1.1408853340401561,
+            1.0177476449276828,
+            0.9288738962888432,
+            1.1281139068169275,
+            0.9266787746141372,
+            0.8779220751373036,
+            0.9154196851411636,
+            0.9377686943520094,
+            1.212671485562821,
+            0.8771906959921199,
+            1.1188196737825518
+          ],
+          "gap": null,
+          "seconds": 0.0531086660339497
+        },
+        "runs": [
+          {
+            "value": [
+              0.8490236556068083,
+              0.7405961795048575,
+              1.0015713325386983,
+              1.162616895594795,
+              0.9215096537022884,
+              0.9221889733470969,
+              0.8195518194930373,
+              0.7640015384420904,
+              1.1371564551882747,
+              1.1408853340401561,
+              1.0177476449276828,
+              0.9288738962888432,
+              1.1281139068169275,
+              0.9266787746141372,
+              0.8779220751373036,
+              0.9154196851411636,
+              0.9377686943520094,
+              1.212671485562821,
+              0.8771906959921199,
+              1.1188196737825518
+            ],
+            "gap": null,
+            "seconds": 0.052128917013760656
+          }
+        ],
+        "median_seconds": 0.052128917013760656
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.849023655624499,
+            0.7405961795362543,
+            1.0015713325901041,
+            1.1626168956230463,
+            0.9215096537083909,
+            0.9221889733793658,
+            0.8195518195047744,
+            0.7640015384684196,
+            1.1371564551986393,
+            1.1408853340544212,
+            1.017747644939529,
+            0.9288738963006411,
+            1.1281139068309618,
+            0.926678774618444,
+            0.8779220751456764,
+            0.9154196851515612,
+            0.9377686943798003,
+            1.212671485632245,
+            0.8771906959923079,
+            1.1188196737986484
+          ],
+          "gap": null,
+          "seconds": 0.0015272499877028167
+        },
+        "runs": [
+          {
+            "value": [
+              0.849023655624499,
+              0.7405961795362543,
+              1.0015713325901041,
+              1.1626168956230463,
+              0.9215096537083909,
+              0.9221889733793658,
+              0.8195518195047744,
+              0.7640015384684196,
+              1.1371564551986393,
+              1.1408853340544212,
+              1.017747644939529,
+              0.9288738963006411,
+              1.1281139068309618,
+              0.926678774618444,
+              0.8779220751456764,
+              0.9154196851515612,
+              0.9377686943798003,
+              1.212671485632245,
+              0.8771906959923079,
+              1.1188196737986484
+            ],
+            "gap": null,
+            "seconds": 0.0014668330550193787
+          }
+        ],
+        "median_seconds": 0.0014668330550193787
+      },
+      "legacy_dual_difference": 6.942402208665044e-11,
+      "working_dual_difference": 6.942402208665044e-11,
+      "dual_over_working_time": 35.53841170634921
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "s_fk",
+      "spec": {
+        "name": "s_fk",
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "radius": 5.458126365554283e-08,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.8499268602300647,
+            0.7415219380423463,
+            1.0022265859632624,
+            1.1633690189121777,
+            0.9223322154534885,
+            0.9229643214127539,
+            0.8202770962031185,
+            0.7647411734941205,
+            1.137761315000161,
+            1.1415777521870558,
+            1.0185710700793875,
+            0.9295910503525648,
+            1.1287652970098974,
+            0.9273812819388143,
+            0.8786857315265129,
+            0.9162255290896406,
+            0.9384885547015271,
+            1.2134982414834583,
+            0.8779920369955845,
+            1.1196315931410246
+          ],
+          "gap": 5.554001702989808e-12,
+          "seconds": 0.0001431669807061553
+        },
+        "runs": [
+          {
+            "value": [
+              0.8499268602300647,
+              0.7415219380423463,
+              1.0022265859632624,
+              1.1633690189121777,
+              0.9223322154534885,
+              0.9229643214127539,
+              0.8202770962031185,
+              0.7647411734941205,
+              1.137761315000161,
+              1.1415777521870558,
+              1.0185710700793875,
+              0.9295910503525648,
+              1.1287652970098974,
+              0.9273812819388143,
+              0.8786857315265129,
+              0.9162255290896406,
+              0.9384885547015271,
+              1.2134982414834583,
+              0.8779920369955845,
+              1.1196315931410246
+            ],
+            "gap": 5.554001702989808e-12,
+            "seconds": 0.00011874997289851308
+          }
+        ],
+        "median_seconds": 0.00011874997289851308
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.8499268587681224,
+            0.7415219376060573,
+            1.002226585826781,
+            1.1633690181458785,
+            0.9223322151903746,
+            0.9229643156731453,
+            0.820277096147936,
+            0.7647411734449492,
+            1.1377613147963013,
+            1.1415777492584713,
+            1.0185710699423622,
+            0.9295910501046707,
+            1.1287652962873256,
+            0.9273812808172108,
+            0.8786857313167198,
+            0.9162255274317286,
+            0.9384885482430287,
+            1.2134982362556066,
+            0.877992036969069,
+            1.119631591985335
+          ],
+          "gap": null,
+          "seconds": 0.41919579199748114
+        },
+        "runs": [
+          {
+            "value": [
+              0.8499268587681224,
+              0.7415219376060573,
+              1.002226585826781,
+              1.1633690181458785,
+              0.9223322151903746,
+              0.9229643156731453,
+              0.820277096147936,
+              0.7647411734449492,
+              1.1377613147963013,
+              1.1415777492584713,
+              1.0185710699423622,
+              0.9295910501046707,
+              1.1287652962873256,
+              0.9273812808172108,
+              0.8786857313167198,
+              0.9162255274317286,
+              0.9384885482430287,
+              1.2134982362556066,
+              0.877992036969069,
+              1.119631591985335
+            ],
+            "gap": null,
+            "seconds": 0.41850924998288974
+          }
+        ],
+        "median_seconds": 0.41850924998288974
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.8499268602300647,
+            0.7415219380423463,
+            1.0022265859632624,
+            1.1633690189121777,
+            0.9223322154534885,
+            0.9229643214127539,
+            0.8202770962031185,
+            0.7647411734941205,
+            1.137761315000161,
+            1.1415777521870558,
+            1.0185710700793875,
+            0.9295910503525648,
+            1.1287652970098974,
+            0.9273812819388143,
+            0.8786857315265129,
+            0.9162255290896406,
+            0.9384885547015271,
+            1.2134982414834583,
+            0.8779920369955845,
+            1.1196315931410246
+          ],
+          "gap": null,
+          "seconds": 0.00015166698722168803
+        },
+        "runs": [
+          {
+            "value": [
+              0.8499268602300647,
+              0.7415219380423463,
+              1.0022265859632624,
+              1.1633690189121777,
+              0.9223322154534885,
+              0.9229643214127539,
+              0.8202770962031185,
+              0.7647411734941205,
+              1.137761315000161,
+              1.1415777521870558,
+              1.0185710700793875,
+              0.9295910503525648,
+              1.1287652970098974,
+              0.9273812819388143,
+              0.8786857315265129,
+              0.9162255290896406,
+              0.9384885547015271,
+              1.2134982414834583,
+              0.8779920369955845,
+              1.1196315931410246
+            ],
+            "gap": null,
+            "seconds": 0.00010541599476709962
+          }
+        ],
+        "median_seconds": 0.00010541599476709962
+      },
+      "legacy_dual_difference": 6.458498402750479e-09,
+      "working_dual_difference": 6.458498402750479e-09,
+      "dual_over_working_time": 3970.073525441005
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "s_tv",
+      "spec": {
+        "name": "s_tv",
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.09019086732407233,
+            0.15633134264575732,
+            0.19223182611793155,
+            0.24886887155511095,
+            0.15263203038442397,
+            0.1713809527287301,
+            0.14218746362201795,
+            0.14131751560977568,
+            0.23100784802103624,
+            0.21950903825606982,
+            0.2095606195871772,
+            0.21150139697982828,
+            0.27544082804048287,
+            0.12416305855473397,
+            0.13054443068874344,
+            0.15738386062262044,
+            0.2251458220342638,
+            0.18994119726785563,
+            0.15750473171717272,
+            0.20302439635058678
+          ],
+          "gap": 7.116085498637403e-11,
+          "seconds": 0.015190832957159728
+        },
+        "runs": [
+          {
+            "value": [
+              0.09019086732407233,
+              0.15633134264575732,
+              0.19223182611793155,
+              0.24886887155511095,
+              0.15263203038442397,
+              0.1713809527287301,
+              0.14218746362201795,
+              0.14131751560977568,
+              0.23100784802103624,
+              0.21950903825606982,
+              0.2095606195871772,
+              0.21150139697982828,
+              0.27544082804048287,
+              0.12416305855473397,
+              0.13054443068874344,
+              0.15738386062262044,
+              0.2251458220342638,
+              0.18994119726785563,
+              0.15750473171717272,
+              0.20302439635058678
+            ],
+            "gap": 7.116085498637403e-11,
+            "seconds": 0.01483466598438099
+          }
+        ],
+        "median_seconds": 0.01483466598438099
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.09019086732154191,
+            0.15633134263204518,
+            0.19223182608743672,
+            0.24886887154447335,
+            0.15263203037098982,
+            0.17138095271185816,
+            0.14218746360770806,
+            0.14131751560747352,
+            0.2310078480187916,
+            0.21950903822334644,
+            0.20956061957416838,
+            0.2115013969601771,
+            0.2754408280229357,
+            0.12416305854181386,
+            0.13054443066373844,
+            0.15738386060072296,
+            0.2251458220276148,
+            0.18994119724538105,
+            0.1575047317159004,
+            0.2030243963229239
+          ],
+          "gap": null,
+          "seconds": 0.25766558304894716
+        },
+        "runs": [
+          {
+            "value": [
+              0.09019086732154191,
+              0.15633134263204518,
+              0.19223182608743672,
+              0.24886887154447335,
+              0.15263203037098982,
+              0.17138095271185816,
+              0.14218746360770806,
+              0.14131751560747352,
+              0.2310078480187916,
+              0.21950903822334644,
+              0.20956061957416838,
+              0.2115013969601771,
+              0.2754408280229357,
+              0.12416305854181386,
+              0.13054443066373844,
+              0.15738386060072296,
+              0.2251458220276148,
+              0.18994119724538105,
+              0.1575047317159004,
+              0.2030243963229239
+            ],
+            "gap": null,
+            "seconds": 0.2670439590001479
+          }
+        ],
+        "median_seconds": 0.2670439590001479
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.09019086732407233,
+            0.15633134264575732,
+            0.19223182611793155,
+            0.24886887155511095,
+            0.15263203038442397,
+            0.1713809527287301,
+            0.14218746362201795,
+            0.14131751560977568,
+            0.23100784802103624,
+            0.21950903825606982,
+            0.2095606195871772,
+            0.21150139697982828,
+            0.27544082804048287,
+            0.12416305855473397,
+            0.13054443068874344,
+            0.15738386062262044,
+            0.2251458220342638,
+            0.18994119726785563,
+            0.15750473171717272,
+            0.20302439635058678
+          ],
+          "gap": null,
+          "seconds": 0.015020582999568433
+        },
+        "runs": [
+          {
+            "value": [
+              0.09019086732407233,
+              0.15633134264575732,
+              0.19223182611793155,
+              0.24886887155511095,
+              0.15263203038442397,
+              0.1713809527287301,
+              0.14218746362201795,
+              0.14131751560977568,
+              0.23100784802103624,
+              0.21950903825606982,
+              0.2095606195871772,
+              0.21150139697982828,
+              0.27544082804048287,
+              0.12416305855473397,
+              0.13054443068874344,
+              0.15738386062262044,
+              0.2251458220342638,
+              0.18994119726785563,
+              0.15750473171717272,
+              0.20302439635058678
+            ],
+            "gap": null,
+            "seconds": 0.01494495797669515
+          }
+        ],
+        "median_seconds": 0.01494495797669515
+      },
+      "legacy_dual_difference": 3.272337956161664e-11,
+      "working_dual_difference": 3.272337956161664e-11,
+      "dual_over_working_time": 17.8684984873541
+    },
+    {
+      "case": "empirical-20-30-n100",
+      "model": "s_wasserstein",
+      "spec": {
+        "name": "s_wasserstein",
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "radius": 0.1,
+        "f_k": 2.0,
+        "wasserstein_order": 2.0,
+        "ground_distance": 1.0
+      },
+      "states": 20,
+      "actions": 30,
+      "gamma": 0.99,
+      "legacy": {
+        "warmup": {
+          "value": [
+            0.5079882330860687,
+            0.5312597290250134,
+            0.6231966300689764,
+            0.7617247891890991,
+            0.6107279746824423,
+            0.6293473810857068,
+            0.5792264003678038,
+            0.5774905051220945,
+            0.7313225496020602,
+            0.7530442774737035,
+            0.6852445936207345,
+            0.6752898676072713,
+            0.753041871223695,
+            0.5914197644337851,
+            0.5438487013239947,
+            0.6426485007192244,
+            0.6620722614472103,
+            0.7185850013560607,
+            0.6371000114795228,
+            0.6896917882053949
+          ],
+          "gap": 7.580935879047956e-11,
+          "seconds": 0.007511542004067451
+        },
+        "runs": [
+          {
+            "value": [
+              0.5079882330860687,
+              0.5312597290250134,
+              0.6231966300689764,
+              0.7617247891890991,
+              0.6107279746824423,
+              0.6293473810857068,
+              0.5792264003678038,
+              0.5774905051220945,
+              0.7313225496020602,
+              0.7530442774737035,
+              0.6852445936207345,
+              0.6752898676072713,
+              0.753041871223695,
+              0.5914197644337851,
+              0.5438487013239947,
+              0.6426485007192244,
+              0.6620722614472103,
+              0.7185850013560607,
+              0.6371000114795228,
+              0.6896917882053949
+            ],
+            "gap": 7.580935879047956e-11,
+            "seconds": 0.007145875017158687
+          }
+        ],
+        "median_seconds": 0.007145875017158687
+      },
+      "dual": {
+        "warmup": {
+          "value": [
+            0.5079882330643484,
+            0.5312597290166732,
+            0.6231966300596881,
+            0.7617247891856911,
+            0.6107279746591439,
+            0.6293473810619643,
+            0.5792264003614747,
+            0.5774905051105292,
+            0.7313225495836577,
+            0.7530442774711346,
+            0.6852445936095344,
+            0.6752898675890862,
+            0.7530418712084714,
+            0.5914197644116341,
+            0.5438487013221511,
+            0.6426485007098328,
+            0.6620722614367609,
+            0.7185850013210362,
+            0.637100011463138,
+            0.6896917881804128
+          ],
+          "gap": null,
+          "seconds": 2.460852749994956
+        },
+        "runs": [
+          {
+            "value": [
+              0.5079882330643484,
+              0.5312597290166732,
+              0.6231966300596881,
+              0.7617247891856911,
+              0.6107279746591439,
+              0.6293473810619643,
+              0.5792264003614747,
+              0.5774905051105292,
+              0.7313225495836577,
+              0.7530442774711346,
+              0.6852445936095344,
+              0.6752898675890862,
+              0.7530418712084714,
+              0.5914197644116341,
+              0.5438487013221511,
+              0.6426485007098328,
+              0.6620722614367609,
+              0.7185850013210362,
+              0.637100011463138,
+              0.6896917881804128
+            ],
+            "gap": null,
+            "seconds": 2.4413514170446433
+          }
+        ],
+        "median_seconds": 2.4413514170446433
+      },
+      "working": {
+        "warmup": {
+          "value": [
+            0.5079882330860687,
+            0.5312597290250134,
+            0.6231966300689764,
+            0.7617247891890991,
+            0.6107279746824423,
+            0.6293473810857068,
+            0.5792264003678038,
+            0.5774905051220945,
+            0.7313225496020602,
+            0.7530442774737035,
+            0.6852445936207345,
+            0.6752898676072713,
+            0.753041871223695,
+            0.5914197644337851,
+            0.5438487013239947,
+            0.6426485007192244,
+            0.6620722614472103,
+            0.7185850013560607,
+            0.6371000114795228,
+            0.6896917882053949
+          ],
+          "gap": null,
+          "seconds": 0.007400875038001686
+        },
+        "runs": [
+          {
+            "value": [
+              0.5079882330860687,
+              0.5312597290250134,
+              0.6231966300689764,
+              0.7617247891890991,
+              0.6107279746824423,
+              0.6293473810857068,
+              0.5792264003678038,
+              0.5774905051220945,
+              0.7313225496020602,
+              0.7530442774737035,
+              0.6852445936207345,
+              0.6752898676072713,
+              0.753041871223695,
+              0.5914197644337851,
+              0.5438487013239947,
+              0.6426485007192244,
+              0.6620722614472103,
+              0.7185850013560607,
+              0.6371000114795228,
+              0.6896917882053949
+            ],
+            "gap": null,
+            "seconds": 0.007043292047455907
+          }
+        ],
+        "median_seconds": 0.007043292047455907
+      },
+      "legacy_dual_difference": 3.50245388247572e-11,
+      "working_dual_difference": 3.50245388247572e-11,
+      "dual_over_working_time": 346.6207847971431
+    }
+  ]
+}

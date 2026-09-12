@@ -225,7 +225,7 @@ The common experiment driver is [run_experiment()](run.py), and [evaluate_sample
    error = max over states s of abs((1-gamma_n)*V_hat[s] - g_delta_star)
    ```
 
-8. [summarize()](results.py) averages the error across trials with the same `(model,case_id,n)`. [plot_results()](results.py) plots these means and log-log fitted lines without confidence intervals.
+8. [summarize()](results.py) averages the error across trials with the same `(model,case_id,n)`. [plot_results()](results.py) plots these means, log-log fitted lines, and percentile-bootstrap 95% CIs computed from the raw trial errors.
 
 `solver.dual_tol` controls the inner numerical bound gap for the specialized paths, while `solver.tolerance` controls the outer iteration. Floating-point padding is not a formal interval-arithmetic certificate, and neither setting alone certifies the statistical error of Algorithm 2.
 
@@ -259,7 +259,7 @@ with np.load("results/hard-instance/data/samples.npz") as samples:
     scaled_value = samples["scaled_value"][sample_index, model_index]  # (S,)
 ```
 
-Each `graph/` directory contains `sa_kl.png`, `sa_fk.png`, `sa_tv.png`, `sa_wasserstein.png`, `s_kl.png`, `s_fk.png`, `s_tv.png`, and `s_wasserstein.png` as 600-dpi PNG files. Every plotted point first takes the maximum error over states and then averages that error over repeated trials.
+Each `graph/` directory contains `sa_kl.png`, `sa_fk.png`, `sa_tv.png`, `sa_wasserstein.png`, `s_kl.png`, `s_fk.png`, `s_tv.png`, and `s_wasserstein.png` as 600-dpi PNG files. Every plotted point first takes the maximum error over states and then averages that error over repeated trials. The shaded band is the percentile-bootstrap 95% CI for that mean and is computed when plotting; it is not stored as extra columns in the CSV files.
 
 Fitted lines span the complete plotted sample-size range. The hard-instance slope still uses only points with `n >= 1000`, so the fitted segment below 1000 is an extrapolation and does not affect the slope. Hard-instance fitted lines use the same color as the points for each `p`; large-scale plots use black fitted lines. Legends show mean points and slopes but omit environment seeds.
 

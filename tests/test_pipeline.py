@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from environments import case_definitions
-from results import RAW_FIELDS, _plot_curve, plt, read_csv, summarize
+from results import RAW_FIELDS, _bootstrap_mean_intervals, _plot_curve, plt, read_csv, summarize
 from run import DATA_FILES, execute, validate_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,7 +89,8 @@ def test_full_range_fit_lines_and_seed_free_garnet_legend(experiments, preset):
         curve = sorted([r for r in rows if r["model"] == model], key=lambda r: int(r["n"]))
         fig, ax = plt.subplots()
         try:
-            points, fitted = _plot_curve(ax, curve, case, 0, config)
+            points, band, fitted = _plot_curve(ax, curve, case, 0, config)
+            assert band is None
             ns = np.asarray(config["sampling"]["n_values"])
             np.testing.assert_array_equal(points.get_xdata(), ns)
             np.testing.assert_array_equal(points.get_ydata(), [float(r["mean_error"]) for r in curve])
@@ -107,6 +108,25 @@ def test_full_range_fit_lines_and_seed_free_garnet_legend(experiments, preset):
                 assert all("seed" not in label for label in labels)
         finally:
             plt.close(fig)
+
+
+@pytest.mark.parametrize("preset", ["hard-instance", "large-scale"])
+def test_plot_curve_draws_bootstrap_ci_from_raw_rows(experiments, preset):
+    config, output = experiments[preset]
+    summary = read_csv(output / "data" / "summary_results.csv")
+    raw = read_csv(output / "data" / "raw_results.csv")
+    intervals = _bootstrap_mean_intervals(raw, config)
+    case = case_definitions(config["environment"])[0]
+    curve = sorted([r for r in summary if r["model"] == "sa_kl"], key=lambda r: int(r["n"]))
+    fig, ax = plt.subplots()
+    try:
+        points, band, fitted = _plot_curve(ax, curve, case, 0, config, intervals)
+        assert points is not None and fitted is not None
+        assert band is not None
+        labels = ax.get_legend_handles_labels()[1]
+        assert all("CI" not in label for label in labels)
+    finally:
+        plt.close(fig)
 
 
 def test_failed_recompute_preserves_previous_results(experiments):
