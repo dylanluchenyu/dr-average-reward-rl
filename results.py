@@ -184,7 +184,7 @@ def plot_results(data, graph, config, smoke=False, raw_rows=None):
         "mathtext.fontset": "cm", "font.size": 8, "axes.linewidth": .65,
         "figure.facecolor": "white", "savefig.facecolor": "white",
     })
-    names = {"kl": "KL", "fk": r"$f_2$", "tv": "TV", "wasserstein": r"$W_2$"}
+    names = {"kl": "KL", "fk": r"$\chi^2$", "tv": "TV", "wasserstein": "Wasserstein"}
     for model in MODEL_ORDER:
         fig, ax = plt.subplots(figsize=(5, 3), constrained_layout=True)
         try:

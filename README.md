@@ -46,8 +46,8 @@ Both experiments use the same `run.py` pipeline with different configuration fil
 | `environment.type` | `hard`: hand-crafted transitions and rewards | `garnet`: randomly generated once and then fixed |
 | Number of states / actions | 2 / 2 | 20 / 30 |
 | Nominal MDPs | `p_values = [0.1, 0.5, 0.9]`, giving three cases | `instance_seeds = [20260828]`, giving one case |
-| KL / f2 radius | Fixed at 0.01 | Computed from the smallest positive probability in each true kernel |
-| TV / W2 radius | 0.1 | 0.1 |
+| KL / chi^2 radius | Fixed at 0.01 | Computed from the smallest positive probability in each true kernel |
+| TV / Wasserstein radius | 0.1 | 0.1 |
 | Sample size `n` per `(s,a)` | 20 values from 10 to 100000 | 30 values from 100 to 100000 |
 | Trials per `n` | 30 | 20 |
 | Points used to fit slopes | `n >= 1000` | `n >= 100`, which includes all points |
@@ -87,14 +87,14 @@ The production operator uses the validated fast algorithms from `dea267a`, with 
 | --- | --- |
 | SA-KL | Batched exponential tilting and scalar root search |
 | S-KL | Shared payoff target with KL projections |
-| SA-f2 | Batched active-set formula |
-| S-f2 | Shared payoff target with f2 projections |
+| SA-chi^2 | Batched active-set formula |
+| S-chi^2 | Shared payoff target with chi^2 projections |
 | SA-TV | Sorted probability-mass transfer |
 | S-TV | Shared payoff target with TV projections |
 | SA-Wasserstein | Exact reduction to TV for the configured discrete metric |
 | S-Wasserstein | The same reduction with a shared budget |
 
-There is one public operator entry point, `robust_bellman_operator()`. It calls only the batched helpers needed for these models; there are no separate `*_dual()` interfaces or general-k optimization branches. The config/model names `sa_fk` and `s_fk` are retained for result compatibility, but only `k=2` is supported.
+There is one public operator entry point, `robust_bellman_operator()`. It calls only the batched helpers needed for these models; there are no separate `*_dual()` interfaces or general-k optimization branches. The config/model names `sa_fk` and `s_fk` are retained for result compatibility, but the displayed model is chi^2 because only `k=2` is supported.
 
 The five inner numerical helpers and operator flow are restored from the validated fast revision `dea267a`, before the lemma-based rewrite. The current public names and strict reward shape are retained. The discounted solver uses the same centered relative-value recovery as the fast revision; the average-reward solver directly iterates the raw gain/bias sequence. The later generic scalar/SLSQP/LP abstractions are not used.
 
@@ -125,7 +125,7 @@ S-KL/f2/TV budget       = A * delta
 S-Wasserstein budget    = A * delta^ell
 ```
 
-KL and fk restrict `q` to the support of `p`. TV and Wasserstein can move mass into target states with zero nominal probability. Here `TV(q,p) = 0.5*sum(abs(q-p))`, and `f2(q,p) = 0.5*sum((q-p)^2/p)` on the nominal support.
+KL and chi^2 restrict `q` to the support of `p`. TV and Wasserstein can move mass into target states with zero nominal probability. Here `TV(q,p) = 0.5*sum(abs(q-p))`, and `chi^2(q,p) = 0.5*sum((q-p)^2/p)` on the nominal support.
 
 The configured ground metric is zero on the diagonal and `ground_distance` elsewhere. For this metric, exactly,
 
@@ -135,7 +135,7 @@ SA effective TV radius = (delta/ground_distance)^ell
 S effective TV budget  = A * (delta/ground_distance)^ell
 ```
 
-This eliminates transport LPs without changing the answer. The reduction does not apply to an arbitrary ground metric. Experiments use `k=2`, `ell=2`, and `ground_distance=1`. Other fk exponents are rejected explicitly.
+This eliminates transport LPs without changing the answer. The reduction does not apply to an arbitrary ground metric. Experiments use `k=2`, `ell=2`, and `ground_distance=1`. Other `fk` exponents are rejected explicitly.
 
 ## Bellman Operator and Solver Notation
 
@@ -158,7 +158,7 @@ Within an operator evaluation, the historical calculation removes the common val
 | `phi` | Action probability vector in the mathematical S-rectangular problem; implicit in the specialized solver |
 | `lambda` | KL divergence multiplier used in the derivation of exponential tilting |
 | `target, beta, psi` | Auxiliary payoff threshold, projection multiplier, and projection dual value; defined in the solver guide |
-| `k` | Fixed at 2 for the f2 models |
+| `k` | Fixed at 2 for the chi^2 models |
 | `ell, rho` | Wasserstein order and ground metric |
 | `value, scaled_value` | Numerical `V_gamma_star` and `(1-gamma)*V_gamma_star` |
 | `gain, bias` | Numerical `g_delta_star, u_delta_star`, with `bias[0]=0` |
@@ -166,13 +166,13 @@ Within an operator evaluation, the historical calculation removes the common val
 
 ## Ambiguity Radii
 
-The configuration can provide a radius directly through `radius`. For KL and f2, `radius_fraction_of_assumption_bound` instead selects a fraction of the manuscript's basic Assumption bound.
+The configuration can provide a radius directly through `radius`. For KL and chi^2, `radius_fraction_of_assumption_bound` instead selects a fraction of the manuscript's basic Assumption bound.
 
 The large-scale configuration uses a fraction of 0.5, giving the following SA-rectangular radii:
 
 ```text
 SA-KL radius = -0.5 * log(1 - p_min)
-SA-f2 radius = p_min / 4
+SA-chi^2 radius = p_min / 4
 ```
 
 The S-rectangular radii are the corresponding values divided by the number of actions `A`. These values come from the upper bounds in the basic Assumption; they are not the stricter conditions required by every theorem.
