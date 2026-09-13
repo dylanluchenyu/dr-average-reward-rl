@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from environments import case_definitions
-from results import RAW_FIELDS, _bootstrap_mean_intervals, _plot_curve, plt, read_csv, summarize
+from results import RAW_FIELDS, _bootstrap_mean_intervals, _plot_curve, _slope_label, plt, read_csv, summarize
 from run import DATA_FILES, execute, validate_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,10 +101,10 @@ def test_full_range_fit_lines_and_seed_free_garnet_legend(experiments, preset):
             if preset == "hard-instance":
                 assert ns[0] < int(curve[0]["fit_min_n"])
                 assert fitted.get_color() == points.get_color()
-                assert labels == [f"{case['case_id']}, slope={float(curve[0]['slope']):.2f}"]
+                assert labels == [f"{case['case_id']}, {_slope_label(float(curve[0]['slope']))}"]
             else:
                 assert fitted.get_color() == "black"
-                assert labels == ["mean error", f"slope={float(curve[0]['slope']):.2f}"]
+                assert labels == ["mean error", _slope_label(float(curve[0]["slope"]))]
                 assert all("seed" not in label for label in labels)
         finally:
             plt.close(fig)

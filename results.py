@@ -131,6 +131,10 @@ def _bootstrap_mean_intervals(raw_rows, config):
     return intervals
 
 
+def _slope_label(slope):
+    return rf"slope = ${slope:.2f}$"
+
+
 def _plot_curve(ax, curve, case, index, config, intervals=None):
     """保留既有拟合参数，将直线画满样本量范围；Garnet 拟合线用黑色且不标 seed。"""
     ns = np.asarray([int(r["n"]) for r in curve])
@@ -143,11 +147,11 @@ def _plot_curve(ax, curve, case, index, config, intervals=None):
     color, marker = colors[index % len(colors)], markers[index % len(markers)]
     slope, intercept = float(curve[0]["slope"]), float(curve[0]["intercept"])
     if config["environment"]["type"] == "hard":
-        point_label, fit_label = f"{case['case_id']}, slope={slope:.2f}", "_nolegend_"
+        point_label, fit_label = f"{case['case_id']}, {_slope_label(slope)}", "_nolegend_"
         fit_color = color
     else:
         prefix = f"case {index + 1}, " if len(config["environment"]["instance_seeds"]) > 1 else ""
-        point_label, fit_label = f"{prefix}mean error", f"{prefix}slope={slope:.2f}"
+        point_label, fit_label = f"{prefix}mean error", f"{prefix}{_slope_label(slope)}"
         fit_color = "black"
     band = None
     if intervals is not None:
