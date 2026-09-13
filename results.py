@@ -172,6 +172,17 @@ def _plot_curve(ax, curve, case, index, config, intervals=None):
     return points, band, fitted
 
 
+def _align_legend_markers(legend, y_shift=-.3):
+    """Slightly lower marker-only legend handles to align with the text baseline."""
+    handles = getattr(legend, "legend_handles", None) or getattr(legend, "legendHandles", ())
+    for handle in handles:
+        marker = getattr(handle, "get_marker", lambda: None)()
+        linestyle = getattr(handle, "get_linestyle", lambda: None)()
+        if marker in (None, "", "None") or linestyle not in (None, "", "None"):
+            continue
+        handle.set_ydata(np.asarray(handle.get_ydata(), dtype=float) + y_shift)
+
+
 def plot_results(data, graph, config, smoke=False, raw_rows=None):
     """每个 model 一张图，每个 case 一条曲线；所有实验用同一种版式和命名。"""
     rows = read_csv(data / "summary_results.csv")
@@ -185,28 +196,29 @@ def plot_results(data, graph, config, smoke=False, raw_rows=None):
     graph.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["Times New Roman", "STIX Two Text", "DejaVu Serif"],
-        "mathtext.fontset": "cm", "font.size": 8, "axes.linewidth": .65,
+        "mathtext.fontset": "cm", "font.size": 9, "axes.linewidth": .65,
         "figure.facecolor": "white", "savefig.facecolor": "white",
     })
-    names = {"kl": "KL", "fk": r"$\chi^2$", "tv": "TV", "wasserstein": "Wasserstein"}
     for model in MODEL_ORDER:
         fig, ax = plt.subplots(figsize=(5, 3), constrained_layout=True)
         try:
             for index, case in enumerate(cases):
                 curve = sorted(groups[(model, case["case_id"])], key=lambda r: int(r["n"]))
                 _plot_curve(ax, curve, case, index, config, intervals)
-            rect, family = model.split("_", 1)
-            suffix = " · smoke" if smoke else ""
-            ax.set(xscale="log", yscale="log", title=f"{rect.upper()}-rectangular · {names[family]}{suffix}",
+            ax.set(xscale="log", yscale="log",
                    xlabel="number of samples per state-action pair", ylabel=r"mean $\ell_\infty$ error with 95% CI")
             env = config["environment"]
             radii = {float(r["radius"]) for r in rows if r["model"] == model}
             radius_text = rf"; $\delta={next(iter(radii)):.4g}$" if len(radii) == 1 else "; case-specific radii"
             ax.text(.025, .035, f"{env['states']} states, {env['actions']} actions" + radius_text,
-                    transform=ax.transAxes, fontsize=7)
+                    transform=ax.transAxes, fontsize=9)
             ax.grid(which="major", color="#B8B8B8", linestyle="--", linewidth=.46, alpha=.52)
             ax.grid(which="minor", color="#D4D4D4", linestyle="--", linewidth=.28, alpha=.34)
-            ax.legend(loc="upper right", fontsize=7)
+            legend = ax.legend(loc="upper right", fontsize=9, borderpad=.38, labelspacing=.42,
+                               handlelength=1.15, handletextpad=.38, frameon=True)
+            _align_legend_markers(legend)
+            legend.get_frame().set_linewidth(.9)
+            legend.get_frame().set_edgecolor("#B8B8B8")
             fig.savefig(graph / f"{model}.png", dpi=600)
         finally:
             plt.close(fig)

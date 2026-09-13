@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from environments import case_definitions
-from results import RAW_FIELDS, _bootstrap_mean_intervals, _plot_curve, _slope_label, plt, read_csv, summarize
+from results import RAW_FIELDS, _bootstrap_mean_intervals, _plot_curve, _slope_label, plot_results, plt, read_csv, summarize
 from run import DATA_FILES, execute, validate_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,6 +127,19 @@ def test_plot_curve_draws_bootstrap_ci_from_raw_rows(experiments, preset):
         assert all("CI" not in label for label in labels)
     finally:
         plt.close(fig)
+
+
+def test_plot_results_has_no_axes_titles(experiments, monkeypatch, tmp_path):
+    config, output = experiments["large-scale"]
+    saved_titles = []
+
+    def capture_savefig(self, *args, **kwargs):
+        saved_titles.extend(ax.get_title() for ax in self.axes)
+
+    monkeypatch.setattr(plt.Figure, "savefig", capture_savefig)
+    plot_results(output / "data", tmp_path / "graph", config)
+    assert saved_titles
+    assert set(saved_titles) == {""}
 
 
 def test_failed_recompute_preserves_previous_results(experiments):
