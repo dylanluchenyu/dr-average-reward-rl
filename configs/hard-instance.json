@@ -13,7 +13,8 @@
   },
   "sampling": {
     "n_values": [10, 16, 26, 43, 70, 113, 183, 298, 483, 785, 1274, 2069, 3360, 5456, 8859, 14384, 23357, 37927, 61585, 100000],
-    "replicates": 30, "base_seed": 20260828, "workers": 4
+    "replicates": 30, "workers": 4,
+    "family_seeds": {"kl": 20260828, "fk": 20260829, "tv": 20260830, "wasserstein": 20260831}
   },
   "solver": {"tolerance": 1e-9, "dual_tol": 1e-10, "max_iterations": 10000},
   "statistics": {"fit_min_n": 1000, "slope_target": [-0.6, -0.4]},

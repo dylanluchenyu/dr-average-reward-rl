@@ -66,7 +66,12 @@
     },
     "name": "hard-instance",
     "sampling": {
-      "base_seed": 20260828,
+      "family_seeds": {
+        "fk": 20260829,
+        "kl": 20260828,
+        "tv": 20260830,
+        "wasserstein": 20260831
+      },
       "n_values": [
         10,
         16,
@@ -118,18 +123,18 @@
       ]
     }
   },
-  "created_utc": "2026-09-11T05:44:14.797927+00:00",
+  "created_utc": "2026-09-21T06:43:17.471510+00:00",
   "dependencies": {
     "numpy": "1.26.4",
     "platform": "macOS-26.6.2-arm64-arm-64bit",
     "python": "3.11.15",
     "scipy": "1.11.4"
   },
-  "duration_seconds": 296.17804162501125,
+  "duration_seconds": 299.18614145799074,
   "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
-  "independent_kernels": 1800,
+  "independent_kernels": 7200,
   "instance_sha256": "8e87cd38ac8c0147eeaa841652725dc6f6ce02ec9b0a5fa605985b229e220a4f",
-  "max_discounted_residual": 9.99893501330007e-10,
+  "max_discounted_residual": 9.999838734842115e-10,
   "mode": "formal",
   "model_specs": [
     [
@@ -357,16 +362,17 @@
   ],
   "raw_rows": 14400,
   "residual_definition": "numerical Bellman residual; not a certified solution error bound",
-  "samples_indexing": "counts[sample_index,s,a,x]; scaled_value[sample_index,model_index,s]",
-  "schema_version": 2,
+  "samples_indexing": "counts[sample_index,family_index,s,a,x]; seed[sample_index,family_index]; scaled_value[sample_index,model_index,s]",
+  "sampling_design": "independent uncertainty families; paired SA/S within each family",
+  "schema_version": 3,
   "slope_rows": 24,
   "source_hashes": {
     "environments.py": "f492a2dd9460c9bbf61cb6acf2b65eafbbae294e25e79c353adaf57a2656da98",
-    "results.py": "69a0f12e1e2bb110f355c86b17057e37bcd8011672929b5bf5f380dc0ae8cc17",
+    "results.py": "d4a08e20c31fd1cf78f7897eebc6be44654bd4166934e95a55ca7c049136d0b8",
     "robust_bellman.py": "dfc8732cfd0c1565da7b914f4f85e30d63831809bb93d6b88e83b7ef53c71b23",
-    "run.py": "e8330c5fb19d787129cff44f14017cc1461dac1dce6a7b17935cd864245ea085",
+    "run.py": "57a54d3cc0a0f75c88d4d1a1a9e49530cee46f78dfe33d9d2c3e488c2eee5c16",
     "sampling.py": "69b1fff956d9c6770da8ff3a97438de29d521c902419ef59612d0796f0182b5e",
-    "seeding.py": "6b306f9c325a20590364594b964d833b50e472a46950b320b40244f75399f3e5"
+    "seeding.py": "c7a89edb6ba45d6bebade1ce41aa808690ef44d55f136477e81f25850186187a"
   },
   "status": "completed",
   "summary_rows": 480,

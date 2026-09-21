@@ -682,15 +682,20 @@ population_truth:
     -> reference gain
 
 for each n and replicate:
-    sample_kernel(P, n) -> P_hat
     gamma_n = 1 - 1/sqrt(n)
-    solve_robust_discounted_value(P_hat, R, gamma_n, spec)
-    -> scaled_value
-    error = max_s abs(scaled_value[s] - reference_gain)
+    for each uncertainty family (KL, f2, TV, Wasserstein):
+        sampling_seed(family_seeds[family], case, n, replicate) -> seed
+        sample_kernel(P, n, seed) -> P_hat
+        for each rectangularity (SA, S):
+            solve_robust_discounted_value(P_hat, R, gamma_n, spec)
+            -> scaled_value
+            error = max_s abs(scaled_value[s] - reference_gain)
 ```
 
 One worker task is one `(case, n, replicate)` and includes all eight models.
-This is separate from the row batching inside the Bellman helpers.
+It samples four independent empirical kernels using the configured family seeds;
+only the SA/S pair within a family shares its kernel. This is separate from the
+row batching inside the Bellman helpers.
 
 ## Quick Checks
 

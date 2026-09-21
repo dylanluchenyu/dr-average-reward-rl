@@ -23,7 +23,7 @@ run.py                         Main entry point: configuration, environments, mo
 environments.py               Nominal MDP generators
 robust_bellman.py              Eight robust models, Bellman operator evaluations, and value solvers
 sampling.py                    Samples n transitions independently for each (s,a) to construct P_hat
-seeding.py                     Derives a sampling seed for each case, n, and trial
+seeding.py                     Derives a sampling seed for each uncertainty family, case, n, and trial
 results.py                     Shared CSV output, aggregation, slope fitting, and plotting
 configs/
   hard-instance.json           Configuration for the hand-crafted 2-state, 2-action environment
@@ -31,10 +31,10 @@ configs/
 results/
   hard-instance/
     data/                      Data in the shared output format
-    graph/                     Eight error plots
+    graph/                     Eight square error plots
   large-scale/
     data/                      Data with the same filenames and CSV columns
-    graph/                     Plots with the same names and layout
+    graph/                     Eight square error plots
 ```
 
 Both experiments use the same `run.py` pipeline with different configuration files. After constructing an environment, they share the same model-building, kernel-sampling, discounted/average-reward solving, aggregation, and plotting code.
@@ -55,6 +55,8 @@ Both experiments use the same `run.py` pipeline with different configuration fil
 A `case` is one fixed nominal MDP. The three hard-instance cases correspond to three values of `p`; a Garnet case is identified by its environment seed. Adding another `p` value or environment seed adds another curve to every model plot.
 
 Experiment parameters are controlled by the JSON files. When changing the environment parameters of an existing experiment, use a new configuration `name` or a separate output directory so that the previous fixed environment remains available.
+
+`sampling.family_seeds` sets four distinct, fixed sampling seeds: KL `20260828`, chi^2 (`fk`) `20260829`, TV `20260830`, and Wasserstein `20260831`. Each family draws its own empirical kernel for every `(case,n,trial)`. SA and S within that family share the kernel. Changing worker count does not change these samples. The nominal environment seed is separate and remains fixed.
 
 ## Environment Construction
 
@@ -79,7 +81,7 @@ Transitions and rewards are generated only when the nominal MDP is created. All 
 
 ## Robust Models and Bellman Problems
 
-[build_model_specs()](run.py) constructs the eight combinations in `SA/S x KL/f2/TV/W2`. All models share the true `P,R` and, within a trial, the same empirical kernel `P_hat`.
+[build_model_specs()](run.py) constructs the eight combinations in `SA/S x KL/f2/TV/W2`. All models share the true `P,R`. Within a trial, KL, f2, TV, and Wasserstein use independently sampled empirical kernels; only the SA/S pair within each family shares `P_hat`.
 
 The production operator uses the validated fast algorithms from `dea267a`, with direct outer value iterations. See the [solver guide](docs/robust_bellman.md) for the methods, notation, and a short timing check.
 
@@ -191,12 +193,12 @@ When `delta=0`, the local bounds reduce to nominal expectations and the Bellman 
 
 ## Experiment Workflow
 
-The common experiment driver is [run_experiment()](run.py), and [evaluate_sample()](run.py) processes one empirical kernel:
+The common experiment driver is [run_experiment()](run.py), and [evaluate_sample()](run.py) processes one `(case,n,trial)` with four independently sampled kernels:
 
 1. `build_cases()` or `load_cases()` creates or loads fixed `P` and `R` arrays. `build_model_specs()` creates eight models per case. Radii do not change with `n` or the trial index.
 2. `population_truth()` calls `solve_robust_average_reward(P, R, spec)` to compute the robust average reward `g_delta_star` under the true kernel for each `(case, model)`. This is the error benchmark.
-3. `sampling_seed()` fixes the trial seed. `sample_kernel()` draws `n` transitions independently for each `(s,a)`, producing `P_hat=counts/n`. The total sample count is `n*S*A`, and no smoothing is applied.
-4. The discount factor is `gamma_n=1-n^(-1/2)`. Each of the eight models calls `solve_robust_discounted_value(P_hat, R, gamma, spec)`.
+3. `sampling_seed()` derives one trial seed from each family's configured seed. `sample_kernel()` draws `n` transitions independently for each `(s,a)`, producing that family's `P_hat=counts/n`. The sample count is `n*S*A` per family, or `4*n*S*A` across all four families, and no smoothing is applied.
+4. The discount factor is `gamma_n=1-n^(-1/2)`. Each of the eight models calls `solve_robust_discounted_value(P_hat, R, gamma, spec)` using its family's empirical kernel.
 5. The solver repeatedly calls `robust_bellman_operator()`. Immediate rewards enter every dual objective through `r(s,a,x)+gamma*V(x)`. The average-reward solver uses `gamma=1`.
 6. The solvers repeatedly evaluate the same Bellman operator, but use different outer variables. The iteration index is `j`, which avoids confusion with the fk exponent `k`.
 
@@ -231,7 +233,7 @@ The common experiment driver is [run_experiment()](run.py), and [evaluate_sample
 
 The reported `residual` is the numerical inconsistency obtained by substituting the solution back into the Bellman operator. The average-reward solver also checks the increment span. An optimizer failure or failure of the outer iteration to converge is reported as an error.
 
-The complete hard-instance experiment produces 1,800 empirical kernels, 14,400 model-result rows, and 480 aggregated points. The complete large-scale experiment produces 600 empirical kernels, 4,800 model-result rows, and 240 aggregated points. Each experiment produces eight plots.
+The complete hard-instance experiment produces 7,200 empirical kernels across 1,800 trials, 14,400 model-result rows, and 480 aggregated points. The complete large-scale experiment produces 2,400 empirical kernels across 600 trials, 4,800 model-result rows, and 240 aggregated points. Each experiment produces eight square single-model plots.
 
 ## Outputs
 
@@ -246,7 +248,7 @@ Every `results/<name>/data/` directory uses the same files:
 | `summary_results.csv` | Mean, sample standard deviation, and slope for every `(model,case,n)`; this is the plotting input |
 | `slope_results.csv` | Log-log OLS slope, intercept, and `R^2` for every `(model,case)` curve |
 
-New results use `schema_version=2` and `bellman_method=validated_specialized_bellman_operator`. They retain `average_residual` and `discounted_residual` and do not expose the internal optimization bounds as solution-error certificates. Existing results are not recomputed automatically. On a new run, the truth cache is invalidated by the solver source hash and records the updated computation method.
+New results use `schema_version=3` and `bellman_method=validated_specialized_bellman_operator`. The added `family_index` distinguishes the four independent kernels within a trial. They retain `average_residual` and `discounted_residual` and do not expose the internal optimization bounds as solution-error certificates. The true environment and population-truth cache can be reused when changing sampling seeds; all empirical values and errors are recomputed.
 
 The two experiments use identical raw CSV columns. Use `case_id` to distinguish environments. `hard_p` is empty for Garnet cases, and `instance_seed` is empty for hard-instance cases. Complete state vectors are stored in NPZ rather than in two-state-specific columns such as `estimate_state0/1`:
 
@@ -254,12 +256,17 @@ The two experiments use identical raw CSV columns. Use `case_id` to distinguish 
 import numpy as np
 
 with np.load("results/hard-instance/data/samples.npz") as samples:
-    # sample_index and model_index come from the corresponding raw_results.csv row.
-    counts = samples["counts"][sample_index]                    # (S,A,S)
+    # These indices come from the corresponding raw_results.csv row.
+    counts = samples["counts"][sample_index, family_index]       # (S,A,S)
+    seed = samples["seed"][sample_index, family_index]
     scaled_value = samples["scaled_value"][sample_index, model_index]  # (S,)
 ```
 
+`family_names` gives the family-axis order (`kl`, `fk`, `tv`, `wasserstein`), and `model_family_index` maps the eight models onto that axis. In older schema-2 files, `counts` and `seed` had no family axis because all models shared one empirical kernel.
+
 Each `graph/` directory contains `sa_kl.png`, `sa_fk.png`, `sa_tv.png`, `sa_wasserstein.png`, `s_kl.png`, `s_fk.png`, `s_tv.png`, and `s_wasserstein.png` as 600-dpi PNG files. Every plotted point first takes the maximum error over states and then averages that error over repeated trials. The shaded band is the percentile-bootstrap 95% CI for that mean and is computed when plotting; it is not stored as extra columns in the CSV files.
+
+Individual images and their plotting areas are square (3000 x 3000 pixels), with the full plot content, including tick labels and axis names, centered on the canvas with tight outer margins. For the manuscript's 2x2 arrangement, only the image intended for the lower-left position retains both axis names: hard-instance `s_tv.png`, and large-scale `sa_tv.png` / `s_tv.png` for the respective SA/S groups. All images retain tick labels, have no top titles, and are saved separately for placement in the manuscript.
 
 Fitted lines span the complete plotted sample-size range. The hard-instance slope still uses only points with `n >= 1000`, so the fitted segment below 1000 is an extrapolation and does not affect the slope. Hard-instance fitted lines use the same color as the points for each `p`; large-scale plots use black fitted lines. Legends show mean points and slopes but omit environment seeds.
 

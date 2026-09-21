@@ -12,14 +12,16 @@ import numpy as np
 from scipy.stats import linregress
 
 from environments import case_definitions
+from seeding import UNCERTAINTY_FAMILIES
 
 
 MODEL_ORDER = tuple(f"{rect}_{family}" for rect in ("sa", "s")
-                    for family in ("kl", "fk", "tv", "wasserstein"))
+                    for family in UNCERTAINTY_FAMILIES)
 BOOTSTRAP_REPETITIONS = 10000
 BOOTSTRAP_CONFIDENCE = .95
+PLOT_FONT_SIZE = 10.5
 RAW_FIELDS = [
-    "sample_index", "model_index", "case_index", "case_id", "environment", "hard_p", "instance_seed",
+    "sample_index", "model_index", "family_index", "case_index", "case_id", "environment", "hard_p", "instance_seed",
     "model", "rectangularity", "uncertainty", "radius", "f_k", "wasserstein_order", "ground_distance",
     "states", "actions", "n", "total_samples", "replicate", "seed", "gamma",
     "gain_true", "average_residual",
@@ -183,8 +185,46 @@ def _align_legend_markers(legend, y_shift=-.3):
         handle.set_ydata(np.asarray(handle.get_ydata(), dtype=float) + y_shift)
 
 
+def _draw_model(ax, model, groups, cases, config, intervals, *, axis_labels):
+    for index, case in enumerate(cases):
+        curve = sorted(groups[(model, case["case_id"])], key=lambda r: int(r["n"]))
+        _plot_curve(ax, curve, case, index, config, intervals)
+    ax.set(xscale="log", yscale="log")
+    ax.set_box_aspect(1)
+    if axis_labels:
+        ax.set(xlabel="number of samples per state-action pair",
+               ylabel=r"mean $\ell_\infty$ error with 95% CI")
+    env = config["environment"]
+    radii = {float(r["radius"]) for case in cases for r in groups[(model, case["case_id"])]}
+    radius_text = rf"; $\delta={next(iter(radii)):.4g}$" if len(radii) == 1 else "; case-specific radii"
+    ax.text(.025, .035, f"{env['states']} states, {env['actions']} actions" + radius_text,
+            transform=ax.transAxes, fontsize=PLOT_FONT_SIZE)
+    ax.grid(which="major", color="#B8B8B8", linestyle="--", linewidth=.46, alpha=.52)
+    ax.grid(which="minor", color="#D4D4D4", linestyle="--", linewidth=.28, alpha=.34)
+    legend = ax.legend(loc="upper right", fontsize=PLOT_FONT_SIZE, borderpad=.38, labelspacing=.42,
+                       handlelength=1.15, handletextpad=.38, frameon=True)
+    _align_legend_markers(legend)
+    legend.get_frame().set_linewidth(.9)
+    legend.get_frame().set_edgecolor("#B8B8B8")
+
+
+def _fit_square_plot(fig, ax, padding_inches=.06):
+    """放大正方形绘图区并整体居中，文字外仅留少量安全边距。"""
+    padding = padding_inches / fig.get_figwidth()
+    # 绘图区变大后刻度可能变化，因此重新测量文字边界。
+    for _ in range(3):
+        fig.canvas.draw()
+        content = ax.get_tightbbox(fig.canvas.get_renderer()).transformed(fig.transFigure.inverted())
+        position = ax.get_position()
+        left, right = position.x0 - content.x0, content.x1 - position.x1
+        bottom, top = position.y0 - content.y0, content.y1 - position.y1
+        side = min(1 - 2*padding - left - right, 1 - 2*padding - bottom - top)
+        ax.set_position(((1 - side + left - right) / 2,
+                         (1 - side + bottom - top) / 2, side, side))
+
+
 def plot_results(data, graph, config, smoke=False, raw_rows=None):
-    """每个 model 一张图，每个 case 一条曲线；所有实验用同一种版式和命名。"""
+    """仅输出正方形单图，预定放在论文左下角的模型保留横纵轴名称。"""
     rows = read_csv(data / "summary_results.csv")
     intervals = _bootstrap_mean_intervals(raw_rows if raw_rows is not None else read_csv(data / "raw_results.csv"), config)
     groups = defaultdict(list)
@@ -196,29 +236,18 @@ def plot_results(data, graph, config, smoke=False, raw_rows=None):
     graph.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["Times New Roman", "STIX Two Text", "DejaVu Serif"],
-        "mathtext.fontset": "cm", "font.size": 9, "axes.linewidth": .65,
+        "mathtext.fontset": "cm", "font.size": PLOT_FONT_SIZE, "axes.linewidth": .65,
+        "axes.labelsize": PLOT_FONT_SIZE, "xtick.labelsize": PLOT_FONT_SIZE,
+        "ytick.labelsize": PLOT_FONT_SIZE, "legend.fontsize": PLOT_FONT_SIZE,
         "figure.facecolor": "white", "savefig.facecolor": "white",
     })
+    labeled_models = {"s_tv"} if config["environment"]["type"] == "hard" else {"sa_tv", "s_tv"}
     for model in MODEL_ORDER:
-        fig, ax = plt.subplots(figsize=(5, 3), constrained_layout=True)
+        fig = plt.figure(figsize=(5, 5), dpi=600)
+        ax = fig.add_axes((.10, .10, .80, .80))
         try:
-            for index, case in enumerate(cases):
-                curve = sorted(groups[(model, case["case_id"])], key=lambda r: int(r["n"]))
-                _plot_curve(ax, curve, case, index, config, intervals)
-            ax.set(xscale="log", yscale="log",
-                   xlabel="number of samples per state-action pair", ylabel=r"mean $\ell_\infty$ error with 95% CI")
-            env = config["environment"]
-            radii = {float(r["radius"]) for r in rows if r["model"] == model}
-            radius_text = rf"; $\delta={next(iter(radii)):.4g}$" if len(radii) == 1 else "; case-specific radii"
-            ax.text(.025, .035, f"{env['states']} states, {env['actions']} actions" + radius_text,
-                    transform=ax.transAxes, fontsize=9)
-            ax.grid(which="major", color="#B8B8B8", linestyle="--", linewidth=.46, alpha=.52)
-            ax.grid(which="minor", color="#D4D4D4", linestyle="--", linewidth=.28, alpha=.34)
-            legend = ax.legend(loc="upper right", fontsize=9, borderpad=.38, labelspacing=.42,
-                               handlelength=1.15, handletextpad=.38, frameon=True)
-            _align_legend_markers(legend)
-            legend.get_frame().set_linewidth(.9)
-            legend.get_frame().set_edgecolor("#B8B8B8")
+            _draw_model(ax, model, groups, cases, config, intervals, axis_labels=model in labeled_models)
+            _fit_square_plot(fig, ax)
             fig.savefig(graph / f"{model}.png", dpi=600)
         finally:
             plt.close(fig)

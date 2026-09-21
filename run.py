@@ -23,7 +23,7 @@ from environments import build_cases, case_definitions
 from results import MODEL_ORDER, RAW_FIELDS, plot_results, summarize, write_csv
 from robust_bellman import make_spec, solve_robust_average_reward, solve_robust_discounted_value
 from sampling import sample_kernel
-from seeding import sampling_seed
+from seeding import UNCERTAINTY_FAMILIES, sampling_seed
 
 ROOT = Path(__file__).resolve().parent
 DATA_FILES = {"instance.npz", "truth.json", "samples.npz", "raw_results.csv",
@@ -69,7 +69,13 @@ def validate_config(config):
         raise ValueError("case IDs must be unique")
     integer(sampling["replicates"], 2, "replicates")
     integer(sampling["workers"], 1, "workers")
-    integer(sampling["base_seed"], 0, "base_seed")
+    family_seeds = sampling.get("family_seeds", {})
+    if set(family_seeds) != set(UNCERTAINTY_FAMILIES):
+        raise ValueError("family_seeds must include exactly kl, fk, tv, wasserstein")
+    for family, seed in family_seeds.items():
+        integer(seed, 0, f"family_seeds.{family}")
+    if len(set(family_seeds.values())) != len(UNCERTAINTY_FAMILIES):
+        raise ValueError("family_seeds must be distinct across uncertainty families")
     for n in sampling["n_values"]:
         integer(n, 2, "n")
     if sampling["n_values"] != sorted(set(sampling["n_values"])):
@@ -166,19 +172,24 @@ def population_truth(cases, specs, solver, data, instance_hash, source_hashes, p
 
 
 def evaluate_sample(task):
-    """一个 (case,n,replicate) 只抽一份 P_hat；八个 model 共用它并保存完整 scaled value。"""
+    """每个 trial 为四类 uncertainty 独立抽样；同一类的 SA/S 共用 P_hat。"""
     sample_index, case, specs, truth, config, n, replicate = task
-    seed = sampling_seed(config["sampling"]["base_seed"], case, n, replicate)
     p, r = case["arrays"]["P"], case["arrays"]["R"]
-    empirical, counts = sample_kernel(p, n, seed)
+    family_samples = {}
+    for family_index, family in enumerate(UNCERTAINTY_FAMILIES):
+        base_seed = config["sampling"]["family_seeds"][family]
+        seed = sampling_seed(base_seed, case, n, replicate)
+        empirical, counts = sample_kernel(p, n, seed)
+        family_samples[family] = (family_index, seed, empirical, counts)
     gamma, solver = float(1 - 1 / np.sqrt(n)), config["solver"]
     values = np.full((len(specs), p.shape[0]), np.nan)
     rows = []
     for model_index, spec in enumerate(specs):
+        family_index, seed, empirical, counts = family_samples[spec.uncertainty]
         target = truth[spec.name]
         row = dict.fromkeys(RAW_FIELDS, "")
         row.update({k: case[k] for k in ("case_index", "case_id", "environment", "hard_p", "instance_seed")})
-        row.update(sample_index=sample_index, model_index=model_index, model=spec.name,
+        row.update(sample_index=sample_index, model_index=model_index, family_index=family_index, model=spec.name,
                    rectangularity=spec.rectangularity, uncertainty=spec.uncertainty, radius=spec.radius,
                    f_k=spec.f_k if spec.uncertainty == "fk" else "",
                    wasserstein_order=spec.wasserstein_order if spec.uncertainty == "wasserstein" else "",
@@ -201,7 +212,8 @@ def evaluate_sample(task):
         except Exception as exc:
             row["message"] = f"{type(exc).__name__}: {exc}"
         rows.append(row)
-    return rows, counts, values
+    counts_by_family = np.stack([family_samples[family][3] for family in UNCERTAINTY_FAMILIES])
+    return rows, counts_by_family, values
 
 
 def run_experiment(config, output, previous_data=None, smoke=False):
@@ -211,14 +223,15 @@ def run_experiment(config, output, previous_data=None, smoke=False):
     data.mkdir(parents=True)
     sources = sorted(ROOT.glob("*.py"))
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
-    metadata = {"schema_version": 2, "status": "running", "mode": "smoke" if smoke else "formal",
+    metadata = {"schema_version": 3, "status": "running", "mode": "smoke" if smoke else "formal",
                 "bellman_method": "validated_specialized_bellman_operator",
                 "residual_definition": "numerical Bellman residual; not a certified solution error bound",
                 "config": config, "created_utc": datetime.now(timezone.utc).isoformat(), "source_hashes": hashes,
                 "dependencies": {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,
                                  "platform": platform.platform()},
                 "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
-                "samples_indexing": "counts[sample_index,s,a,x]; scaled_value[sample_index,model_index,s]"}
+                "sampling_design": "independent uncertainty families; paired SA/S within each family",
+                "samples_indexing": "counts[sample_index,family_index,s,a,x]; seed[sample_index,family_index]; scaled_value[sample_index,model_index,s]"}
     rows, counts, values, sample_keys = [], [], [], []
     try:
         cases, instance_hash = load_cases(config, data, previous_data)
@@ -241,7 +254,9 @@ def run_experiment(config, output, previous_data=None, smoke=False):
                 rows.extend(result_rows)
                 counts.append(count)
                 values.append(value)
-                sample_keys.append({k: first[k] for k in ("case_index", "n", "replicate", "seed")})
+                family_seeds = {row["uncertainty"]: row["seed"] for row in result_rows}
+                sample_keys.append({**{k: first[k] for k in ("case_index", "n", "replicate")},
+                                    "seed": [family_seeds[family] for family in UNCERTAINTY_FAMILIES]})
                 if any(row["status"] != "ok" for row in result_rows):
                     failed = next(row for row in result_rows if row["status"] != "ok")
                     raise RuntimeError(f"{first['case_id']}, n={first['n']}, trial={first['replicate']}: {failed['message']}")
@@ -263,13 +278,17 @@ def run_experiment(config, output, previous_data=None, smoke=False):
         write_csv(data / "raw_results.csv", rows, RAW_FIELDS)
         env = config["environment"]
         np.savez_compressed(data / "samples.npz",
-            counts=np.asarray(counts, dtype=np.int64).reshape(-1, env["states"], env["actions"], env["states"]),
+            counts=np.asarray(counts, dtype=np.int64).reshape(-1, len(UNCERTAINTY_FAMILIES), env["states"], env["actions"], env["states"]),
             scaled_value=np.asarray(values).reshape(-1, len(MODEL_ORDER), env["states"]), model_names=np.asarray(MODEL_ORDER),
+            family_names=np.asarray(UNCERTAINTY_FAMILIES),
+            model_family_index=np.asarray([UNCERTAINTY_FAMILIES.index(model.split("_", 1)[1]) for model in MODEL_ORDER]),
             **{k: np.asarray([s[k] for s in sample_keys], dtype=np.uint64 if k == "seed" else np.int64)
+                 .reshape((-1, len(UNCERTAINTY_FAMILIES)) if k == "seed" else (-1,))
                for k in ("case_index", "n", "replicate", "seed")})
-        metadata.update(raw_rows=len(rows), independent_kernels=len(counts), duration_seconds=time.perf_counter()-started)
+        metadata.update(raw_rows=len(rows), independent_kernels=len(counts)*len(UNCERTAINTY_FAMILIES),
+                        duration_seconds=time.perf_counter()-started)
         save_json(data / "metadata.json", metadata)
-    print(f"Completed: {len(rows)} rows, {len(points)} mean points, 8 PNG ({metadata['duration_seconds']:.1f}s)", flush=True)
+    print(f"Completed: {len(rows)} rows, {len(points)} mean points, {len(MODEL_ORDER)} PNG ({metadata['duration_seconds']:.1f}s)", flush=True)
 
 
 def check_existing_output(output):
@@ -277,9 +296,11 @@ def check_existing_output(output):
     if not output.exists():
         return
     if ({p.name for p in output.iterdir()} != {"data", "graph"}
-            or {p.name for p in (output / "data").iterdir()} != DATA_FILES
-            or {p.name for p in (output / "graph").iterdir()} != {f"{m}.png" for m in MODEL_ORDER}
-            or json.loads((output / "data" / "metadata.json").read_text()).get("schema_version") not in {1, 2}):
+            or {p.name for p in (output / "data").iterdir()} != DATA_FILES):
+        raise ValueError("output is not a complete unified experiment directory; choose a new --output")
+    metadata = json.loads((output / "data" / "metadata.json").read_text())
+    graph_files = {p.name for p in (output / "graph").iterdir()}
+    if metadata.get("schema_version") not in {1, 2, 3} or graph_files != {f"{m}.png" for m in MODEL_ORDER}:
         raise ValueError("output is not a complete unified experiment directory; choose a new --output")
 
 

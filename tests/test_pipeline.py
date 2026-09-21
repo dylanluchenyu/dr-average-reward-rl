@@ -12,6 +12,8 @@ import pytest
 from environments import case_definitions
 from results import RAW_FIELDS, _bootstrap_mean_intervals, _plot_curve, _slope_label, plot_results, plt, read_csv, summarize
 from run import DATA_FILES, execute, validate_config
+from sampling import sample_kernel
+from seeding import UNCERTAINTY_FAMILIES, sampling_seed
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,7 +52,8 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
     assert len(summary) == len(config["sampling"]["n_values"]) * 8
     assert not any("ci95" in field for field in summary[0])
     metadata = json.loads((data / "metadata.json").read_text())
-    assert metadata["schema_version"] == 2
+    assert metadata["schema_version"] == 3
+    assert metadata["independent_kernels"] == kernels * 4
     assert metadata["bellman_method"] == "validated_specialized_bellman_operator"
     assert not {"gain_lower", "gain_upper", "oracle_gap", "average_oracle_gap", "error_numerical_bound"} & set(raw[0])
     assert set(metadata["source_hashes"]) == {
@@ -60,16 +63,35 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == checksum
     env = config["environment"]
     with np.load(data / "samples.npz", allow_pickle=False) as samples:
-        assert samples["counts"].shape == (kernels, env["states"], env["actions"], env["states"])
+        assert samples["counts"].shape == (kernels, 4, env["states"], env["actions"], env["states"])
+        assert samples["seed"].shape == (kernels, 4)
+        assert samples["family_names"].tolist() == list(UNCERTAINTY_FAMILIES)
         assert samples["scaled_value"].shape == (kernels, 8, env["states"])
         for row in raw:
             i, j = int(row["sample_index"]), int(row["model_index"])
-            np.testing.assert_array_equal(samples["counts"][i].sum(-1), int(row["n"]))
-            assert int(samples["seed"][i]) == int(row["seed"])
+            f = int(row["family_index"])
+            np.testing.assert_array_equal(samples["counts"][i, f].sum(-1), int(row["n"]))
+            assert int(samples["seed"][i, f]) == int(row["seed"])
+            assert samples["family_names"][f] == row["uncertainty"]
+            assert int(samples["model_family_index"][j]) == f
             assert samples["model_names"][j] == row["model"]
             vector = samples["scaled_value"][i, j]
             assert float(row["error"]) == np.max(np.abs(vector - float(row["gain_true"])))
             assert int(row["total_samples"]) == int(row["n"]) * env["states"] * env["actions"]
+        case = {**case_definitions(env)[0], "environment": env["type"]}
+        with np.load(data / "instance.npz", allow_pickle=False) as instance:
+            population = instance["P"][0]
+        for i in range(kernels):
+            assert len(set(map(int, samples["seed"][i]))) == 4
+            for f, family in enumerate(UNCERTAINTY_FAMILIES):
+                seed = sampling_seed(config["sampling"]["family_seeds"][family], case,
+                                     int(samples["n"][i]), int(samples["replicate"][i]))
+                assert int(samples["seed"][i, f]) == seed
+                expected = sample_kernel(population, int(samples["n"][i]), seed)[1]
+                np.testing.assert_array_equal(samples["counts"][i, f], expected)
+                paired = [r for r in raw if int(r["sample_index"]) == i and r["uncertainty"] == family]
+                assert {r["rectangularity"] for r in paired} == {"SA", "S"}
+                assert {int(r["seed"]) for r in paired} == {seed}
     for point in summary:
         errors = [float(r["error"]) for r in raw if r["model"] == point["model"] and r["n"] == point["n"]]
         assert float(point["mean_error"]) == np.mean(errors)
@@ -129,17 +151,41 @@ def test_plot_curve_draws_bootstrap_ci_from_raw_rows(experiments, preset):
         plt.close(fig)
 
 
-def test_plot_results_has_no_axes_titles(experiments, monkeypatch, tmp_path):
-    config, output = experiments["large-scale"]
-    saved_titles = []
+@pytest.mark.parametrize("preset", ["hard-instance", "large-scale"])
+def test_square_plots_have_tight_centered_margins_and_lower_left_labels(experiments, monkeypatch, tmp_path, preset):
+    config, output = experiments[preset]
+    saved = {}
+    labeled_models = {"s_tv"} if preset == "hard-instance" else {"sa_tv", "s_tv"}
 
-    def capture_savefig(self, *args, **kwargs):
-        saved_titles.extend(ax.get_title() for ax in self.axes)
+    def capture_savefig(self, path, *args, **kwargs):
+        assert self.get_figwidth() == self.get_figheight()
+        self.canvas.draw()
+        flags = []
+        for ax in self.axes:
+            assert ax.get_title() == ""
+            assert ax.bbox.width == pytest.approx(ax.bbox.height)
+            assert ax.bbox.width > self.bbox.width * .8
+            content = ax.get_tightbbox(self.canvas.get_renderer())
+            left, right = content.x0, self.bbox.width - content.x1
+            bottom, top = content.y0, self.bbox.height - content.y1
+            assert min(left, right, bottom, top) > 0
+            assert min(left, right, bottom, top) == pytest.approx(.06 * self.dpi, abs=1)
+            assert max(left, right, bottom, top) < self.bbox.width * .04
+            assert left == pytest.approx(right, abs=1)
+            assert bottom == pytest.approx(top, abs=1)
+            texts = (ax.get_xticklabels() + ax.get_yticklabels()
+                     + [ax.xaxis.label, ax.yaxis.label]
+                     + list(ax.texts) + ax.get_legend().get_texts())
+            assert all(text.get_fontsize() == 10.5 for text in texts)
+            assert bool(ax.get_xlabel()) == bool(ax.get_ylabel())
+            flags.append(bool(ax.get_xlabel()))
+        saved[Path(path).stem] = flags
 
     monkeypatch.setattr(plt.Figure, "savefig", capture_savefig)
     plot_results(output / "data", tmp_path / "graph", config)
-    assert saved_titles
-    assert set(saved_titles) == {""}
+    assert set(saved) == set(config["models"])
+    for name, flags in saved.items():
+        assert flags == [name in labeled_models]
 
 
 def test_failed_recompute_preserves_previous_results(experiments):
@@ -189,3 +235,29 @@ def test_invalid_hard_dimensions_fail_before_running(field, value):
     config["environment"][field] = value
     with pytest.raises(ValueError):
         validate_config(config)
+
+
+@pytest.mark.parametrize("family_seeds", [
+    {"kl": 1, "fk": 1, "tv": 2, "wasserstein": 3},
+    {"kl": 1, "fk": 2, "tv": 3},
+    {"kl": 1, "fk": 2, "tv": 3, "wasserstein": -1},
+])
+def test_family_seeds_must_be_complete_distinct_nonnegative_integers(family_seeds):
+    config = json.loads((ROOT / "configs" / "hard-instance.json").read_text())
+    config["sampling"]["family_seeds"] = family_seeds
+    with pytest.raises(ValueError, match="family_seeds"):
+        validate_config(config)
+
+
+def test_previous_output_layout_can_be_recomputed(experiments, tmp_path):
+    config, original = experiments["large-scale"]
+    output = tmp_path / "previous-layout"
+    shutil.copytree(original, output)
+    metadata_path = output / "data" / "metadata.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["schema_version"] = 2
+    metadata["config"]["sampling"].pop("family_seeds")
+    metadata["config"]["sampling"]["base_seed"] = 20260828
+    metadata_path.write_text(json.dumps(metadata))
+    execute(config, output)
+    assert json.loads(metadata_path.read_text())["schema_version"] == 3

@@ -7,6 +7,9 @@ import hashlib
 import numpy as np
 
 
+UNCERTAINTY_FAMILIES = ("kl", "fk", "tv", "wasserstein")
+
+
 def derive_stable_seed(base_seed: int, *parts: object) -> int:
     """从主 seed 与任务标识生成跨进程稳定的派生 seed。"""
 
@@ -22,7 +25,7 @@ def derive_seed(base_seed: int, hard_p: float, n: int, replicate: int) -> int:
 
 
 def sampling_seed(base_seed, case, n, replicate):
-    """统一调用入口；两个历史 seed 算法均保留，输出路径和 worker 数不影响抽样。"""
+    """从某个 uncertainty family 的 base seed 派生 trial seed；不依赖 worker 数。"""
     if case["environment"] == "hard":
         return derive_seed(base_seed, case["hard_p"], n, replicate)
     return derive_stable_seed(base_seed, "large-scale", case["instance_seed"], n, replicate)
