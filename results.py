@@ -19,7 +19,7 @@ MODEL_ORDER = tuple(f"{rect}_{family}" for rect in ("sa", "s")
                     for family in UNCERTAINTY_FAMILIES)
 BOOTSTRAP_REPETITIONS = 10000
 BOOTSTRAP_CONFIDENCE = .95
-PLOT_FONT_SIZE = 10.5
+PLOT_FONT_SIZE = 12
 RAW_FIELDS = [
     "sample_index", "model_index", "family_index", "case_index", "case_id", "environment", "hard_p", "instance_seed",
     "model", "rectangularity", "uncertainty", "radius", "f_k", "wasserstein_order", "ground_distance",
@@ -224,7 +224,7 @@ def _fit_square_plot(fig, ax, padding_inches=.06):
 
 
 def plot_results(data, graph, config, smoke=False, raw_rows=None):
-    """仅输出正方形单图，预定放在论文左下角的模型保留横纵轴名称。"""
+    """仅输出正方形单图；S-TV 暂不显示轴名称，所有图保留刻度。"""
     rows = read_csv(data / "summary_results.csv")
     intervals = _bootstrap_mean_intervals(raw_rows if raw_rows is not None else read_csv(data / "raw_results.csv"), config)
     groups = defaultdict(list)
@@ -241,7 +241,7 @@ def plot_results(data, graph, config, smoke=False, raw_rows=None):
         "ytick.labelsize": PLOT_FONT_SIZE, "legend.fontsize": PLOT_FONT_SIZE,
         "figure.facecolor": "white", "savefig.facecolor": "white",
     })
-    labeled_models = {"s_tv"} if config["environment"]["type"] == "hard" else {"sa_tv", "s_tv"}
+    labeled_models = set() if config["environment"]["type"] == "hard" else {"sa_tv"}
     for model in MODEL_ORDER:
         fig = plt.figure(figsize=(5, 5), dpi=600)
         ax = fig.add_axes((.10, .10, .80, .80))

@@ -152,10 +152,10 @@ def test_plot_curve_draws_bootstrap_ci_from_raw_rows(experiments, preset):
 
 
 @pytest.mark.parametrize("preset", ["hard-instance", "large-scale"])
-def test_square_plots_have_tight_centered_margins_and_lower_left_labels(experiments, monkeypatch, tmp_path, preset):
+def test_square_plots_have_tight_centered_margins_and_selected_axis_labels(experiments, monkeypatch, tmp_path, preset):
     config, output = experiments[preset]
     saved = {}
-    labeled_models = {"s_tv"} if preset == "hard-instance" else {"sa_tv", "s_tv"}
+    labeled_models = set() if preset == "hard-instance" else {"sa_tv"}
 
     def capture_savefig(self, path, *args, **kwargs):
         assert self.get_figwidth() == self.get_figheight()
@@ -170,13 +170,16 @@ def test_square_plots_have_tight_centered_margins_and_lower_left_labels(experime
             bottom, top = content.y0, self.bbox.height - content.y1
             assert min(left, right, bottom, top) > 0
             assert min(left, right, bottom, top) == pytest.approx(.06 * self.dpi, abs=1)
-            assert max(left, right, bottom, top) < self.bbox.width * .04
+            # 文字宽高不同时，正方形约束会增加另一方向的留白；检查绘图区已占满可用边长。
+            max_side = min(self.bbox.width - .12*self.dpi - (content.width - ax.bbox.width),
+                           self.bbox.height - .12*self.dpi - (content.height - ax.bbox.height))
+            assert ax.bbox.width == pytest.approx(max_side, abs=1)
             assert left == pytest.approx(right, abs=1)
             assert bottom == pytest.approx(top, abs=1)
             texts = (ax.get_xticklabels() + ax.get_yticklabels()
                      + [ax.xaxis.label, ax.yaxis.label]
                      + list(ax.texts) + ax.get_legend().get_texts())
-            assert all(text.get_fontsize() == 10.5 for text in texts)
+            assert all(text.get_fontsize() == 12 for text in texts)
             assert bool(ax.get_xlabel()) == bool(ax.get_ylabel())
             flags.append(bool(ax.get_xlabel()))
         saved[Path(path).stem] = flags
