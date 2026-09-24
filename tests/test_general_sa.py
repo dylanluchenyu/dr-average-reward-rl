@@ -1,5 +1,3 @@
-"""用独立 primal 优化和解析解核对 robust Bellman operator。"""
-
 import numpy as np
 import pytest
 from scipy.optimize import linprog, minimize
@@ -17,7 +15,6 @@ from validation.two_state_fixture import TwoStateInstance as HardInstance
 MODELS = [f"{rect}_{kind}" for rect in ("sa", "s") for kind in ("kl", "fk", "tv", "wasserstein")]
 
 def _one_row(p, z, model, radius):
-    """把一个 distribution 的小问题广播为合法 S 状态单 action MDP。"""
 
     kernel = np.broadcast_to(np.asarray(p), (len(p), 1, len(p)))
     reward = np.broadcast_to(np.asarray(z), kernel.shape)
@@ -43,7 +40,6 @@ def test_tv_against_independent_linear_program(radius):
     p = np.array([.1, 0, .2, .7])
     z = np.array([.3, -.5, 1.2, .7])
     size = len(p)
-    # LP variables 是 (q, u)，约束 -u <= q-p <= u、sum(u)<=2*radius。
     inequality = np.block([[np.eye(size), -np.eye(size)],
                            [-np.eye(size), -np.eye(size)],
                            [np.zeros((1, size)), np.ones((1, size))]])
@@ -60,7 +56,6 @@ def test_tv_against_independent_linear_program(radius):
 def test_kl_against_independent_constrained_primal(radius):
     p = np.array([.13, .24, .28, .35])
     z = np.array([.1, 1.0, .6, .4])
-    # SLSQP 靠近 simplex 边界时可能提前停止；用两个独立初值核对较优可行解。
     endpoint = np.zeros(len(p))
     endpoint[np.argmin(z)] = 1
     candidates = []
@@ -101,7 +96,6 @@ def test_kl_endpoint_with_tied_minimum_and_zero_support():
     [1., .2, .6, .95],
 ])
 def test_asymmetric_actions_against_binary_primal(model, delta, probabilities):
-    """独立二状态 primal 核对四动作、极小半径、零支持和饱和端点。"""
     p_state0 = np.asarray(probabilities)
     P = np.broadcast_to(np.column_stack([p_state0, 1 - p_state0]), (2, 4, 2))
     spec = make_spec(model, delta)
@@ -271,14 +265,12 @@ def test_zero_support_all_models(model):
 
 
 def test_s_randomized_strategy_is_necessary():
-    # 两动作分别给状态 1 概率 .6/.5；总 TV 预算 .2。
-    # 联合 adversary 把两者降到 .45，用掉 .15+.05；controller 混合各一半。
     p = np.broadcast_to([[.4, .6], [.5, .5]], (2, 2, 2))
     r = np.broadcast_to([0., 1.], p.shape)
     actual = robust_bellman_operator(np.zeros(2), p, r, 1, make_spec("s_tv", .1))
     np.testing.assert_allclose(actual, .45, atol=1e-10, rtol=0)
     sa = robust_bellman_operator(np.zeros(2), p, r, 1, make_spec("sa_tv", .1))
-    assert np.all(sa > .49)  # 独立 SA 给 .5，而只允许纯策略的 S 给 .4。
+    assert np.all(sa > .49)
 
 
 @pytest.mark.parametrize("rect", ["sa", "s"])
@@ -295,7 +287,6 @@ def test_w2_is_tv_with_squared_radius(rect):
 @pytest.mark.parametrize("kind", ["kl", "fk", "tv"])
 @pytest.mark.parametrize("radius", [.01, .1, .7])
 def test_s_against_independent_primal(kind, radius):
-    # 小型联合凸优化：变量 (q_1,q_2,t)，每个 action payoff <= 公共 t。
     p = np.array([[.2, .5, .3], [.4, .2, .4]])
     z = np.array([[.1, .8, .4], [.9, .2, .3]])
     a, size = p.shape
@@ -313,7 +304,6 @@ def test_s_against_independent_primal(kind, radius):
     oracle = minimize(lambda x: x[-1], np.r_[p.ravel(), (p*z).sum(1).max()],
                       method="SLSQP", bounds=[(1e-14, 1)] * p.size + [(None, None)],
                       constraints=constraints, options={"ftol": 1e-12, "maxiter": 3000})
-    # TV 的不可微绝对值另用 LP 核对（SLSQP 可在 kink 停下）。
     if kind == "tv":
         d = p.size
         inequality = np.zeros((2*d + 1 + a, 2*d+1))
@@ -395,7 +385,6 @@ def test_wasserstein_operator_against_transport_primal(rect, order, distance):
     def transport_primal(centers, payoffs):
         a_count = len(centers)
         count = a_count * size * size
-        # xi[a,x,y] has source marginal p[a,x]; t bounds every action payoff.
         equality = np.zeros((a_count * size, count + 1))
         inequality = np.zeros((a_count + 1, count + 1))
         for a in range(a_count):

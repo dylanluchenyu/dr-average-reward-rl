@@ -2,16 +2,35 @@
   "bellman_method": "validated_specialized_bellman_operator",
   "cases": [
     {
-      "case_id": "weakly-communicating",
+      "case_id": "p=0.2",
       "case_index": 0,
       "environment": "hard",
-      "hard_p": "",
+      "hard_p": 0.2,
+      "instance_seed": ""
+    },
+    {
+      "case_id": "p=0.5",
+      "case_index": 1,
+      "environment": "hard",
+      "hard_p": 0.5,
+      "instance_seed": ""
+    },
+    {
+      "case_id": "p=0.8",
+      "case_index": 2,
+      "environment": "hard",
+      "hard_p": 0.8,
       "instance_seed": ""
     }
   ],
   "config": {
     "environment": {
       "actions": 2,
+      "p_values": [
+        0.2,
+        0.5,
+        0.8
+      ],
       "states": 3,
       "type": "hard"
     },
@@ -104,18 +123,18 @@
       ]
     }
   },
-  "created_utc": "2026-09-24T12:26:10.680848+00:00",
+  "created_utc": "2026-09-24T14:19:29.114329+00:00",
   "dependencies": {
     "numpy": "1.26.4",
     "platform": "macOS-26.6.2-arm64-arm-64bit",
     "python": "3.11.15",
     "scipy": "1.11.4"
   },
-  "duration_seconds": 380.15755583299324,
+  "duration_seconds": 239.23693220806308,
   "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
-  "independent_kernels": 2400,
-  "instance_sha256": "5e8241e4d7604e3384c6b67ffd8f069d83dc12b1df8342d6b38007fd5a4fe5d1",
-  "max_discounted_residual": 9.999929773130134e-10,
+  "independent_kernels": 7200,
+  "instance_sha256": "fe230cb0f68965cb12145731a8ecf5958c5d1591adee049ada13ceec13f1a601",
+  "max_discounted_residual": 9.999419070538806e-10,
   "mode": "formal",
   "model_specs": [
     [
@@ -191,23 +210,171 @@
         "uncertainty": "wasserstein",
         "wasserstein_order": 2.0
       }
+    ],
+    [
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_kl",
+        "radius": 0.01,
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_fk",
+        "radius": 0.01,
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_tv",
+        "radius": 0.1,
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_wasserstein",
+        "radius": 0.1,
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_kl",
+        "radius": 0.01,
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_fk",
+        "radius": 0.01,
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_tv",
+        "radius": 0.1,
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_wasserstein",
+        "radius": 0.1,
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "wasserstein_order": 2.0
+      }
+    ],
+    [
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_kl",
+        "radius": 0.01,
+        "rectangularity": "SA",
+        "uncertainty": "kl",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_fk",
+        "radius": 0.01,
+        "rectangularity": "SA",
+        "uncertainty": "fk",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_tv",
+        "radius": 0.1,
+        "rectangularity": "SA",
+        "uncertainty": "tv",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "sa_wasserstein",
+        "radius": 0.1,
+        "rectangularity": "SA",
+        "uncertainty": "wasserstein",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_kl",
+        "radius": 0.01,
+        "rectangularity": "S",
+        "uncertainty": "kl",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_fk",
+        "radius": 0.01,
+        "rectangularity": "S",
+        "uncertainty": "fk",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_tv",
+        "radius": 0.1,
+        "rectangularity": "S",
+        "uncertainty": "tv",
+        "wasserstein_order": 2.0
+      },
+      {
+        "f_k": 2.0,
+        "ground_distance": 1.0,
+        "name": "s_wasserstein",
+        "radius": 0.1,
+        "rectangularity": "S",
+        "uncertainty": "wasserstein",
+        "wasserstein_order": 2.0
+      }
     ]
   ],
-  "raw_rows": 4800,
+  "raw_rows": 14400,
   "residual_definition": "numerical Bellman residual; not a certified solution error bound",
   "samples_indexing": "counts[sample_index,family_index,s,a,x]; seed[sample_index,family_index]; scaled_value[sample_index,model_index,s]",
   "sampling_design": "independent uncertainty families; paired SA/S within each family",
   "schema_version": 3,
-  "slope_rows": 8,
+  "slope_rows": 24,
   "source_hashes": {
-    "environments.py": "53617677a1f245c03934acf5d7988b48254fcbcfbbe10bf3ca4966aeaeec9bd1",
-    "results.py": "04a9a7c7846890b94bf62bb747a4436f49cc28fb735bfaea0db74dead6a1098f",
+    "environments.py": "8ac545875b567055ae5e335648eea04df62f383e4c6567c70c24bd543917d35f",
+    "results.py": "c112b63513bb7b3346e99ca83cc4eed1cd2b948d6fd6bd87af79a79bd4a03e71",
     "robust_bellman.py": "dfc8732cfd0c1565da7b914f4f85e30d63831809bb93d6b88e83b7ef53c71b23",
-    "run.py": "2bbe0c66c56a19d2402fa7949d103b3f6391ebb4ed4a5d4c75eef4333fd9c4ca",
+    "run.py": "db1801352758d9f58eb48dd933bf33ac46321dd5dd7a9e65060401b94fab3c4f",
     "sampling.py": "69b1fff956d9c6770da8ff3a97438de29d521c902419ef59612d0796f0182b5e",
     "seeding.py": "a48bb04b19f0490be295c7f1ffbc59e921f2ad04db1dfec770cddfa7615f6970"
   },
   "status": "completed",
-  "summary_rows": 160,
+  "summary_rows": 480,
   "workers": 4
 }

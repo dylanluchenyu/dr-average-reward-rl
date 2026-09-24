@@ -1,25 +1,22 @@
-"""环境工厂：把手工 hard MDP 或随机 Garnet 都表示成 P[S,A,S]、R[S,A,S]。"""
-
 from dataclasses import dataclass
 
 import numpy as np
 
 from sampling import sample_kernel
+from seeding import derive_stable_seed
 
 
 @dataclass(frozen=True)
 class HardInstance:
-    """Figure 2(b) 的固定 nominal MDP；action 0/1 分别是 solid/dashed。
 
-    状态 0 在所有策略下 transient；{1,2} 是 closed communicating core。
-    原始奖励保留为 -5、1、0，不做归一化。
-    Source: https://arxiv.org/html/2408.16262v1#S3.F2
-    """
-
+    stay_probability: float = .9
     n_states: int = 3
     n_actions: int = 2
 
     def __post_init__(self):
+        if (type(self.stay_probability) not in (int, float)
+                or not np.isfinite(self.stay_probability) or not 0 < self.stay_probability < 1):
+            raise ValueError("stay_probability must be a finite number in (0,1)")
         if type(self.n_states) is not int or self.n_states != 3:
             raise ValueError("hard environment requires exactly three states")
         if type(self.n_actions) is not int or self.n_actions != 2:
@@ -27,16 +24,16 @@ class HardInstance:
 
     @property
     def transition(self):
+        p = self.stay_probability
         return np.asarray([
-            [[.9, .1, 0.], [.9, 0., .1]],
+            [[p, 1-p, 0.], [p, 0., 1-p]],
             [[0., 1., 0.], [0., 0., 1.]],
             [[0., 0., 1.], [0., 1., 0.]],
         ])
 
     @property
     def reward(self):
-        state_action_reward = np.asarray([[-5., -5.], [1., 0.], [1., 0.]])
-        # r(s,a) 与 next state 无关；显式扩展为通用算子要求的 (S,A,S)。
+        state_action_reward = np.asarray([[0., 0.], [1., 5/6], [1., 5/6]])
         return np.repeat(state_action_reward[:, :, None], self.n_states, axis=2)
 
     def sample_empirical_kernel(self, n, seed):
@@ -44,7 +41,6 @@ class HardInstance:
 
 
 def make_garnet(states, actions, instance_seed):
-    """固定 seed 生成 Dirichlet 转移和一次性 Gaussian 奖励，再将整张 R 缩放到 [0,1]。"""
     if states < 2 or actions < 1:
         raise ValueError("need at least two states and one action")
     rng = np.random.default_rng(instance_seed)
@@ -61,24 +57,77 @@ def make_garnet(states, actions, instance_seed):
     }
 
 
+def validate_garnet_structure(environment):
+    states, actions = environment["states"], environment["actions"]
+    if type(states) is not int or states < 3 or type(actions) is not int or actions < 2:
+        raise ValueError("structured Garnet requires >=3 states and >=2 actions")
+    transient = environment.get("transient_states")
+    groups = environment.get("core_groups")
+    if not isinstance(transient, list) or not transient:
+        raise ValueError("transient_states must be a nonempty list")
+    if (not isinstance(groups, list) or len(groups) < 2
+            or any(not isinstance(group, list) or not group for group in groups)):
+        raise ValueError("core_groups must contain at least two nonempty lists")
+    partition = transient + [s for group in groups for s in group]
+    if (any(type(s) is not int for s in partition) or len(partition) != states
+            or set(partition) != set(range(states))):
+        raise ValueError("transient_states and core_groups must partition all states exactly once")
+    local = environment.get("local_actions")
+    if type(local) is not int or not 0 < local < actions:
+        raise ValueError("local_actions must leave at least one local and one global action")
+    for field in ("transient_stay_probability", "uniform_mix"):
+        value = environment.get(field)
+        if type(value) not in (int, float) or not np.isfinite(value) or not 0 < value < 1:
+            raise ValueError(f"{field} must be finite and in (0,1)")
+
+
+def make_weakly_communicating_garnet(environment, instance_seed):
+    validate_garnet_structure(environment)
+    states, actions = environment["states"], environment["actions"]
+    transient, groups = environment["transient_states"], environment["core_groups"]
+    core = [s for group in groups for s in group]
+    stay, mix = environment["transient_stay_probability"], environment["uniform_mix"]
+    local = environment["local_actions"]
+    arrays = make_garnet(states, actions, instance_seed)
+    rng = np.random.default_rng(derive_stable_seed(instance_seed, "weakly-communicating-garnet-v1"))
+    population = np.zeros((states, actions, states))
+
+    def distribution(size):
+        return (1-mix)*rng.dirichlet(np.ones(size)) + mix/size
+
+    for s in transient:
+        for a in range(actions):
+            population[s, a, transient] = stay*distribution(len(transient))
+            population[s, a, core] = (1-stay)*distribution(len(core))
+    for group in groups:
+        for s in group:
+            for a in range(actions):
+                support = group if a < local else core
+                population[s, a, support] = distribution(len(support))
+    arrays["P"] = population
+    return arrays
+
+
 def case_definitions(environment):
-    """hard 是一份固定 nominal MDP；Garnet 每个环境 seed 对应一份 MDP。"""
     if environment["type"] == "hard":
-        return [{"case_id": "weakly-communicating", "hard_p": "", "instance_seed": ""}]
-    if environment["type"] == "garnet":
+        return [{"case_id": f"p={p:g}", "hard_p": float(p), "instance_seed": ""}
+                for p in environment["p_values"]]
+    if environment["type"] in {"garnet", "weakly_communicating_garnet"}:
         return [{"case_id": f"seed={seed}", "hard_p": "", "instance_seed": seed}
                 for seed in environment["instance_seeds"]]
-    raise ValueError("environment.type must be hard or garnet")
+    raise ValueError("environment.type must be hard, garnet or weakly_communicating_garnet")
 
 
 def build_cases(environment):
-    """统一返回 case 描述和完整 P、R；求解器不再区分环境类型。"""
     cases = []
     for index, definition in enumerate(case_definitions(environment)):
         if environment["type"] == "hard":
-            instance = HardInstance(n_states=environment["states"], n_actions=environment["actions"])
+            instance = HardInstance(stay_probability=definition["hard_p"],
+                                    n_states=environment["states"], n_actions=environment["actions"])
             p = instance.transition
             arrays = {"P": p, "R": instance.reward}
+        elif environment["type"] == "weakly_communicating_garnet":
+            arrays = make_weakly_communicating_garnet(environment, definition["instance_seed"])
         else:
             arrays = make_garnet(environment["states"], environment["actions"], definition["instance_seed"])
         cases.append({**definition, "case_index": index, "environment": environment["type"], "arrays": arrays})

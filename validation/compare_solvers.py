@@ -1,10 +1,3 @@
-"""Reproducible small-MDP solver comparison and 20x30 operator timing.
-
-Run sequentially, without a simultaneous experiment or pytest run:
-    python -m validation.compare_solvers --output validation/results
-This never reads or overwrites experiment results or starts workers.
-"""
-
 import argparse
 from dataclasses import asdict
 import hashlib
@@ -136,7 +129,7 @@ def main(output, repeats):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Reproducible small-MDP solver comparison and 20x30 operator timing.\n\nRun sequentially, without a simultaneous experiment or pytest run:\n    python -m validation.compare_solvers --output validation/results\nThis never reads or overwrites experiment results or starts workers.\n')
     parser.add_argument("--output", type=Path, default=Path("validation/results"))
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()

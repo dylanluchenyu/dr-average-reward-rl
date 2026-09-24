@@ -1,5 +1,3 @@
-"""Differential and independent checks of the specialized Bellman operator."""
-
 import ast
 from pathlib import Path
 import subprocess
@@ -28,15 +26,22 @@ def test_specialized_matches_frozen_dual_and_historical_operator(model, radius, 
     np.testing.assert_array_equal(actual, (low+high)/2)
 
 
+def executable_function_trees(source):
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if (isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                and ast.get_docstring(node, clean=False) is not None):
+            node.body = node.body[1:]
+    return {node.name: ast.dump(node) for node in tree.body if isinstance(node, ast.FunctionDef)}
+
+
 def test_fast_helpers_are_the_validated_historical_implementation():
     legacy = load_reference("legacy")
     source = subprocess.check_output(
         ["git", "show", f"{legacy.revision}:robust_bellman.py"], text=True,
         cwd=Path(bellman.__file__).parent)
-    original = {node.name: ast.dump(node) for node in ast.parse(source).body
-                if isinstance(node, ast.FunctionDef)}
-    current = {node.name: ast.dump(node) for node in ast.parse(Path(bellman.__file__).read_text()).body
-               if isinstance(node, ast.FunctionDef)}
+    original = executable_function_trees(source)
+    current = executable_function_trees(Path(bellman.__file__).read_text())
     for name in ("_tv_row_bounds", "_kl_row_bounds", "_projection", "_fk_row_bounds", "_s_row_bounds"):
         assert current[name] == original[name], name
 

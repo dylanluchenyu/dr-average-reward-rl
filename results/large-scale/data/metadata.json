@@ -4,7 +4,7 @@
     {
       "case_id": "seed=20260828",
       "case_index": 0,
-      "environment": "garnet",
+      "environment": "weakly_communicating_garnet",
       "hard_p": "",
       "instance_seed": 20260828
     }
@@ -12,11 +12,42 @@
   "config": {
     "environment": {
       "actions": 30,
+      "core_groups": [
+        [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      ],
       "instance_seeds": [
         20260828
       ],
+      "local_actions": 15,
       "states": 20,
-      "type": "garnet"
+      "transient_states": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "transient_stay_probability": 0.5,
+      "type": "weakly_communicating_garnet",
+      "uniform_mix": 0.2
     },
     "models": {
       "s_fk": {
@@ -94,7 +125,21 @@
     "smoke": {
       "environment": {
         "actions": 3,
-        "states": 5
+        "core_groups": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "local_actions": 1,
+        "states": 5,
+        "transient_states": [
+          0
+        ]
       },
       "sampling": {
         "n_values": [
@@ -116,18 +161,18 @@
       "slope_target": null
     }
   },
-  "created_utc": "2026-09-21T06:43:17.483081+00:00",
+  "created_utc": "2026-09-24T17:34:37.114280+00:00",
   "dependencies": {
     "numpy": "1.26.4",
     "platform": "macOS-26.6.2-arm64-arm-64bit",
     "python": "3.11.15",
     "scipy": "1.11.4"
   },
-  "duration_seconds": 77.97988858295139,
+  "duration_seconds": 200.60170200001448,
   "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
   "independent_kernels": 2400,
-  "instance_sha256": "ad7d66caaf2aef8659f94986da6d5e73fde9d7e566a9ec6957a938f6ee4e3578",
-  "max_discounted_residual": 9.990813731874937e-10,
+  "instance_sha256": "38cd39433c9a4c1823be7fc336ce228f8f3ac786f6fb006b88978c7f4ede7ff7",
+  "max_discounted_residual": 9.998473160521826e-10,
   "mode": "formal",
   "model_specs": [
     [
@@ -135,7 +180,7 @@
         "f_k": 2.0,
         "ground_distance": 1.0,
         "name": "sa_kl",
-        "radius": 3.2748865441910323e-06,
+        "radius": 0.003136102725688599,
         "rectangularity": "SA",
         "uncertainty": "kl",
         "wasserstein_order": 2.0
@@ -144,7 +189,7 @@
         "f_k": 2.0,
         "ground_distance": 1.0,
         "name": "sa_fk",
-        "radius": 1.637437909666285e-06,
+        "radius": 0.0015631440579265761,
         "rectangularity": "SA",
         "uncertainty": "fk",
         "wasserstein_order": 2.0
@@ -171,7 +216,7 @@
         "f_k": 2.0,
         "ground_distance": 1.0,
         "name": "s_kl",
-        "radius": 1.0916288480636774e-07,
+        "radius": 0.0001045367575229533,
         "rectangularity": "S",
         "uncertainty": "kl",
         "wasserstein_order": 2.0
@@ -180,7 +225,7 @@
         "f_k": 2.0,
         "ground_distance": 1.0,
         "name": "s_fk",
-        "radius": 5.458126365554283e-08,
+        "radius": 5.210480193088587e-05,
         "rectangularity": "S",
         "uncertainty": "fk",
         "wasserstein_order": 2.0
@@ -212,12 +257,12 @@
   "schema_version": 3,
   "slope_rows": 8,
   "source_hashes": {
-    "environments.py": "f492a2dd9460c9bbf61cb6acf2b65eafbbae294e25e79c353adaf57a2656da98",
-    "results.py": "d4a08e20c31fd1cf78f7897eebc6be44654bd4166934e95a55ca7c049136d0b8",
+    "environments.py": "d2a66134e06bb1f32e22ca758c73247f81f965df890d68b9007ee720d85697a6",
+    "results.py": "5f9d31da03cc58c066a5fa8d6a1c91310f0d3ef4ad17b30d3464cd4e4d20dfc4",
     "robust_bellman.py": "dfc8732cfd0c1565da7b914f4f85e30d63831809bb93d6b88e83b7ef53c71b23",
-    "run.py": "57a54d3cc0a0f75c88d4d1a1a9e49530cee46f78dfe33d9d2c3e488c2eee5c16",
+    "run.py": "401d7899f8e24eabc58e6ea7c17cd0cfe0a655c3f5c3b237ecff6b52cb850978",
     "sampling.py": "69b1fff956d9c6770da8ff3a97438de29d521c902419ef59612d0796f0182b5e",
-    "seeding.py": "c7a89edb6ba45d6bebade1ce41aa808690ef44d55f136477e81f25850186187a"
+    "seeding.py": "a48bb04b19f0490be295c7f1ffbc59e921f2ad04db1dfec770cddfa7615f6970"
   },
   "status": "completed",
   "summary_rows": 240,

@@ -1,18 +1,9 @@
-"""Independent small-state primal solvers in q or transport variables.
-
-These solvers are validation tools, not production Bellman implementations.
-KL/f2 use scaled probability perturbations with analytical constraints; TV
-uses absolute-deviation auxiliaries; Wasserstein uses source-destination
-transport plans. They do not call either Bellman implementation's helpers.
-"""
-
 import numpy as np
 from scipy.optimize import linprog, minimize
 from scipy.special import kl_div
 
 
 def state_primal(p, z, spec):
-    """Minimize the largest action payoff under one shared divergence budget."""
     actions, size = p.shape
     budget = actions * spec.radius
     means = (p*z).sum(1)
@@ -50,7 +41,6 @@ def state_primal(p, z, spec):
                          A_eq=eq, b_eq=np.ones(actions),
                          bounds=[(0, None)]*(2*count)+[(None, None)], method="highs")
     else:
-        # q = p + scale*perturbation; t = max(nominal means) + scale*eta.
         support = p > 0
         centers, payoffs = p[support], z[support]
         action_index = np.broadcast_to(np.arange(actions)[:, None], p.shape)[support]
@@ -92,8 +82,6 @@ def state_primal(p, z, spec):
             eta = (((q_start*z).sum(1)).max()-means.max())/scale
             starts.append(np.r_[(q_start[support]-centers)/scale, eta])
         candidates, failures = [], []
-        # Independently chosen starts avoid SLSQP's premature boundary stops.
-        # Never accept an unsuccessful solve as the reference answer.
         for start in starts:
             for ftol in (1e-12, 1e-10):
                 result = minimize(lambda x: x[-1], start, jac=lambda x: objective,
@@ -116,7 +104,6 @@ def state_primal(p, z, spec):
 
 
 def primal_bellman_operator(value, p, r, gamma, spec):
-    """Independent statewise primal formulation for every one of eight models."""
     z = r + gamma*value
     values = []
     for s in range(len(p)):

@@ -1,5 +1,3 @@
-"""统一实验入口：配置 → nominal cases → 八个 model → 抽样/通用求解 → 统一结果。"""
-
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from copy import deepcopy
@@ -19,7 +17,8 @@ import time
 import numpy as np
 import scipy
 
-from environments import HardInstance, build_cases, case_definitions
+from environments import (HardInstance, build_cases, case_definitions,
+                          make_weakly_communicating_garnet, validate_garnet_structure)
 from results import MODEL_ORDER, RAW_FIELDS, plot_results, summarize, write_csv
 from robust_bellman import make_spec, solve_robust_average_reward, solve_robust_discounted_value
 from sampling import sample_kernel
@@ -39,7 +38,6 @@ def save_json(path, value):
 
 
 def validate_config(config):
-    """在写输出前检查尺寸、半径规则、重复次数和拟合样本点。"""
     def integer(value, lower, label):
         if type(value) is not int or value < lower:
             raise ValueError(f"{label} must be an integer >= {lower}")
@@ -50,16 +48,19 @@ def validate_config(config):
     integer(env["states"], 2, "states")
     integer(env["actions"], 1, "actions")
     if env["type"] == "hard":
-        HardInstance(n_states=env["states"], n_actions=env["actions"])
-        if "p_values" in env:
-            raise ValueError("hard environment is the fixed three-state MDP; remove obsolete p_values")
-    elif env["type"] == "garnet":
+        if not isinstance(env.get("p_values"), list) or not env["p_values"]:
+            raise ValueError("p_values must be a nonempty list of state-0 stay probabilities")
+        for p in env["p_values"]:
+            HardInstance(stay_probability=p, n_states=env["states"], n_actions=env["actions"])
+    elif env["type"] in {"garnet", "weakly_communicating_garnet"}:
+        if env["type"] == "weakly_communicating_garnet":
+            validate_garnet_structure(env)
         if not env["instance_seeds"]:
             raise ValueError("instance_seeds must be nonempty")
         for seed in env["instance_seeds"]:
             integer(seed, 0, "instance_seed")
     else:
-        raise ValueError("environment.type must be hard or garnet")
+        raise ValueError("environment.type must be hard, garnet or weakly_communicating_garnet")
     cases = case_definitions(env)
     if len({c["case_id"] for c in cases}) != len(cases):
         raise ValueError("case IDs must be unique")
@@ -91,7 +92,6 @@ def validate_config(config):
 
 
 def build_model_specs(config, population):
-    """一个入口构造八个模型；每个模型可指定固定 radius 或 Assumption 上界的比例。"""
     p_min = float(population[population > 0].min())
     actions, specs = population.shape[1], []
     for name in MODEL_ORDER:
@@ -118,7 +118,6 @@ def build_model_specs(config, population):
 
 
 def load_cases(config, data, previous_data=None):
-    """保存/读取统一 instance.npz；已有输出的 nominal 环境保持固定。"""
     path = data / "instance.npz"
     cached = previous_data / "instance.npz" if previous_data else None
     if cached and cached.exists():
@@ -140,19 +139,20 @@ def load_cases(config, data, previous_data=None):
         env = config["environment"]
         if (p.shape != (env["states"], env["actions"], env["states"]) or r.shape != p.shape
                 or not np.isfinite(p).all() or np.any(p < 0) or not np.allclose(p.sum(-1), 1, atol=1e-12, rtol=0)
-                or not np.isfinite(r).all()):
+                or not np.isfinite(r).all() or r.min() < 0 or r.max() > 1):
             raise ValueError("invalid saved nominal P/R")
-        if env["type"] == "garnet" and (r.min() < 0 or r.max() > 1):
-            raise ValueError("Garnet rewards must lie in [0,1]")
         if env["type"] == "hard":
-            expected = HardInstance()
+            expected = HardInstance(stay_probability=case["hard_p"])
             if not np.array_equal(p, expected.transition) or not np.array_equal(r, expected.reward):
-                raise ValueError("saved hard instance differs from the fixed three-state MDP")
+                raise ValueError("saved hard instance differs from the configured three-state MDP")
+        elif env["type"] == "weakly_communicating_garnet":
+            expected = make_weakly_communicating_garnet(env, case["instance_seed"])
+            if not np.array_equal(p, expected["P"]) or not np.array_equal(r, expected["R"]):
+                raise ValueError("saved structured Garnet differs from configured P/R")
     return cases, hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def population_truth(cases, specs, solver, data, instance_hash, source_hashes, previous_data=None):
-    """同一 average solver 为每个 (case, model) 计算误差基准。"""
     key = {"instance_sha256": instance_hash, "solver": solver,
            "source_sha256": source_hashes["robust_bellman.py"],
            "model_specs": [[asdict(s) for s in group] for group in specs]}
@@ -174,7 +174,6 @@ def population_truth(cases, specs, solver, data, instance_hash, source_hashes, p
 
 
 def evaluate_sample(task):
-    """每个 trial 为四类 uncertainty 独立抽样；同一类的 SA/S 共用 P_hat。"""
     sample_index, case, specs, truth, config, n, replicate = task
     p, r = case["arrays"]["P"], case["arrays"]["R"]
     family_samples = {}
@@ -219,7 +218,6 @@ def evaluate_sample(task):
 
 
 def run_experiment(config, output, previous_data=None, smoke=False):
-    """环境差异在 build_cases 结束；后续调度、求解、误差、输出全部共用。"""
     started = time.perf_counter()
     data = output / "data"
     data.mkdir(parents=True)
@@ -294,7 +292,6 @@ def run_experiment(config, output, previous_data=None, smoke=False):
 
 
 def check_existing_output(output):
-    """只替换本入口生成的结果目录，禁止把任意目录作为可覆盖的输出。"""
     if not output.exists():
         return
     if ({p.name for p in output.iterdir()} != {"data", "graph"}
@@ -341,7 +338,7 @@ def execute(config, output, *, smoke=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='统一实验入口：配置 → nominal cases → 八个 model → 抽样/通用求解 → 统一结果。')
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="default: results/<config.name>")
     parser.add_argument("--workers", type=int)

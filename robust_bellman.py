@@ -1,12 +1,3 @@
-"""Historical fast robust Bellman operator with centered discounted recovery.
-
-The five numerical helpers are from dea267a, validated against the manuscript
-dual/LP implementation 807e5c8. Only the current public interface, strict reward
-shape, centered discounted solve, and direct average-reward iteration are
-retained.
-See docs/robust_bellman.md for the function guide and notation.
-"""
-
 from dataclasses import dataclass
 
 import numpy as np
@@ -15,11 +6,6 @@ from scipy.special import logsumexp, xlogy
 
 @dataclass(frozen=True)
 class ModelSpec:
-    """模型配置；radius 对应 delta，f_k 是指数 k，wasserstein_order 对应 ell。
-
-    ground_distance 是离散 ground metric 在 x != y 时的 rho(x,y)，不是 delta。
-    f_k 固定为 2，保留字段以兼容实验配置和结果格式。
-    """
 
     name: str
     rectangularity: str
@@ -65,7 +51,6 @@ def make_spec(model_name, radius, **parameters):
 
 
 def _validate_mdp_inputs(kernel, reward):
-    """kernel 对应 P，reward 对应 r；两者均为 (S,A,S)。"""
     P, r = np.asarray(kernel, dtype=float), np.asarray(reward, dtype=float)
     if P.ndim != 3 or P.shape[0] != P.shape[2] or min(P.shape) == 0:
         raise ValueError("kernel must have shape (S,A,S)")
@@ -77,7 +62,6 @@ def _validate_mdp_inputs(kernel, reward):
 
 
 def _tv_row_bounds(p, z, radius):
-    """TV=半 L1：把至多 radius 的质量从最高 payoff 移到最低 payoff。"""
 
     order = np.argsort(z, axis=-1)
     descending = order[:, ::-1]
@@ -87,7 +71,6 @@ def _tv_row_bounds(p, z, radius):
     min_p = np.take_along_axis(p, min_index, axis=-1)[:, 0]
     min_z = np.take_along_axis(z, min_index, axis=-1)[:, 0]
     mass = np.minimum(radius, 1.0 - min_p)
-    # 前面已经移走多少质量？每个后续状态只需要补足尚未移走的部分。
     removed_before = np.cumsum(sorted_p, axis=-1) - sorted_p
     removed = np.minimum(sorted_p, np.maximum(0.0, mass[:, None] - removed_before))
     answer = np.sum(p * z, axis=-1) + mass * min_z - np.sum(removed * sorted_z, axis=-1)
@@ -96,13 +79,6 @@ def _tv_row_bounds(p, z, radius):
 
 
 def _kl_row_bounds(p, z, radius, oracle_tol):
-    """KL(q||p) 的 primal/dual 夹逼；不向 p=0 的状态添加质量。
-
-    q_t(x) 与 p(x)*exp(-t*z(x)) 成比例。二分 t 使 KL 接近 radius。
-    任意正 t 给出 dual 下界；可行 q 给出 primal 上界。停止标准是这两个
-    目标值之差，而不是仅检查优化器报告 success。浮点运算另加保守 padding；
-    这属于数值证书，不是使用任意精度区间算术的形式化证明。
-    """
 
     size = p.shape[-1]
     eps = np.finfo(float).eps
@@ -115,7 +91,6 @@ def _kl_row_bounds(p, z, radius, oracle_tol):
     span = maximum - minimum
     min_mass = np.sum(np.where(z == minimum[:, None], p, 0.0), axis=-1)
     endpoint_cost = -np.log(min_mass)
-    # 所有质量集中于最低 payoff 的 support 时，最优值已经达到绝对下界。
     endpoint = (span == 0) | (radius >= endpoint_cost + 64 * eps * (size + 1))
     lower = minimum - padding
     upper = np.where(endpoint, minimum, mean) + padding
@@ -134,7 +109,6 @@ def _kl_row_bounds(p, z, radius, oracle_tol):
     def evaluate(t):
         log_weights = logp - t[:, None] * y
         log_normalizer = logsumexp(log_weights, axis=-1)
-        # 小半径下 t 很小。log1p/expm1 不会把接近 1 的 normalizer 的小量抹掉。
         small = t < .25
         log_normalizer[small] = np.log1p(np.sum(pa[small] * np.expm1(-t[small, None] * y[small]), axis=1))
         q = np.exp(log_weights - log_normalizer[:, None])
@@ -147,7 +121,6 @@ def _kl_row_bounds(p, z, radius, oracle_tol):
         term[tiny] = v**2 * (.5 + v * (-1/6 + v * (1/12 + v * (-1/20 + v * (1/30 + v * (-1/42 + v/56))))))
         cost = np.maximum(0., np.sum(pa * term, axis=1))
         expected_y = np.sum(q * y, axis=-1)
-        # KL 的舍入上界用于可行性保护；必要时与 nominal p 混合。
         cost_padding = 64 * eps * (size + 1) * (
             cost + np.sum(pa * np.abs(u), axis=-1)
         )
@@ -159,7 +132,6 @@ def _kl_row_bounds(p, z, radius, oracle_tol):
         dual = shift - scale * (log_normalizer + radius) / t - dual_padding
         return cost, dual, primal
 
-    # 先找出能够夹住 root 的区间；每一行有自己的 t。
     for _ in range(100):
         cost, dual, primal = evaluate(hi)
         lower[active] = np.maximum(lower[active], dual)
@@ -188,12 +160,6 @@ def _kl_row_bounds(p, z, radius, oracle_tol):
 
 
 def _projection(p, z, target, family):
-    """把每行 payoff 降到 target 所需的最小距离及其对偶证书。
-
-    返回 q、distance、beta、psi 和舍入余量。beta 是 payoff 约束的乘子，
-    psi=min_q{distance(q,p)+beta*q@z}；S-rec 用它构造联合问题的下界。
-    只给 target 小于 nominal mean 的行做计算；其余行直接保留 p。
-    """
 
     count, size = p.shape
     eps = np.finfo(float).eps
@@ -202,12 +168,10 @@ def _projection(p, z, target, family):
     q, cost, beta, psi = p.copy(), np.zeros(count), np.zeros(count), np.zeros(count)
     cost_pad, psi_pad = np.zeros(count), np.zeros(count)
     endpoint = target <= minimum
-    # 可达到的最小 payoff：KL/f2 只用 nominal support；TV 可以移入零概率状态。
     if np.any(endpoint):
         mask = z[endpoint] == minimum[endpoint, None]
         weights = p[endpoint] * mask
         if family == "tv":
-            # 保留已经位于最低 payoff 的质量；不能在并列最低点间白白搬运。
             weights[np.arange(len(weights)), np.argmax(mask, axis=1)] += 1 - weights.sum(1)
         else:
             weights /= weights.sum(1, keepdims=True)
@@ -228,15 +192,12 @@ def _projection(p, z, target, family):
             np.put_along_axis(qa, order, pp - removed, 1)
             qa[np.arange(len(active)), np.argmin(za, axis=1)] += removed.sum(1)
             q[active] = qa
-            # 空质量的末端格不能决定乘子；找出真正被使用的最后一段。
             last = np.max(np.where(removed > 0, np.arange(size), -1), axis=1)
             beta[active] = 1 / gaps[np.arange(len(active)), last]
             b = beta[active]
             psi[active] = b * mean[active] - np.sum(pa * np.maximum(b[:, None] * (za - minimum[active, None]) - 1, 0), 1)
             psi_pad[active] = 64 * eps * (size + 1) * (1 + np.abs(b * mean[active]))
         elif family == "fk":
-            # f2 投影是截断的仿射倾斜 q=p*(a-beta*z)_+。逐步去掉负质量，
-            # 而不是先裁剪负数后继续假装原来的闭式答案仍然成立。
             keep = pa > 0
             for _ in range(size):
                 mass = np.sum(pa * keep, 1)
@@ -252,7 +213,6 @@ def _projection(p, z, target, family):
                 raise RuntimeError("f2 projection active set did not stabilize")
             q[active] = np.where(keep, pa * ratio, 0)
             beta[active] = b
-            # 稳定的投影对偶值，避免两个接近 1/2 的数相减。
             base = (1 - mass) / (2 * mass)
             psi[active] = base + b * mu - .5 * b**2 * mass * variance
             psi_pad[active] = 64 * eps * (size + 1) * (np.abs(base) + np.abs(b * mu) + b**2 * mass * variance)
@@ -266,7 +226,6 @@ def _projection(p, z, target, family):
             def tilted(b):
                 x = -b[:, None] * y
                 normalizer = logsumexp(logp + x, axis=1)
-                # 小 beta 时 logsumexp 的常数相消较大；log1p/expm1 保留小量。
                 small = np.max(np.where(pa > 0, np.abs(x), 0), 1) < .25
                 normalizer[small] = np.log1p(np.sum(pa[small] * np.expm1(x[small]), 1))
                 qa = np.exp(logp + x - normalizer[:, None])
@@ -285,9 +244,6 @@ def _projection(p, z, target, family):
             else:
                 raise RuntimeError("KL payoff projection could not bracket root")
             b = .5 * hi
-            # hi 可能在前一段 bracket 中被反复翻倍。70 次二分对普通行已足够，
-            # 但对 large-scale S-KL 的极小 nominal mass 行不一定能把很宽的
-            # bracket 收到 2e-14 的 payoff 精度；提高上限不改变 root 或准则。
             for _ in range(160):
                 qa, m, var, normalizer = tilted(b)
                 if np.max(np.abs(m - yt)) < 2e-14:
@@ -311,7 +267,6 @@ def _projection(p, z, target, family):
         if family == "fk":
             cost = .5 * np.sum(p * u**2, 1)
         else:
-            # (1+u)log(1+u)-u 的级数避免小 KL 半径时的一阶量相消。
             term = xlogy(1 + u, 1 + u) - u
             small = np.abs(u) < .01
             v = u[small]
@@ -322,7 +277,6 @@ def _projection(p, z, target, family):
 
 
 def _fk_row_bounds(p, z, radius, oracle_tol):
-    """半 Pearson χ² 的 active-set 闭式解；支持 p 中的零概率。"""
 
     mean = np.sum(p * z, 1)
     padding = 128 * np.finfo(float).eps * (p.shape[1] + 1) * (1 + np.max(np.abs(z), 1))
@@ -332,9 +286,6 @@ def _fk_row_bounds(p, z, radius, oracle_tol):
     maximum = np.max(np.where(p > 0, z, -np.inf), 1)
     min_mass = np.sum(p * (z == minimum[:, None]), 1)
     endpoint = radius >= .5 * (1 / min_mass - 1)
-    # 若 nominal support 上的 payoff 完全相同，任何可行 q 的期望都等于该
-    # 常数；不应进入需要除以 variance 的 active-set 公式。hard-instance 的
-    # 第一次 relative-value backup 正好会产生这种行。
     constant_payoff = maximum == minimum
     answer = minimum.copy()
     active = np.flatnonzero(~endpoint & ~constant_payoff)
@@ -343,14 +294,10 @@ def _fk_row_bounds(p, z, radius, oracle_tol):
         keep = pa > 0
         for _ in range(p.shape[1]):
             mass = np.sum(pa * keep, 1)
-            # 所有 nominal support 都保留时，数学上的 mass 恰为 1。
             mass = np.where(np.all(keep == (pa > 0), 1), 1., mass)
             mu = np.sum(pa * keep * za, 1) / mass
             var = np.sum(pa * keep * (za - mu[:, None])**2, 1) / mass
             coefficient = np.maximum(0, 2 * mass * radius - (1 - mass))
-            # active-set 收缩后可能只剩相同 payoff 的 support。此时 var=0，
-            # 极限解就是 mu；以 1 作安全分母可保持 ratio=1/mass，令本轮
-            # 立即稳定，同时 answer=mu-sqrt(coefficient*0)=mu。
             safe_var = np.where(var > 0, var, 1.0)
             eta = np.sqrt(coefficient / safe_var)
             ratio = (1 - eta[:, None] * (za - mu[:, None])) / mass[:, None]
@@ -365,12 +312,6 @@ def _fk_row_bounds(p, z, radius, oracle_tol):
 
 
 def _s_row_bounds(p, z, budget, family, oracle_tol):
-    """S-rec 的联合 minimax：min_{sum D<=budget} max_a q_a@z_a。
-
-    这是 max_phi min_q 的等价形式，不限制 phi 为纯策略。公共 target 给出
-    每个 action 的最小所需预算；用投影的 beta 构造 phi=beta/sum(beta)，
-    从而同时得到合法随机策略的 dual 下界和联合可行 q 的 primal 上界。
-    """
 
     states, actions, size = p.shape
     mean = np.sum(p * z, 2)
@@ -386,7 +327,6 @@ def _s_row_bounds(p, z, budget, family, oracle_tol):
         pure_low, pure_high = row_solver[family](pp, zz, budget, oracle_tol * .8)
     other = mean.copy()
     other[np.arange(states), best] = -np.inf
-    # 只有在证书成立时才走纯策略快捷路径；不是把 S-rec 当成 SA-rec。
     done = pure_low >= other.max(1) + pad
     lower, upper = pure_low.copy(), np.maximum(pure_high, other.max(1) + pad)
     pending = np.flatnonzero(~done)
@@ -398,12 +338,10 @@ def _s_row_bounds(p, z, budget, family, oracle_tol):
     left, right = minimum.max(1), ma.max(1)
     flatp, flatz = pa.reshape(-1, size), za.reshape(-1, size)
     for iteration in range(80):
-        # 第一次检查绝对下界是否已经可行（大半径可能直接达到该端点）。
         target = left if iteration == 0 else .5 * (left + right)
         q, cost, beta, psi, cost_pad, psi_pad = _projection(flatp, flatz, np.repeat(target, actions), family)
         used = cost.reshape(-1, actions).sum(1)
         used_hi = (cost + cost_pad).reshape(-1, actions).sum(1)
-        # 与 nominal 联合混合，确保总预算可行；f2 混合成本按 alpha² 缩放。
         alpha = np.minimum(1., budget / np.maximum(budget, used_hi))
         if family == "fk":
             alpha = np.sqrt(alpha)
@@ -426,13 +364,6 @@ def _s_row_bounds(p, z, budget, family, oracle_tol):
 
 
 def robust_bellman_operator(value, kernel, reward, gamma, spec, dual_tol=1e-10):
-    """Return the midpoint of the historical fast Bellman bounds, shape (S,).
-
-    This is dea267a's operator flow with the current name, strict (S,A,S)
-    rewards, and a value-only return. Centering here is local conditioning;
-    the discounted outer solver also uses centering to recover the complete
-    value without slowly iterating its common offset.
-    """
     p, r = _validate_mdp_inputs(kernel, reward)
     v = np.asarray(value, dtype=float)
     if v.shape != (p.shape[0],) or not np.all(np.isfinite(v)):
@@ -471,7 +402,6 @@ def robust_bellman_operator(value, kernel, reward, gamma, spec, dual_tol=1e-10):
 
 @dataclass(frozen=True)
 class RobustDiscountedValueSolution:
-    r"""value 近似 V_\gamma^*，scaled_value = (1-gamma)*value。"""
 
     value: np.ndarray
     scaled_value: np.ndarray
@@ -482,7 +412,6 @@ class RobustDiscountedValueSolution:
 
 @dataclass(frozen=True)
 class RobustAverageRewardSolution:
-    r"""gain、bias 近似 g_\delta^*、u_\delta^*；目标方程为 \mathcal{T}^*(u)=u+g*1。"""
 
     gain: float
     bias: np.ndarray
@@ -493,12 +422,6 @@ class RobustAverageRewardSolution:
 
 def solve_robust_discounted_value(kernel, reward, gamma, spec, tolerance=1e-8,
                                   dual_tol=1e-10, max_iterations=10000):
-    r"""求解 V_\gamma^* = \mathcal{T}_\gamma^*(V_\gamma^*)。
-
-    内部迭代相对值 h_j，并利用 Bellman 平移恒等式恢复完整 V。
-    这里的 h 只是 discounted relative value，不是 average-reward bias。
-    residual 是完整 discounted Bellman 方程的数值残差。
-    """
     P, r = _validate_mdp_inputs(kernel, reward)
     if not 0 <= gamma < 1:
         raise ValueError("gamma must be in [0,1)")
@@ -525,13 +448,6 @@ def solve_robust_discounted_value(kernel, reward, gamma, spec, tolerance=1e-8,
 
 def solve_robust_average_reward(kernel, reward, spec, tolerance=1e-8,
                                 dual_tol=1e-10, max_iterations=10000):
-    r"""求解 \mathcal{T}^*(u_\delta^*) = u_\delta^* + g_\delta^* * 1。
-
-    直接迭代 u_{j+1}=\mathcal{T}^*(u_j)，按 Span(u_{j+1}-u_j) 判停。
-    u_iterate 是尚未平移的迭代向量；u 在输出时平移到 u[0]=0。
-    g 由最后一步增量估计，输出字段 gain/bias 分别保存 g/u。
-    residual = ||\mathcal{T}^*(u)-u-g*1||_infinity，算子由数值优化计算。
-    """
     P, r = _validate_mdp_inputs(kernel, reward)
     if not 0 < dual_tol < tolerance or max_iterations < 1:
         raise ValueError("require 0 < dual_tol < tolerance and max_iterations >= 1")

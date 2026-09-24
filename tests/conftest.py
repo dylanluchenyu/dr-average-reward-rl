@@ -1,5 +1,3 @@
-"""让测试从任意工作目录都能导入项目根目录的实验模块。"""
-
 from __future__ import annotations
 
 import sys

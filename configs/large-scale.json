@@ -1,6 +1,12 @@
 {
   "name": "large-scale",
-  "environment": {"type": "garnet", "states": 20, "actions": 30, "instance_seeds": [20260828]},
+  "environment": {
+    "type": "weakly_communicating_garnet", "states": 20, "actions": 30,
+    "instance_seeds": [20260828],
+    "transient_states": [0, 1, 2, 3],
+    "core_groups": [[4, 5, 6, 7, 8, 9, 10, 11], [12, 13, 14, 15, 16, 17, 18, 19]],
+    "local_actions": 15, "transient_stay_probability": 0.5, "uniform_mix": 0.2
+  },
   "models": {
     "sa_kl": {"radius_fraction_of_assumption_bound": 0.5},
     "sa_fk": {"radius_fraction_of_assumption_bound": 0.5, "k": 2},
@@ -19,7 +25,8 @@
   "solver": {"tolerance": 1e-9, "dual_tol": 1e-10, "max_iterations": 10000},
   "statistics": {"fit_min_n": 100, "slope_target": null},
   "smoke": {
-    "environment": {"states": 5, "actions": 3},
+    "environment": {"states": 5, "actions": 3, "transient_states": [0],
+                    "core_groups": [[1, 2], [3, 4]], "local_actions": 1},
     "sampling": {"n_values": [100, 1000, 10000], "replicates": 2, "workers": 1}
   }
 }

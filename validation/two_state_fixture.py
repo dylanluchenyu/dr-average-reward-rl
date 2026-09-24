@@ -1,5 +1,3 @@
-"""Historical two-state fixture, retained only for independent solver regression checks."""
-
 from dataclasses import dataclass
 
 import numpy as np
@@ -39,7 +37,6 @@ class TwoStateInstance:
 
 
 def derive_seed(base_seed, hard_p, n, replicate):
-    """Historical sample stream; not used by the three-state experiment."""
     p_code = int(round(float(hard_p) * 1_000_000_000))
     sequence = np.random.SeedSequence([int(base_seed), p_code, int(n), int(replicate)])
     return int(sequence.generate_state(1, dtype=np.uint64)[0])

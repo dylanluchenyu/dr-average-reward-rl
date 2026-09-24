@@ -1,5 +1,3 @@
-"""Load exact historical source revisions without changing the working tree."""
-
 from functools import lru_cache
 from pathlib import Path
 import subprocess
@@ -15,7 +13,6 @@ REVISIONS = {
 
 @lru_cache(None)
 def load_reference(name):
-    """Return the original module, including its unchanged stopping rules."""
     revision = subprocess.check_output(
         ["git", "rev-parse", REVISIONS[name]], cwd=ROOT, text=True).strip()
     source = subprocess.check_output(

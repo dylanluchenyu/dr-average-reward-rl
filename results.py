@@ -1,5 +1,3 @@
-"""两种环境共用的 CSV、误差汇总、斜率与绘图"""
-
 import csv
 import hashlib
 from collections import defaultdict
@@ -46,7 +44,6 @@ def read_csv(path):
 
 
 def summarize(rows, config):
-    """在 (model, case_id, n) 内对 trial 的最大状态误差求均值，再逐曲线做 OLS。"""
     groups = defaultdict(list)
     for row in rows:
         if row["status"] != "ok":
@@ -102,7 +99,6 @@ def _stable_seed(*parts):
 
 
 def _bootstrap_mean_intervals(raw_rows, config):
-    """从 raw trial 误差现场计算 percentile bootstrap 95% CI；不写回数据文件。"""
     groups = defaultdict(list)
     for row in raw_rows:
         if row["status"] != "ok":
@@ -134,11 +130,10 @@ def _bootstrap_mean_intervals(raw_rows, config):
 
 
 def _slope_label(slope):
-    return rf"slope = ${slope:.2f}$"
+    return rf"slope = ${slope:.3f}$"
 
 
 def _plot_curve(ax, curve, case, index, config, intervals=None):
-    """保留既有拟合参数，将直线画满样本量范围；Garnet 拟合线用黑色且不标 seed。"""
     ns = np.asarray([int(r["n"]) for r in curve])
     mean = np.asarray([float(r["mean_error"]) for r in curve])
     if (ns.tolist() != config["sampling"]["n_values"] or np.any(mean <= 0)
@@ -149,7 +144,7 @@ def _plot_curve(ax, curve, case, index, config, intervals=None):
     color, marker = colors[index % len(colors)], markers[index % len(markers)]
     slope, intercept = float(curve[0]["slope"]), float(curve[0]["intercept"])
     if config["environment"]["type"] == "hard":
-        point_label, fit_label = "mean error", _slope_label(slope)
+        point_label, fit_label = f"{case['case_id']}, {_slope_label(slope)}", "_nolegend_"
         fit_color = color
     else:
         prefix = f"case {index + 1}, " if len(config["environment"]["instance_seeds"]) > 1 else ""
@@ -167,7 +162,6 @@ def _plot_curve(ax, curve, case, index, config, intervals=None):
                                label="_nolegend_", zorder=1)
     points, = ax.plot(ns, mean, linestyle="none", marker=marker, color=color,
                       markersize=3, label=point_label, zorder=3)
-    # fit_min_n 仅决定回归所用的数据；较小 n 上画出的部分是同一直线的外推。
     fit_ns = np.geomspace(ns[0], ns[-1], 160)
     fitted, = ax.plot(fit_ns, np.exp(intercept) * fit_ns**slope, "--",
                       color=fit_color, linewidth=.9, label=fit_label, zorder=2)
@@ -175,7 +169,6 @@ def _plot_curve(ax, curve, case, index, config, intervals=None):
 
 
 def _align_legend_markers(legend, y_shift=-.3):
-    """Slightly lower marker-only legend handles to align with the text baseline."""
     handles = getattr(legend, "legend_handles", None) or getattr(legend, "legendHandles", ())
     for handle in handles:
         marker = getattr(handle, "get_marker", lambda: None)()
@@ -209,9 +202,7 @@ def _draw_model(ax, model, groups, cases, config, intervals, *, axis_labels):
 
 
 def _fit_square_plot(fig, ax, padding_inches=.06):
-    """放大正方形绘图区并整体居中，文字外仅留少量安全边距。"""
     padding = padding_inches / fig.get_figwidth()
-    # 绘图区变大后刻度可能变化，因此重新测量文字边界。
     for _ in range(3):
         fig.canvas.draw()
         content = ax.get_tightbbox(fig.canvas.get_renderer()).transformed(fig.transFigure.inverted())
@@ -224,7 +215,6 @@ def _fit_square_plot(fig, ax, padding_inches=.06):
 
 
 def plot_results(data, graph, config, smoke=False, raw_rows=None):
-    """仅输出正方形单图；S-TV 暂不显示轴名称，所有图保留刻度。"""
     rows = read_csv(data / "summary_results.csv")
     intervals = _bootstrap_mean_intervals(raw_rows if raw_rows is not None else read_csv(data / "raw_results.csv"), config)
     groups = defaultdict(list)

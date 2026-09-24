@@ -1,16 +1,9 @@
-"""从任意有限 state-action 转移核抽取经验转移核。"""
-
 from __future__ import annotations
 
 import numpy as np
 
 
 def sample_kernel(population: np.ndarray, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    """每个 ``(state, action)`` 独立抽 ``n`` 次，返回 ``P_hat`` 与 counts。
-
-    此函数不加 smoothing 或 pseudocount；hard-instance 与 large-scale 因而
-    对同一种“每行独立 multinomial 抽样”采用完全相同的定义。
-    """
 
     if n < 2 or int(n) != n:
         raise ValueError("n must be an integer at least 2")

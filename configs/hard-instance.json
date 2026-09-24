@@ -1,6 +1,6 @@
 {
   "name": "hard-instance",
-  "environment": {"type": "hard", "states": 3, "actions": 2},
+  "environment": {"type": "hard", "states": 3, "actions": 2, "p_values": [0.2, 0.5, 0.8]},
   "models": {
     "sa_kl": {"radius": 0.01},
     "sa_fk": {"radius": 0.01, "k": 2},

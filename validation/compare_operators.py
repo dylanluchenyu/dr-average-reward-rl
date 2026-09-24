@@ -1,11 +1,3 @@
-"""Compare identical Bellman inputs, preserving failures and per-model timings.
-
-Run with: python -m validation.compare_operators --output validation/results
-The first comparison uses two unmodified historical implementations. The
-working implementation is evaluated separately, so fixes cannot conceal an
-original disagreement. No production experiment output is read or changed.
-"""
-
 import argparse
 from dataclasses import dataclass
 import hashlib
@@ -39,7 +31,6 @@ class OperatorCase:
 
 
 def operator_cases():
-    """Small actual MDP arrays, including asymmetric actions and zero support."""
     cases = []
     for seed, (states, actions) in enumerate(((2, 2), (3, 2), (4, 3), (5, 4)), 701):
         rng = np.random.default_rng(seed)
@@ -64,7 +55,6 @@ def operator_cases():
     p = np.broadcast_to([[1., 0.], [0., 1.]], (2, 2, 2)).copy()
     cases.append(OperatorCase("deterministic", p, np.broadcast_to([1., 0.], p.shape),
                               np.array([.2, -.3]), 1.))
-    # Widely separated nominal probabilities exercise the small-radius path.
     p = np.broadcast_to([[1e-6, .2, .799999], [.4, .599999, 1e-6]], (3, 2, 3)).copy()
     r = np.broadcast_to([[.1, .8, .4], [.9, .2, .3]], p.shape)
     cases.append(OperatorCase("rare-state", p, r, np.array([.2, -.1, .5]), .99))
@@ -79,7 +69,6 @@ def evaluate(module, case, spec, legacy=False):
                 case.v, case.p, case.r, case.gamma, spec, oracle_tol=DUAL_TOL)
             value = (low + high) / 2
         else:
-            # The frozen dual module retains its historical API.
             operator = (module.robust_bellman_operator if module is working
                         else module.robust_bellman_backup)
             value = operator(
@@ -159,7 +148,7 @@ def compare_primal(case, spec):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Compare identical Bellman inputs, preserving failures and per-model timings.\n\nRun with: python -m validation.compare_operators --output validation/results\nThe first comparison uses two unmodified historical implementations. The\nworking implementation is evaluated separately, so fixes cannot conceal an\noriginal disagreement. No production experiment output is read or changed.\n')
     parser.add_argument("--output", type=Path, default=Path("validation/results"))
     report = compare(parser.parse_args().output)
     failed = any(row[f"{name}_failures"] for row in report["summary"]

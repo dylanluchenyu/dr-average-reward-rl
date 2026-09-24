@@ -1,5 +1,3 @@
-"""用真实小环境验证统一入口的落盘、索引、聚合、自动作图及失败保护。"""
-
 from copy import deepcopy
 import hashlib
 import json
@@ -18,6 +16,16 @@ from seeding import UNCERTAINTY_FAMILIES, sampling_seed
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.mark.parametrize("slope,expected", [
+    (-.5, "slope = $-0.500$"),
+    (-.4961546564130915, "slope = $-0.496$"),
+    (-.5030464254513005, "slope = $-0.503$"),
+    (.1236, "slope = $0.124$"),
+])
+def test_slope_label_uses_three_decimal_places(slope, expected):
+    assert _slope_label(slope) == expected
+
+
 @pytest.fixture(scope="module")
 def experiments(tmp_path_factory):
     base = tmp_path_factory.mktemp("unified-pipeline")
@@ -30,7 +38,8 @@ def experiments(tmp_path_factory):
             config["sampling"]["n_values"] = [100, 1000, 10000, 100000]
             config["statistics"]["fit_min_n"] = 1000
         else:
-            config["environment"].update(states=3, actions=2)
+            config["environment"].update(states=3, actions=2, transient_states=[0],
+                                         core_groups=[[1], [2]], local_actions=1)
         output = base / preset
         execute(config, output)
         runs[preset] = config, output
@@ -46,9 +55,10 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
     raw = read_csv(data / "raw_results.csv")
     summary = read_csv(data / "summary_results.csv")
     assert list(raw[0]) == RAW_FIELDS
-    kernels = len(config["sampling"]["n_values"]) * config["sampling"]["replicates"]
+    cases = case_definitions(config["environment"])
+    kernels = len(cases) * len(config["sampling"]["n_values"]) * config["sampling"]["replicates"]
     assert len(raw) == kernels * 8
-    assert len(summary) == len(config["sampling"]["n_values"]) * 8
+    assert len(summary) == len(cases) * len(config["sampling"]["n_values"]) * 8
     assert not any("ci95" in field for field in summary[0])
     metadata = json.loads((data / "metadata.json").read_text())
     assert metadata["schema_version"] == 3
@@ -77,10 +87,12 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
             vector = samples["scaled_value"][i, j]
             assert float(row["error"]) == np.max(np.abs(vector - float(row["gain_true"])))
             assert int(row["total_samples"]) == int(row["n"]) * env["states"] * env["actions"]
-        case = {**case_definitions(env)[0], "environment": env["type"]}
         with np.load(data / "instance.npz", allow_pickle=False) as instance:
-            population = instance["P"][0]
+            populations = instance["P"].copy()
         for i in range(kernels):
+            case_index = int(samples["case_index"][i])
+            case = {**cases[case_index], "environment": env["type"]}
+            population = populations[case_index]
             assert len(set(map(int, samples["seed"][i]))) == 4
             for f, family in enumerate(UNCERTAINTY_FAMILIES):
                 seed = sampling_seed(config["sampling"]["family_seeds"][family], case,
@@ -92,7 +104,8 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
                 assert {r["rectangularity"] for r in paired} == {"SA", "S"}
                 assert {int(r["seed"]) for r in paired} == {seed}
     for point in summary:
-        errors = [float(r["error"]) for r in raw if r["model"] == point["model"] and r["n"] == point["n"]]
+        errors = [float(r["error"]) for r in raw if r["model"] == point["model"]
+                  and r["case_id"] == point["case_id"] and r["n"] == point["n"]]
         assert float(point["mean_error"]) == np.mean(errors)
         assert float(point["sample_std"]) == np.std(errors, ddof=1)
 
@@ -107,7 +120,8 @@ def test_full_range_fit_lines_and_seed_free_garnet_legend(experiments, preset):
     rows = read_csv(output / "data" / "summary_results.csv")
     case = case_definitions(config["environment"])[0]
     for model in config["models"]:
-        curve = sorted([r for r in rows if r["model"] == model], key=lambda r: int(r["n"]))
+        curve = sorted([r for r in rows if r["model"] == model and r["case_id"] == case["case_id"]],
+                       key=lambda r: int(r["n"]))
         fig, ax = plt.subplots()
         try:
             points, band, fitted = _plot_curve(ax, curve, case, 0, config)
@@ -122,7 +136,7 @@ def test_full_range_fit_lines_and_seed_free_garnet_legend(experiments, preset):
             if preset == "hard-instance":
                 assert ns[0] < int(curve[0]["fit_min_n"])
                 assert fitted.get_color() == points.get_color()
-                assert labels == ["mean error", _slope_label(float(curve[0]["slope"]))]
+                assert labels == [f"{case['case_id']}, {_slope_label(float(curve[0]['slope']))}"]
             else:
                 assert fitted.get_color() == "black"
                 assert labels == ["mean error", _slope_label(float(curve[0]["slope"]))]
@@ -138,7 +152,8 @@ def test_plot_curve_draws_bootstrap_ci_from_raw_rows(experiments, preset):
     raw = read_csv(output / "data" / "raw_results.csv")
     intervals = _bootstrap_mean_intervals(raw, config)
     case = case_definitions(config["environment"])[0]
-    curve = sorted([r for r in summary if r["model"] == "sa_kl"], key=lambda r: int(r["n"]))
+    curve = sorted([r for r in summary if r["model"] == "sa_kl" and r["case_id"] == case["case_id"]],
+                   key=lambda r: int(r["n"]))
     fig, ax = plt.subplots()
     try:
         points, band, fitted = _plot_curve(ax, curve, case, 0, config, intervals)
@@ -161,6 +176,16 @@ def test_square_plots_have_tight_centered_margins_and_selected_axis_labels(exper
         self.canvas.draw()
         flags = []
         for ax in self.axes:
+            cases = case_definitions(config["environment"])
+            assert len(ax.lines) == 2*len(cases)
+            assert len(ax.collections) == len(cases)
+            if preset == "hard-instance":
+                labels = [text.get_text() for text in ax.get_legend().get_texts()]
+                assert len(labels) == 3
+                for label, case, points, color, marker in zip(
+                        labels, cases, ax.lines[::2], ("green", "red", "blue"), ("^", "s", "o")):
+                    assert label.startswith(f"{case['case_id']}, slope =")
+                    assert points.get_color() == color and points.get_marker() == marker
             assert ax.get_title() == ""
             assert ax.bbox.width == pytest.approx(ax.bbox.height)
             assert ax.bbox.width > self.bbox.width * .8
@@ -169,7 +194,6 @@ def test_square_plots_have_tight_centered_margins_and_selected_axis_labels(exper
             bottom, top = content.y0, self.bbox.height - content.y1
             assert min(left, right, bottom, top) > 0
             assert min(left, right, bottom, top) == pytest.approx(.06 * self.dpi, abs=1)
-            # 文字宽高不同时，正方形约束会增加另一方向的留白；检查绘图区已占满可用边长。
             max_side = min(self.bbox.width - .12*self.dpi - (content.width - ax.bbox.width),
                            self.bbox.height - .12*self.dpi - (content.height - ax.bbox.height))
             assert ax.bbox.width == pytest.approx(max_side, abs=1)
@@ -239,10 +263,12 @@ def test_invalid_hard_dimensions_fail_before_running(field, value):
         validate_config(config)
 
 
-def test_obsolete_hard_p_sweep_is_rejected():
+@pytest.mark.parametrize("p_values", [None, [], [0.], [1.], [-.1], [float("nan")],
+                                      [float("inf")], ["0.1"], [True], [.1, .1]])
+def test_invalid_hard_p_sweep_is_rejected(p_values):
     config = json.loads((ROOT / "configs" / "hard-instance.json").read_text())
-    config["environment"]["p_values"] = [.1, .5, .9]
-    with pytest.raises(ValueError, match="obsolete p_values"):
+    config["environment"]["p_values"] = p_values
+    with pytest.raises(ValueError):
         validate_config(config)
 
 
