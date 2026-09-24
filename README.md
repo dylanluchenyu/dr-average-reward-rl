@@ -26,7 +26,7 @@ sampling.py                    Samples n transitions independently for each (s,a
 seeding.py                     Derives a sampling seed for each uncertainty family, case, n, and trial
 results.py                     Shared CSV output, aggregation, slope fitting, and plotting
 configs/
-  hard-instance.json           Configuration for the hand-crafted 2-state, 2-action environment
+  hard-instance.json           Configuration for the fixed 3-state, 2-action weakly communicating environment
   large-scale.json             Configuration for the random 20-state, 30-action environment
 results/
   hard-instance/
@@ -44,15 +44,15 @@ Both experiments use the same `run.py` pipeline with different configuration fil
 | Parameter | hard-instance | large-scale |
 | --- | --- | --- |
 | `environment.type` | `hard`: hand-crafted transitions and rewards | `garnet`: randomly generated once and then fixed |
-| Number of states / actions | 2 / 2 | 20 / 30 |
-| Nominal MDPs | `p_values = [0.1, 0.5, 0.9]`, giving three cases | `instance_seeds = [20260828]`, giving one case |
+| Number of states / actions | 3 / 2 | 20 / 30 |
+| Nominal MDPs | One fixed case: `weakly-communicating` | `instance_seeds = [20260828]`, giving one case |
 | KL / chi^2 radius | Fixed at 0.01 | Computed from the smallest positive probability in each true kernel |
 | TV / Wasserstein radius | 0.1 | 0.1 |
 | Sample size `n` per `(s,a)` | 20 values from 10 to 100000 | 30 values from 100 to 100000 |
 | Trials per `n` | 30 | 20 |
 | Points used to fit slopes | `n >= 1000` | `n >= 100`, which includes all points |
 
-A `case` is one fixed nominal MDP. The three hard-instance cases correspond to three values of `p`; a Garnet case is identified by its environment seed. Adding another `p` value or environment seed adds another curve to every model plot.
+A `case` is one fixed nominal MDP. Hard-instance uses exactly the environment below, with no `p` sweep. A Garnet case is identified by its environment seed; adding another environment seed adds another curve to every large-scale model plot.
 
 Experiment parameters are controlled by the JSON files. When changing the environment parameters of an existing experiment, use a new configuration `name` or a separate output directory so that the previous fixed environment remains available.
 
@@ -64,20 +64,30 @@ The common entry point is [build_cases()](environments.py). Each case contains t
 
 ### Hard Instance
 
-The implementation is in [HardInstance.transition](environments.py) and [HardInstance.reward](environments.py). Both actions use the same true transition rows:
+The implementation is in [HardInstance.transition](environments.py) and [HardInstance.reward](environments.py). It reproduces the nominal MDP in [Figure 2(b) of *On Convergence of Average-Reward Q-Learning in Weakly Communicating Markov Decision Processes*](https://arxiv.org/html/2408.16262v1#S3.F2). State order is `(0,1,2)`; action indices `0,1` mean `solid,dashed`.
 
-```text
-P(next_state | state=0, action=a) = (1-p, p)
-P(next_state | state=1, action=a) = (p, 1-p)
-```
+| State | Action | `P(next_state | state, action)` | `r(state, action)` |
+| --- | --- | --- | --- |
+| 0 | solid | `(0.9, 0.1, 0)` | -5 |
+| 0 | dashed | `(0.9, 0, 0.1)` | -5 |
+| 1 | solid | `(0, 1, 0)` | 1 |
+| 1 | dashed | `(0, 0, 1)` | 0 |
+| 2 | solid | `(0, 0, 1)` | 1 |
+| 2 | dashed | `(0, 1, 0)` | 0 |
 
-The rewards are `r(0,a,x)=1` and `r(1,a,x)=0`. Although the true transition rows are identical across actions, each row is sampled independently, so their empirical estimates generally differ. Varying `p` reveals how the transition structure affects error convergence.
+`HardInstance.reward` repeats each `r(s,a)` over all next states to form `R[s,a,x]`. Rewards remain exactly `-5,1,0`; they are not normalized. This differs from the manuscript's `[0,1]` convention. The affine conversion `(r+5)/6` would align the reward range, preserve optimal policies, and divide the plotted estimation errors by six; it is **not** applied here.
+
+At state 0 every action has exit probability 0.1, so the probability of still being there after `t` transitions is `0.9^t`. After entering `{1,2}`, no action returns to 0. The dashed action connects states 1 and 2, while choosing solid at both states creates two recurrent classes. Thus this nominal MDP is weakly communicating but not unichain. The previous symmetric two-state environment was also weakly communicating, but did not exhibit a transient state or this multichain policy structure.
+
+Only the two rows at state 0 are stochastic; the four core rows remain exact after multinomial sampling. We borrow the nominal environment, **not** the source paper's Q-learning experiment: `evaluate_sample()` still draws `n` independent transitions per `(s,a)` and estimates the robust gain using discounted values. There is no single-trajectory behavior policy or initial-state-only error; the error remains the maximum over all three states.
+
+For the configured divergence radii, `p_min=0.1`, `A=2`, and `delta=0.01` satisfy the manuscript's basic bounds: SA/S KL limits are approximately `0.10536/0.05268`, and SA/S chi^2 limits are `0.05/0.025`. TV/Wasserstein do not preserve nominal support. In particular, TV radius `0.1` permits `(1,0,0)` in both state-0 rows, making state 0 absorbing. This is allowed by the metric model; the manuscript's metric constant-gain result uses positive radius rather than preservation of nominal weak communication.
 
 ### Garnet
 
 The implementation is in [make_garnet()](environments.py). For each `(s,a)`, the transition row is sampled from `Dirichlet(1,...,1)` and a scale `sigma` is sampled from `Uniform(0,1)`. Each reward is initially `sigma(s,a)*Z`, where `Z` is standard normal. The complete reward array is then min-max scaled to `[0,1]`.
 
-Transitions and rewards are generated only when the nominal MDP is created. All later trials sample from the same fixed `P`. A 2-state, 2-action Garnet remains a small random Garnet; it is not equivalent to the hand-crafted hard instance because the two environments use different rules for generating both `P` and `R`.
+Transitions and rewards are generated only when the nominal MDP is created. All later trials sample from the same fixed `P`. A 3-state, 2-action Garnet is not the fixed weakly communicating example: changing dimensions does not create its structural zeros, deterministic core, or reward table.
 
 ## Robust Models and Bellman Problems
 
@@ -233,7 +243,7 @@ The common experiment driver is [run_experiment()](run.py), and [evaluate_sample
 
 The reported `residual` is the numerical inconsistency obtained by substituting the solution back into the Bellman operator. The average-reward solver also checks the increment span. An optimizer failure or failure of the outer iteration to converge is reported as an error.
 
-The complete hard-instance experiment produces 7,200 empirical kernels across 1,800 trials, 14,400 model-result rows, and 480 aggregated points. The complete large-scale experiment produces 2,400 empirical kernels across 600 trials, 4,800 model-result rows, and 240 aggregated points. Each experiment produces eight square single-model plots.
+The complete hard-instance experiment produces 2,400 empirical kernels across 600 trials, 4,800 model-result rows, and 160 aggregated points. The complete large-scale experiment produces 2,400 empirical kernels across 600 trials, 4,800 model-result rows, and 240 aggregated points. Each experiment produces eight square single-model plots.
 
 ## Outputs
 
@@ -250,7 +260,7 @@ Every `results/<name>/data/` directory uses the same files:
 
 New results use `schema_version=3` and `bellman_method=validated_specialized_bellman_operator`. The added `family_index` distinguishes the four independent kernels within a trial. They retain `average_residual` and `discounted_residual` and do not expose the internal optimization bounds as solution-error certificates. The true environment and population-truth cache can be reused when changing sampling seeds; all empirical values and errors are recomputed.
 
-The two experiments use identical raw CSV columns. Use `case_id` to distinguish environments. `hard_p` is empty for Garnet cases, and `instance_seed` is empty for hard-instance cases. Complete state vectors are stored in NPZ rather than in two-state-specific columns such as `estimate_state0/1`:
+The two experiments use identical raw CSV columns. Use `case_id` to distinguish environments. The legacy `hard_p` column is now empty in both experiments; `instance_seed` is empty for the fixed hard-instance case. Complete state vectors are stored in NPZ rather than in two-state-specific columns such as `estimate_state0/1`:
 
 ```python
 import numpy as np
@@ -268,6 +278,6 @@ Each `graph/` directory contains `sa_kl.png`, `sa_fk.png`, `sa_tv.png`, `sa_wass
 
 Individual images and their plotting areas are square (3000 x 3000 pixels), with the full plot content centered on the canvas with tight outer margins. S-TV images currently omit both axis names; only large-scale `sa_tv.png` retains them. All images use 12-point text, retain tick labels, have no top titles, and are saved separately for placement in the manuscript.
 
-Fitted lines span the complete plotted sample-size range. The hard-instance slope still uses only points with `n >= 1000`, so the fitted segment below 1000 is an extrapolation and does not affect the slope. Hard-instance fitted lines use the same color as the points for each `p`; large-scale plots use black fitted lines. Legends show mean points and slopes but omit environment seeds.
+Fitted lines span the complete plotted sample-size range. The hard-instance slope still uses only points with `n >= 1000`, so the fitted segment below 1000 is an extrapolation and does not affect the slope. Each hard-instance plot now contains one curve with a matching-color fitted line; large-scale plots use black fitted lines. Legends show mean points and slopes but omit environment seeds.
 
 The general solver currently evaluates the value-estimation component of Algorithm 2 and does not return a learned policy. The empirical slopes are intended for comparison with the theoretical rates in the manuscript.

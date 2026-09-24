@@ -19,7 +19,7 @@ import time
 import numpy as np
 import scipy
 
-from environments import build_cases, case_definitions
+from environments import HardInstance, build_cases, case_definitions
 from results import MODEL_ORDER, RAW_FIELDS, plot_results, summarize, write_csv
 from robust_bellman import make_spec, solve_robust_average_reward, solve_robust_discounted_value
 from sampling import sample_kernel
@@ -50,13 +50,9 @@ def validate_config(config):
     integer(env["states"], 2, "states")
     integer(env["actions"], 1, "actions")
     if env["type"] == "hard":
-        if env["states"] != 2:
-            raise ValueError("hard environment requires exactly two states; use garnet for other sizes")
-        ps = env["p_values"]
-        if not ps or any(not np.isfinite(p) or not 0 < p < 1 for p in ps):
-            raise ValueError("p_values must be nonempty and lie in (0,1)")
-        if len({int(round(p * 1_000_000_000)) for p in ps}) != len(ps):
-            raise ValueError("p_values must have distinct seed encodings at 1e-9 resolution")
+        HardInstance(n_states=env["states"], n_actions=env["actions"])
+        if "p_values" in env:
+            raise ValueError("hard environment is the fixed three-state MDP; remove obsolete p_values")
     elif env["type"] == "garnet":
         if not env["instance_seeds"]:
             raise ValueError("instance_seeds must be nonempty")
@@ -144,8 +140,14 @@ def load_cases(config, data, previous_data=None):
         env = config["environment"]
         if (p.shape != (env["states"], env["actions"], env["states"]) or r.shape != p.shape
                 or not np.isfinite(p).all() or np.any(p < 0) or not np.allclose(p.sum(-1), 1, atol=1e-12, rtol=0)
-                or not np.isfinite(r).all() or r.min() < 0 or r.max() > 1):
+                or not np.isfinite(r).all()):
             raise ValueError("invalid saved nominal P/R")
+        if env["type"] == "garnet" and (r.min() < 0 or r.max() > 1):
+            raise ValueError("Garnet rewards must lie in [0,1]")
+        if env["type"] == "hard":
+            expected = HardInstance()
+            if not np.array_equal(p, expected.transition) or not np.array_equal(r, expected.reward):
+                raise ValueError("saved hard instance differs from the fixed three-state MDP")
     return cases, hashlib.sha256(path.read_bytes()).hexdigest()
 
 

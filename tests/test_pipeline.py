@@ -27,7 +27,6 @@ def experiments(tmp_path_factory):
         config["sampling"].update(n_values=[100, 1000, 10000], replicates=2, workers=1)
         config["statistics"]["fit_min_n"] = 100
         if preset == "hard-instance":
-            config["environment"]["p_values"] = [.5]
             config["sampling"]["n_values"] = [100, 1000, 10000, 100000]
             config["statistics"]["fit_min_n"] = 1000
         else:
@@ -123,7 +122,7 @@ def test_full_range_fit_lines_and_seed_free_garnet_legend(experiments, preset):
             if preset == "hard-instance":
                 assert ns[0] < int(curve[0]["fit_min_n"])
                 assert fitted.get_color() == points.get_color()
-                assert labels == [f"{case['case_id']}, {_slope_label(float(curve[0]['slope']))}"]
+                assert labels == ["mean error", _slope_label(float(curve[0]["slope"]))]
             else:
                 assert fitted.get_color() == "black"
                 assert labels == ["mean error", _slope_label(float(curve[0]["slope"]))]
@@ -232,11 +231,18 @@ def test_both_presets_produce_identical_column_sets(experiments):
         assert headers[0] == headers[1]
 
 
-@pytest.mark.parametrize("field,value", [("states", 3), ("actions", 0)])
+@pytest.mark.parametrize("field,value", [("states", 2), ("actions", 0), ("actions", 1), ("actions", 3)])
 def test_invalid_hard_dimensions_fail_before_running(field, value):
     config = json.loads((ROOT / "configs" / "hard-instance.json").read_text())
     config["environment"][field] = value
     with pytest.raises(ValueError):
+        validate_config(config)
+
+
+def test_obsolete_hard_p_sweep_is_rejected():
+    config = json.loads((ROOT / "configs" / "hard-instance.json").read_text())
+    config["environment"]["p_values"] = [.1, .5, .9]
+    with pytest.raises(ValueError, match="obsolete p_values"):
         validate_config(config)
 
 

@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from environments import HardInstance
-from seeding import derive_seed
+from validation.two_state_fixture import TwoStateInstance as HardInstance, derive_seed
 from sampling import sample_kernel
 
 
@@ -62,8 +61,8 @@ def test_each_state_action_pair_uses_exactly_n_samples() -> None:
     assert np.allclose(empirical.sum(axis=2), 1.0)
 
 
-def test_three_hard_instance_parameters_are_supported() -> None:
-    """正式图中的三组 p 都应构造出合法随机转移核。"""
+def test_historical_two_state_parameters_are_supported() -> None:
+    """历史两状态回归 fixture 的三组 p 仍构成合法转移核。"""
 
     for hard_p in (0.1, 0.5, 0.9):
         kernel = HardInstance(hard_p).transition

@@ -12,7 +12,7 @@ from robust_bellman import (
 from tests.two_state_reference import (
     sa_effective_probability, s_effective_probability, solve_average, solve_discounted,
 )
-from environments import HardInstance
+from validation.two_state_fixture import TwoStateInstance as HardInstance
 
 MODELS = [f"{rect}_{kind}" for rect in ("sa", "s") for kind in ("kl", "fk", "tv", "wasserstein")]
 

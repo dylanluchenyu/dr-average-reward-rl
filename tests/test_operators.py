@@ -23,7 +23,7 @@ from tests.two_state_reference import (
     solve_average,
     solve_discounted,
 )
-from environments import HardInstance
+from validation.two_state_fixture import TwoStateInstance as HardInstance
 
 
 # 为八种模型各选一个合法的小 radius，供多个测试复用。

@@ -17,7 +17,8 @@ import numpy as np
 import scipy
 
 import robust_bellman as working
-from environments import HardInstance, make_garnet
+from environments import make_garnet
+from validation.two_state_fixture import TwoStateInstance as HardInstance
 from run import build_model_specs
 from sampling import sample_kernel
 from validation.compare_operators import DUAL_TOL, MODELS, OperatorCase, evaluate

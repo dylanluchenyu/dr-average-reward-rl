@@ -18,7 +18,7 @@ import numpy as np
 import scipy
 
 import robust_bellman as working
-from environments import HardInstance
+from validation.two_state_fixture import TwoStateInstance as HardInstance
 from validation.references import load_reference
 from validation.primal_reference import primal_bellman_operator
 

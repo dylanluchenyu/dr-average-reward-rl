@@ -9,34 +9,35 @@ from sampling import sample_kernel
 
 @dataclass(frozen=True)
 class HardInstance:
-    """两状态的对称转移；正式配置为两个 action，所有 nominal action rows 相同。"""
+    """Figure 2(b) 的固定 nominal MDP；action 0/1 分别是 solid/dashed。
 
-    transition_probability: float = 0.1
-    n_states: int = 2
+    状态 0 在所有策略下 transient；{1,2} 是 closed communicating core。
+    原始奖励保留为 -5、1、0，不做归一化。
+    Source: https://arxiv.org/html/2408.16262v1#S3.F2
+    """
+
+    n_states: int = 3
     n_actions: int = 2
 
     def __post_init__(self):
-        if not 0 < self.transition_probability < 1:
-            raise ValueError("transition_probability must be in (0, 1)")
-        if self.n_states != 2:
-            raise ValueError("hard environment requires exactly two states")
-        if not isinstance(self.n_actions, int) or self.n_actions < 1:
-            raise ValueError("actions must be a positive integer")
+        if type(self.n_states) is not int or self.n_states != 3:
+            raise ValueError("hard environment requires exactly three states")
+        if type(self.n_actions) is not int or self.n_actions != 2:
+            raise ValueError("hard environment requires exactly two actions: solid and dashed")
 
     @property
     def transition(self):
-        p = self.transition_probability
-        kernel = np.empty((2, self.n_actions, 2), dtype=float)
-        kernel[0, :, :] = (1 - p, p)
-        kernel[1, :, :] = (p, 1 - p)
-        return kernel
+        return np.asarray([
+            [[.9, .1, 0.], [.9, 0., .1]],
+            [[0., 1., 0.], [0., 0., 1.]],
+            [[0., 0., 1.], [0., 1., 0.]],
+        ])
 
     @property
     def reward(self):
-        reward = np.empty((2, self.n_actions, 2), dtype=float)
-        reward[0, :, :] = 1.
-        reward[1, :, :] = 0.
-        return reward
+        state_action_reward = np.asarray([[-5., -5.], [1., 0.], [1., 0.]])
+        # r(s,a) 与 next state 无关；显式扩展为通用算子要求的 (S,A,S)。
+        return np.repeat(state_action_reward[:, :, None], self.n_states, axis=2)
 
     def sample_empirical_kernel(self, n, seed):
         return sample_kernel(self.transition, n, seed)
@@ -61,10 +62,9 @@ def make_garnet(states, actions, instance_seed):
 
 
 def case_definitions(environment):
-    """一个 case 是一份固定 nominal MDP；p 扫描和环境 seed 扫描都用这层表示。"""
+    """hard 是一份固定 nominal MDP；Garnet 每个环境 seed 对应一份 MDP。"""
     if environment["type"] == "hard":
-        return [{"case_id": f"p={p:g}", "hard_p": float(p), "instance_seed": ""}
-                for p in environment["p_values"]]
+        return [{"case_id": "weakly-communicating", "hard_p": "", "instance_seed": ""}]
     if environment["type"] == "garnet":
         return [{"case_id": f"seed={seed}", "hard_p": "", "instance_seed": seed}
                 for seed in environment["instance_seeds"]]
@@ -76,7 +76,7 @@ def build_cases(environment):
     cases = []
     for index, definition in enumerate(case_definitions(environment)):
         if environment["type"] == "hard":
-            instance = HardInstance(definition["hard_p"], environment["states"], environment["actions"])
+            instance = HardInstance(n_states=environment["states"], n_actions=environment["actions"])
             p = instance.transition
             arrays = {"P": p, "R": instance.reward}
         else:

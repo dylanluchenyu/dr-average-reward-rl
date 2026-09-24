@@ -149,7 +149,7 @@ def _plot_curve(ax, curve, case, index, config, intervals=None):
     color, marker = colors[index % len(colors)], markers[index % len(markers)]
     slope, intercept = float(curve[0]["slope"]), float(curve[0]["intercept"])
     if config["environment"]["type"] == "hard":
-        point_label, fit_label = f"{case['case_id']}, {_slope_label(slope)}", "_nolegend_"
+        point_label, fit_label = "mean error", _slope_label(slope)
         fit_color = color
     else:
         prefix = f"case {index + 1}, " if len(config["environment"]["instance_seeds"]) > 1 else ""

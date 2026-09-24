@@ -1,403 +1,99 @@
 {
   "cases": {
-    "p=0.1": {
+    "weakly-communicating": {
       "s_fk": {
         "bias": [
           0.0,
-          -4.99999999610305
+          104.21444403613697,
+          104.21444403613697
         ],
         "converged": true,
-        "gain": 0.2878679658491201,
-        "iterations": 94,
-        "residual": 4.297433520150662e-10
+        "gain": 0.9999999995089297,
+        "iterations": 381,
+        "residual": 4.910702955385204e-10
       },
       "s_kl": {
         "bias": [
           0.0,
-          -4.869457351114846
+          99.31923829629983,
+          99.31923829629983
         ],
         "converged": true,
-        "gain": 0.2941700383471364,
-        "iterations": 92,
-        "residual": 3.618012556216854e-10
+        "gain": 0.9999999995206963,
+        "iterations": 363,
+        "residual": 4.793037078343332e-10
       },
       "s_tv": {
         "bias": [
           0.0,
-          -4.999999996113602
+          54.99999999133297,
+          54.99999999133297
         ],
         "converged": true,
-        "gain": 4.85784745762885e-10,
-        "iterations": 94,
-        "residual": 4.856675062114846e-10
+        "gain": -4.999999999508077,
+        "iterations": 214,
+        "residual": 4.902034334008931e-10
       },
       "s_wasserstein": {
         "bias": [
           0.0,
-          -4.999999996115044
+          54.999999991655386,
+          54.999999991655386
         ],
         "converged": true,
-        "gain": 0.45000000004840857,
-        "iterations": 94,
-        "residual": 3.9824588071724065e-10
+        "gain": -0.05000000037122376,
+        "iterations": 213,
+        "residual": 4.594191693740868e-10
       },
       "sa_fk": {
         "bias": [
           0.0,
-          -4.9999999961146635
+          104.21444403601544,
+          104.21444403601544
         ],
         "converged": true,
-        "gain": 0.28786796585008645,
-        "iterations": 94,
-        "residual": 4.297433520150662e-10
+        "gain": 0.9999999995089297,
+        "iterations": 381,
+        "residual": 4.910702955385204e-10
       },
       "sa_kl": {
         "bias": [
           0.0,
-          -4.869457351213594
+          99.31923829650202,
+          99.31923829650202
         ],
         "converged": true,
-        "gain": 0.29417003836626954,
-        "iterations": 92,
-        "residual": 3.618030319785248e-10
+        "gain": 0.9999999995206963,
+        "iterations": 363,
+        "residual": 4.793037078343332e-10
       },
       "sa_tv": {
         "bias": [
           0.0,
-          -4.999999996114663
+          59.999999991284426,
+          59.999999991284426
         ],
         "converged": true,
-        "gain": 4.856670621222747e-10,
-        "iterations": 94,
-        "residual": 4.856670621222747e-10
+        "gain": -4.999999999515808,
+        "iterations": 215,
+        "residual": 4.841904654995233e-10
       },
       "sa_wasserstein": {
         "bias": [
           0.0,
-          -4.999999996114667
+          59.99999999128452,
+          59.99999999128452
         ],
         "converged": true,
-        "gain": 0.4500000000485649,
-        "iterations": 94,
-        "residual": 3.9824499253882095e-10
-      }
-    },
-    "p=0.5": {
-      "s_fk": {
-        "bias": [
-          0.0,
-          -1.0
-        ],
-        "converged": true,
-        "gain": 0.4292893218739058,
-        "iterations": 2,
-        "residual": 0.0
-      },
-      "s_kl": {
-        "bias": [
-          0.0,
-          -0.9999999999999999
-        ],
-        "converged": true,
-        "gain": 0.42940742976572915,
-        "iterations": 2,
-        "residual": 2.7755575615628914e-16
-      },
-      "s_tv": {
-        "bias": [
-          0.0,
-          -1.0
-        ],
-        "converged": true,
-        "gain": 0.3999999999999744,
-        "iterations": 2,
-        "residual": 5.551115123125783e-17
-      },
-      "s_wasserstein": {
-        "bias": [
-          0.0,
-          -1.0
-        ],
-        "converged": true,
-        "gain": 0.4899999999999687,
-        "iterations": 2,
-        "residual": 0.0
-      },
-      "sa_fk": {
-        "bias": [
-          0.0,
-          -1.0
-        ],
-        "converged": true,
-        "gain": 0.42928932188134533,
-        "iterations": 2,
-        "residual": 5.551115123125783e-17
-      },
-      "sa_kl": {
-        "bias": [
-          0.0,
-          -1.0
-        ],
-        "converged": true,
-        "gain": 0.4294074297330445,
-        "iterations": 2,
-        "residual": 5.551115123125783e-17
-      },
-      "sa_tv": {
-        "bias": [
-          0.0,
-          -0.9999999999999999
-        ],
-        "converged": true,
-        "gain": 0.39999999999999997,
-        "iterations": 2,
-        "residual": 5.551115123125783e-17
-      },
-      "sa_wasserstein": {
-        "bias": [
-          0.0,
-          -1.0
-        ],
-        "converged": true,
-        "gain": 0.49,
-        "iterations": 2,
-        "residual": 0.0
-      }
-    },
-    "p=0.9": {
-      "s_fk": {
-        "bias": [
-          0.0,
-          -0.5555555551274907
-        ],
-        "converged": true,
-        "gain": 0.47642977393407904,
-        "iterations": 94,
-        "residual": 4.29741631169378e-10
-      },
-      "s_kl": {
-        "bias": [
-          0.0,
-          -0.5572153423429427
-        ],
-        "converged": true,
-        "gain": 0.4764467363868157,
-        "iterations": 92,
-        "residual": 3.6180258788931496e-10
-      },
-      "s_tv": {
-        "bias": [
-          0.0,
-          -0.5555555551238598
-        ],
-        "converged": true,
-        "gain": 0.44444444439048425,
-        "iterations": 94,
-        "residual": 4.856689495014166e-10
-      },
-      "s_wasserstein": {
-        "bias": [
-          0.0,
-          -0.5555555551238385
-        ],
-        "converged": true,
-        "gain": 0.49444444443902924,
-        "iterations": 94,
-        "residual": 3.9825653885827705e-10
-      },
-      "sa_fk": {
-        "bias": [
-          0.0,
-          -0.5555555551238456
-        ],
-        "converged": true,
-        "gain": 0.4764297739375536,
-        "iterations": 94,
-        "residual": 4.2974968028630656e-10
-      },
-      "sa_kl": {
-        "bias": [
-          0.0,
-          -0.5572153423497781
-        ],
-        "converged": true,
-        "gain": 0.4764467364101712,
-        "iterations": 92,
-        "residual": 3.618004784655682e-10
-      },
-      "sa_tv": {
-        "bias": [
-          0.0,
-          -0.5555555551238456
-        ],
-        "converged": true,
-        "gain": 0.44444444439048425,
-        "iterations": 94,
-        "residual": 4.856701707467437e-10
-      },
-      "sa_wasserstein": {
-        "bias": [
-          0.0,
-          -0.5555555551238527
-        ],
-        "converged": true,
-        "gain": 0.494444444439047,
-        "iterations": 94,
-        "residual": 3.982469909402653e-10
+        "gain": 0.39999999961264443,
+        "iterations": 215,
+        "residual": 4.745093207247919e-10
       }
     }
   },
   "key": {
-    "instance_sha256": "8e87cd38ac8c0147eeaa841652725dc6f6ce02ec9b0a5fa605985b229e220a4f",
+    "instance_sha256": "5e8241e4d7604e3384c6b67ffd8f069d83dc12b1df8342d6b38007fd5a4fe5d1",
     "model_specs": [
-      [
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_kl",
-          "radius": 0.01,
-          "rectangularity": "SA",
-          "uncertainty": "kl",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_fk",
-          "radius": 0.01,
-          "rectangularity": "SA",
-          "uncertainty": "fk",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_tv",
-          "radius": 0.1,
-          "rectangularity": "SA",
-          "uncertainty": "tv",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_wasserstein",
-          "radius": 0.1,
-          "rectangularity": "SA",
-          "uncertainty": "wasserstein",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_kl",
-          "radius": 0.01,
-          "rectangularity": "S",
-          "uncertainty": "kl",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_fk",
-          "radius": 0.01,
-          "rectangularity": "S",
-          "uncertainty": "fk",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_tv",
-          "radius": 0.1,
-          "rectangularity": "S",
-          "uncertainty": "tv",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_wasserstein",
-          "radius": 0.1,
-          "rectangularity": "S",
-          "uncertainty": "wasserstein",
-          "wasserstein_order": 2.0
-        }
-      ],
-      [
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_kl",
-          "radius": 0.01,
-          "rectangularity": "SA",
-          "uncertainty": "kl",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_fk",
-          "radius": 0.01,
-          "rectangularity": "SA",
-          "uncertainty": "fk",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_tv",
-          "radius": 0.1,
-          "rectangularity": "SA",
-          "uncertainty": "tv",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "sa_wasserstein",
-          "radius": 0.1,
-          "rectangularity": "SA",
-          "uncertainty": "wasserstein",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_kl",
-          "radius": 0.01,
-          "rectangularity": "S",
-          "uncertainty": "kl",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_fk",
-          "radius": 0.01,
-          "rectangularity": "S",
-          "uncertainty": "fk",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_tv",
-          "radius": 0.1,
-          "rectangularity": "S",
-          "uncertainty": "tv",
-          "wasserstein_order": 2.0
-        },
-        {
-          "f_k": 2.0,
-          "ground_distance": 1.0,
-          "name": "s_wasserstein",
-          "radius": 0.1,
-          "rectangularity": "S",
-          "uncertainty": "wasserstein",
-          "wasserstein_order": 2.0
-        }
-      ],
       [
         {
           "f_k": 2.0,
