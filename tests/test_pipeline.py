@@ -199,10 +199,16 @@ def test_square_plots_have_tight_centered_margins_and_selected_axis_labels(exper
             assert ax.bbox.width == pytest.approx(max_side, abs=1)
             assert left == pytest.approx(right, abs=1)
             assert bottom == pytest.approx(top, abs=1)
-            texts = (ax.get_xticklabels() + ax.get_yticklabels()
-                     + [ax.xaxis.label, ax.yaxis.label]
-                     + list(ax.texts) + ax.get_legend().get_texts())
-            assert all(text.get_fontsize() == 12 for text in texts)
+            axis_texts = (ax.get_xticklabels() + ax.get_yticklabels()
+                          + [ax.xaxis.label, ax.yaxis.label])
+            assert all(text.get_fontsize() == 12 for text in axis_texts)
+            detail_texts = list(ax.texts) + ax.get_legend().get_texts()
+            detail_font_size = 14 if preset == "hard-instance" else 12
+            assert all(text.get_fontsize() == detail_font_size for text in detail_texts)
+            for artist in [*ax.texts, ax.get_legend()]:
+                box = artist.get_window_extent(self.canvas.get_renderer())
+                assert ax.bbox.contains(box.x0, box.y0)
+                assert ax.bbox.contains(box.x1, box.y1)
             assert bool(ax.get_xlabel()) == bool(ax.get_ylabel())
             flags.append(bool(ax.get_xlabel()))
         saved[Path(path).stem] = flags
