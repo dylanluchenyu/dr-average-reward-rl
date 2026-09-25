@@ -702,7 +702,7 @@ row batching inside the Bellman helpers.
 Useful targeted test command:
 
 ```bash
-/opt/miniconda3/envs/dr-amdp/bin/python3 -m pytest -q \
+python -m pytest -q \
   tests/test_general_sa.py tests/test_operator_comparison.py tests/test_pipeline.py
 ```
 
