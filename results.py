@@ -20,7 +20,7 @@ BOOTSTRAP_CONFIDENCE = .95
 PLOT_FONT_SIZE = 12
 HARD_PLOT_FONT_SIZE = 16
 HARD_PLOT_DETAIL_FONT_SIZE = 16
-HARD_PLOT_ANNOTATION_FONT_SIZE = 18
+HARD_PLOT_ANNOTATION_FONT_SIZE = 20
 RAW_FIELDS = [
     "sample_index", "model_index", "family_index", "case_index", "case_id", "environment", "hard_p", "instance_seed",
     "model", "rectangularity", "uncertainty", "radius", "f_k", "wasserstein_order", "ground_distance",
