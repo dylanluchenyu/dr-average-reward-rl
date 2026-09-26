@@ -200,7 +200,7 @@ def test_square_plots_have_tight_centered_margins_and_selected_axis_labels(exper
             assert left == pytest.approx(right, abs=1)
             assert bottom == pytest.approx(top, abs=1)
             assert all(text.get_fontsize() == 12 for text in [ax.xaxis.label, ax.yaxis.label])
-            tick_size = 14 if preset == "hard-instance" else 12
+            tick_size = 16 if preset == "hard-instance" else 12
             legend_size = 16 if preset == "hard-instance" else 12
             annotation_size = 18 if preset == "hard-instance" else 12
             assert all(text.get_fontsize() == tick_size for text in ax.get_xticklabels() + ax.get_yticklabels())
