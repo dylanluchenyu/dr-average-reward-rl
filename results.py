@@ -18,7 +18,9 @@ MODEL_ORDER = tuple(f"{rect}_{family}" for rect in ("sa", "s")
 BOOTSTRAP_REPETITIONS = 10000
 BOOTSTRAP_CONFIDENCE = .95
 PLOT_FONT_SIZE = 12
-HARD_PLOT_DETAIL_FONT_SIZE = 14
+HARD_PLOT_FONT_SIZE = 14
+HARD_PLOT_DETAIL_FONT_SIZE = 16
+HARD_PLOT_ANNOTATION_FONT_SIZE = 18
 RAW_FIELDS = [
     "sample_index", "model_index", "family_index", "case_index", "case_id", "environment", "hard_p", "instance_seed",
     "model", "rectangularity", "uncertainty", "radius", "f_k", "wasserstein_order", "ground_distance",
@@ -189,11 +191,14 @@ def _draw_model(ax, model, groups, cases, config, intervals, *, axis_labels):
         ax.set(xlabel="number of samples per state-action pair",
                ylabel=r"mean $\ell_\infty$ error with 95% CI")
     env = config["environment"]
+    if env["type"] == "hard":
+        ax.tick_params(axis="both", which="both", labelsize=HARD_PLOT_FONT_SIZE)
     detail_font_size = HARD_PLOT_DETAIL_FONT_SIZE if env["type"] == "hard" else PLOT_FONT_SIZE
+    annotation_font_size = HARD_PLOT_ANNOTATION_FONT_SIZE if env["type"] == "hard" else PLOT_FONT_SIZE
     radii = {float(r["radius"]) for case in cases for r in groups[(model, case["case_id"])]}
     radius_text = rf"; $\delta={next(iter(radii)):.4g}$" if len(radii) == 1 else "; case-specific radii"
     ax.text(.025, .035, f"{env['states']} states, {env['actions']} actions" + radius_text,
-            transform=ax.transAxes, fontsize=detail_font_size)
+            transform=ax.transAxes, fontsize=annotation_font_size)
     ax.grid(which="major", color="#B8B8B8", linestyle="--", linewidth=.46, alpha=.52)
     ax.grid(which="minor", color="#D4D4D4", linestyle="--", linewidth=.28, alpha=.34)
     legend = ax.legend(loc="upper right", fontsize=detail_font_size, borderpad=.38, labelspacing=.42,
