@@ -161,18 +161,19 @@
       "slope_target": null
     }
   },
-  "created_utc": "2026-09-24T17:34:37.114280+00:00",
+  "created_utc": "2026-11-09T13:04:38.727387+00:00",
   "dependencies": {
     "numpy": "1.26.4",
     "platform": "macOS-26.6.2-arm64-arm-64bit",
     "python": "3.11.15",
     "scipy": "1.11.4"
   },
-  "duration_seconds": 200.60170200001448,
+  "duration_seconds": 180.27504487498663,
   "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
   "independent_kernels": 2400,
   "instance_sha256": "38cd39433c9a4c1823be7fc336ce228f8f3ac786f6fb006b88978c7f4ede7ff7",
   "max_discounted_residual": 9.998473160521826e-10,
+  "max_nonrobust_discounted_residual": 9.999681083172618e-10,
   "mode": "formal",
   "model_specs": [
     [
@@ -250,19 +251,20 @@
       }
     ]
   ],
+  "nonrobust_error_definition": "max_s abs(nonrobust_scaled_value - gain_true); same robust gain_true and sampled kernel",
   "raw_rows": 4800,
   "residual_definition": "numerical Bellman residual; not a certified solution error bound",
-  "samples_indexing": "counts[sample_index,family_index,s,a,x]; seed[sample_index,family_index]; scaled_value[sample_index,model_index,s]",
+  "samples_indexing": "counts[sample_index,family_index,s,a,x]; seed[sample_index,family_index]; scaled_value[sample_index,model_index,s]; nonrobust_scaled_value[sample_index,family_index,s]",
   "sampling_design": "independent uncertainty families; paired SA/S within each family",
-  "schema_version": 3,
+  "schema_version": 4,
   "slope_rows": 8,
   "source_hashes": {
-    "environments.py": "d2a66134e06bb1f32e22ca758c73247f81f965df890d68b9007ee720d85697a6",
-    "results.py": "5f9d31da03cc58c066a5fa8d6a1c91310f0d3ef4ad17b30d3464cd4e4d20dfc4",
-    "robust_bellman.py": "dfc8732cfd0c1565da7b914f4f85e30d63831809bb93d6b88e83b7ef53c71b23",
-    "run.py": "401d7899f8e24eabc58e6ea7c17cd0cfe0a655c3f5c3b237ecff6b52cb850978",
-    "sampling.py": "69b1fff956d9c6770da8ff3a97438de29d521c902419ef59612d0796f0182b5e",
-    "seeding.py": "a48bb04b19f0490be295c7f1ffbc59e921f2ad04db1dfec770cddfa7615f6970"
+    "environments.py": "ec040a9eb4d5bbe99a9dced50b2d7820f015c6b336411319919463db17c0c37e",
+    "results.py": "97e629d30a7bf1f62ca9bd357dde7649b110c353e94e7240a0af67fa008cf094",
+    "robust_bellman.py": "544b2ba477532f51685df5819e6b05a193edd98b4a6161b9abf79a6a5e2e2fa5",
+    "run.py": "0f84f4611272c0017386d0ca96cd5e1270efd4980db0d70dcd3139b159d8c35f",
+    "sampling.py": "4705ac0af09e1a309bbf4ca876d9f054be661a49ab5502e2747c1acc3b807362",
+    "seeding.py": "dfc3517879ce53f619f886a3da3f9fa9c68a5bc74d13073ee170f6c0c6ff87ad"
   },
   "status": "completed",
   "summary_rows": 240,

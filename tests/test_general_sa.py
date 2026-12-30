@@ -5,7 +5,7 @@ from scipy.special import xlogy
 
 from robust_bellman import (
     robust_bellman_operator, make_spec, solve_robust_average_reward,
-    solve_robust_discounted_value,
+    solve_robust_discounted_value, solve_nonrobust_discounted_value,
 )
 from tests.two_state_reference import (
     sa_effective_probability, s_effective_probability, solve_average, solve_discounted,
@@ -13,6 +13,35 @@ from tests.two_state_reference import (
 from validation.two_state_fixture import TwoStateInstance as HardInstance
 
 MODELS = [f"{rect}_{kind}" for rect in ("sa", "s") for kind in ("kl", "fk", "tv", "wasserstein")]
+
+
+@pytest.mark.parametrize("gamma", [0., .9, 1 - 1 / np.sqrt(100000)])
+@pytest.mark.parametrize("multichain", [False, True])
+def test_nonrobust_discounted_solution_against_independent_lp(gamma, multichain):
+    rng = np.random.default_rng(817)
+    P = rng.dirichlet(np.ones(3), size=(3, 2))
+    r = rng.uniform(-.2, 1., size=P.shape)
+    if multichain:
+        P[1] = [0., 1., 0.]
+        P[2] = [0., 0., 1.]
+    matrix = gamma * P - np.eye(3)[:, None, :]
+    reference = linprog(np.ones(3), A_ub=matrix.reshape(-1, 3),
+                        b_ub=-np.sum(P*r, axis=2).ravel(), bounds=(None, None), method="highs")
+    assert reference.success
+    solution = solve_nonrobust_discounted_value(P, r, gamma, tolerance=1e-10)
+    assert solution.converged and solution.residual <= 1e-10
+    np.testing.assert_allclose(solution.value, reference.x, rtol=0, atol=2e-10/(1-gamma))
+    np.testing.assert_allclose(solution.scaled_value, (1-gamma)*reference.x, rtol=0, atol=2e-10)
+    residual = np.max(np.abs(np.max(np.sum(P*(r+gamma*solution.value), axis=2), axis=1)-solution.value))
+    assert residual <= 1.01e-10
+
+
+def test_nonrobust_reports_failure_when_iteration_limit_is_reached():
+    P = np.broadcast_to(np.eye(2)[:, None, :], (2, 2, 2)).copy()
+    r = np.broadcast_to(np.array([0., 1.])[:, None, None], P.shape)
+    solution = solve_nonrobust_discounted_value(P, r, .9, max_iterations=1)
+    assert not solution.converged
+    assert solution.residual > 1e-8
 
 def _one_row(p, z, model, radius):
 

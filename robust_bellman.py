@@ -446,6 +446,31 @@ def solve_robust_discounted_value(kernel, reward, gamma, spec, tolerance=1e-8,
         h = bellman_h - bellman_h[0]
 
 
+def solve_nonrobust_discounted_value(kernel, reward, gamma, tolerance=1e-8,
+                                     max_iterations=10000):
+    P, r = _validate_mdp_inputs(kernel, reward)
+    if not 0 <= gamma < 1:
+        raise ValueError("gamma must be in [0,1)")
+    if not np.isfinite(tolerance) or tolerance <= 0 or max_iterations < 1:
+        raise ValueError("require finite positive tolerance and max_iterations >= 1")
+    mean_reward = np.sum(P * r, axis=2)
+    H = np.zeros(len(P))
+    for iteration in range(1, max_iterations + 1):
+        bellman_H = np.max(mean_reward + gamma * (P @ H), axis=1)
+        increment = bellman_H - H
+        constant = float((increment.min() + increment.max()) / 2)
+        relative_residual = float(np.max(np.abs(increment - constant)))
+        V = H + constant / (1 - gamma)
+        scaled_V = (1 - gamma) * H + constant
+        if relative_residual <= tolerance or iteration == max_iterations:
+            bellman_V = np.max(mean_reward + gamma * (P @ V), axis=1)
+            residual = max(relative_residual, float(np.max(np.abs(bellman_V - V))))
+            converged = residual <= tolerance
+            if converged or iteration == max_iterations:
+                return RobustDiscountedValueSolution(V, scaled_V, residual, iteration, converged)
+        H = bellman_H - bellman_H[0]
+
+
 def solve_robust_average_reward(kernel, reward, spec, tolerance=1e-8,
                                 dual_tol=1e-10, max_iterations=10000):
     P, r = _validate_mdp_inputs(kernel, reward)

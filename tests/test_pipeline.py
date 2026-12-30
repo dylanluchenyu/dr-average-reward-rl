@@ -61,7 +61,7 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
     assert len(summary) == len(cases) * len(config["sampling"]["n_values"]) * 8
     assert not any("ci95" in field for field in summary[0])
     metadata = json.loads((data / "metadata.json").read_text())
-    assert metadata["schema_version"] == 3
+    assert metadata["schema_version"] == 4
     assert metadata["independent_kernels"] == kernels * 4
     assert metadata["bellman_method"] == "validated_specialized_bellman_operator"
     assert not {"gain_lower", "gain_upper", "oracle_gap", "average_oracle_gap", "error_numerical_bound"} & set(raw[0])
@@ -76,6 +76,7 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
         assert samples["seed"].shape == (kernels, 4)
         assert samples["family_names"].tolist() == list(UNCERTAINTY_FAMILIES)
         assert samples["scaled_value"].shape == (kernels, 8, env["states"])
+        assert samples["nonrobust_scaled_value"].shape == (kernels, 4, env["states"])
         for row in raw:
             i, j = int(row["sample_index"]), int(row["model_index"])
             f = int(row["family_index"])
@@ -86,9 +87,13 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
             assert samples["model_names"][j] == row["model"]
             vector = samples["scaled_value"][i, j]
             assert float(row["error"]) == np.max(np.abs(vector - float(row["gain_true"])))
+            baseline = samples["nonrobust_scaled_value"][i, f]
+            assert float(row["nonrobust_error"]) == np.max(np.abs(baseline - float(row["gain_true"])))
+            assert float(row["nonrobust_discounted_residual"]) <= config["solver"]["tolerance"]
             assert int(row["total_samples"]) == int(row["n"]) * env["states"] * env["actions"]
         with np.load(data / "instance.npz", allow_pickle=False) as instance:
             populations = instance["P"].copy()
+            rewards = instance["R"].copy()
         for i in range(kernels):
             case_index = int(samples["case_index"][i])
             case = {**cases[case_index], "environment": env["type"]}
@@ -100,6 +105,11 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
                 assert int(samples["seed"][i, f]) == seed
                 expected = sample_kernel(population, int(samples["n"][i]), seed)[1]
                 np.testing.assert_array_equal(samples["counts"][i, f], expected)
+                gamma = 1 - 1 / np.sqrt(int(samples["n"][i]))
+                V = samples["nonrobust_scaled_value"][i, f] / (1-gamma)
+                empirical = samples["counts"][i, f] / int(samples["n"][i])
+                bellman_V = np.sum(empirical * (rewards[case_index] + gamma*V), axis=2).max(1)
+                assert np.max(np.abs(bellman_V - V)) <= config["solver"]["tolerance"] + 1e-11
                 paired = [r for r in raw if int(r["sample_index"]) == i and r["uncertainty"] == family]
                 assert {r["rectangularity"] for r in paired} == {"SA", "S"}
                 assert {int(r["seed"]) for r in paired} == {seed}
@@ -108,6 +118,10 @@ def test_full_vectors_counts_errors_and_shared_schema(experiments, preset):
                   and r["case_id"] == point["case_id"] and r["n"] == point["n"]]
         assert float(point["mean_error"]) == np.mean(errors)
         assert float(point["sample_std"]) == np.std(errors, ddof=1)
+        baseline = [float(r["nonrobust_error"]) for r in raw if r["model"] == point["model"]
+                    and r["case_id"] == point["case_id"] and r["n"] == point["n"]]
+        assert float(point["nonrobust_mean_error"]) == np.mean(baseline)
+        assert float(point["nonrobust_sample_std"]) == np.std(baseline, ddof=1)
 
 
 def _data_hashes(output):
@@ -177,10 +191,19 @@ def test_square_plots_have_tight_centered_margins_and_selected_axis_labels(exper
         flags = []
         for ax in self.axes:
             cases = case_definitions(config["environment"])
-            assert len(ax.lines) == 2*len(cases)
-            assert len(ax.collections) == len(cases)
+            has_baseline = preset == "large-scale"
+            assert len(ax.lines) == (3 if has_baseline else 2)*len(cases)
+            assert len(ax.collections) == (2 if has_baseline else 1)*len(cases)
+            labels = [text.get_text() for text in ax.get_legend().get_texts()]
+            assert ("Non-robust" in labels) == has_baseline
+            for case, baseline in zip(cases, ax.lines[2::3] if has_baseline else []):
+                curve = sorted([r for r in read_csv(output / "data" / "summary_results.csv")
+                                if r["model"] == Path(path).stem and r["case_id"] == case["case_id"]],
+                               key=lambda r: int(r["n"]))
+                np.testing.assert_array_equal(baseline.get_xdata(), config["sampling"]["n_values"])
+                np.testing.assert_array_equal(baseline.get_ydata(), [float(r["nonrobust_mean_error"]) for r in curve])
+                assert baseline.get_linestyle() == "-"
             if preset == "hard-instance":
-                labels = [text.get_text() for text in ax.get_legend().get_texts()]
                 assert len(labels) == 3
                 for label, case, points, color, marker in zip(
                         labels, cases, ax.lines[::2], ("green", "red", "blue"), ("^", "s", "o")):
@@ -210,6 +233,8 @@ def test_square_plots_have_tight_centered_margins_and_selected_axis_labels(exper
                 box = artist.get_window_extent(self.canvas.get_renderer())
                 assert ax.bbox.contains(box.x0, box.y0)
                 assert ax.bbox.contains(box.x1, box.y1)
+            legend_box = ax.get_legend().get_window_extent(self.canvas.get_renderer())
+            assert all(not legend_box.overlaps(text.get_window_extent(self.canvas.get_renderer())) for text in ax.texts)
             assert bool(ax.get_xlabel()) == bool(ax.get_ylabel())
             flags.append(bool(ax.get_xlabel()))
         saved[Path(path).stem] = flags
@@ -302,4 +327,4 @@ def test_previous_output_layout_can_be_recomputed(experiments, tmp_path):
     metadata["config"]["sampling"]["base_seed"] = 20260828
     metadata_path.write_text(json.dumps(metadata))
     execute(config, output)
-    assert json.loads(metadata_path.read_text())["schema_version"] == 3
+    assert json.loads(metadata_path.read_text())["schema_version"] == 4

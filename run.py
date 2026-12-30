@@ -20,7 +20,8 @@ import scipy
 from environments import (HardInstance, build_cases, case_definitions,
                           make_weakly_communicating_garnet, validate_garnet_structure)
 from results import MODEL_ORDER, RAW_FIELDS, plot_results, summarize, write_csv
-from robust_bellman import make_spec, solve_robust_average_reward, solve_robust_discounted_value
+from robust_bellman import (make_spec, solve_robust_average_reward, solve_robust_discounted_value,
+                            solve_nonrobust_discounted_value)
 from sampling import sample_kernel
 from seeding import UNCERTAINTY_FAMILIES, sampling_seed
 
@@ -184,6 +185,8 @@ def evaluate_sample(task):
         family_samples[family] = (family_index, seed, empirical, counts)
     gamma, solver = float(1 - 1 / np.sqrt(n)), config["solver"]
     values = np.full((len(specs), p.shape[0]), np.nan)
+    nonrobust_values = np.full((len(UNCERTAINTY_FAMILIES), p.shape[0]), np.nan)
+    nonrobust_solutions = {}
     rows = []
     for model_index, spec in enumerate(specs):
         family_index, seed, empirical, counts = family_samples[spec.uncertainty]
@@ -206,15 +209,30 @@ def evaluate_sample(task):
                     or solution.residual > solver["tolerance"]):
                 raise RuntimeError("discounted solve failed to meet tolerance")
             values[model_index] = solution.scaled_value
+            if spec.uncertainty not in nonrobust_solutions:
+                nonrobust_solutions[spec.uncertainty] = solve_nonrobust_discounted_value(
+                    empirical, r, gamma, tolerance=solver["tolerance"],
+                    max_iterations=solver["max_iterations"])
+            baseline = nonrobust_solutions[spec.uncertainty]
+            if (not baseline.converged or not np.isfinite(baseline.value).all()
+                    or not np.isfinite(baseline.scaled_value).all() or not np.isfinite(baseline.residual)
+                    or baseline.residual > solver["tolerance"]):
+                raise RuntimeError("non-robust discounted solve failed to meet tolerance")
+            nonrobust_values[family_index] = baseline.scaled_value
             row.update(error=float(np.max(np.abs(solution.scaled_value - target["gain"]))),
                        discounted_residual=solution.residual,
                        iterations=solution.iterations, estimate_min=float(solution.scaled_value.min()),
-                       estimate_max=float(solution.scaled_value.max()), status="ok")
+                       estimate_max=float(solution.scaled_value.max()),
+                       nonrobust_error=float(np.max(np.abs(baseline.scaled_value - target["gain"]))),
+                       nonrobust_discounted_residual=baseline.residual,
+                       nonrobust_iterations=baseline.iterations,
+                       nonrobust_estimate_min=float(baseline.scaled_value.min()),
+                       nonrobust_estimate_max=float(baseline.scaled_value.max()), status="ok")
         except Exception as exc:
             row["message"] = f"{type(exc).__name__}: {exc}"
         rows.append(row)
     counts_by_family = np.stack([family_samples[family][3] for family in UNCERTAINTY_FAMILIES])
-    return rows, counts_by_family, values
+    return rows, counts_by_family, values, nonrobust_values
 
 
 def run_experiment(config, output, previous_data=None, smoke=False):
@@ -223,16 +241,17 @@ def run_experiment(config, output, previous_data=None, smoke=False):
     data.mkdir(parents=True)
     sources = sorted(ROOT.glob("*.py"))
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
-    metadata = {"schema_version": 3, "status": "running", "mode": "smoke" if smoke else "formal",
+    metadata = {"schema_version": 4, "status": "running", "mode": "smoke" if smoke else "formal",
                 "bellman_method": "validated_specialized_bellman_operator",
                 "residual_definition": "numerical Bellman residual; not a certified solution error bound",
                 "config": config, "created_utc": datetime.now(timezone.utc).isoformat(), "source_hashes": hashes,
                 "dependencies": {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,
                                  "platform": platform.platform()},
                 "error_definition": "max_s abs(scaled_value - gain_true); then mean over replicates",
+                "nonrobust_error_definition": "max_s abs(nonrobust_scaled_value - gain_true); same robust gain_true and sampled kernel",
                 "sampling_design": "independent uncertainty families; paired SA/S within each family",
-                "samples_indexing": "counts[sample_index,family_index,s,a,x]; seed[sample_index,family_index]; scaled_value[sample_index,model_index,s]"}
-    rows, counts, values, sample_keys = [], [], [], []
+                "samples_indexing": "counts[sample_index,family_index,s,a,x]; seed[sample_index,family_index]; scaled_value[sample_index,model_index,s]; nonrobust_scaled_value[sample_index,family_index,s]"}
+    rows, counts, values, nonrobust_values, sample_keys = [], [], [], [], []
     try:
         cases, instance_hash = load_cases(config, data, previous_data)
         specs = [build_model_specs(config, c["arrays"]["P"]) for c in cases]
@@ -249,11 +268,12 @@ def run_experiment(config, output, previous_data=None, smoke=False):
         executor = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
         try:
             outputs = executor.map(evaluate_sample, tasks, chunksize=1) if executor else map(evaluate_sample, tasks)
-            for result_rows, count, value in outputs:
+            for result_rows, count, value, nonrobust_value in outputs:
                 first = result_rows[0]
                 rows.extend(result_rows)
                 counts.append(count)
                 values.append(value)
+                nonrobust_values.append(nonrobust_value)
                 family_seeds = {row["uncertainty"]: row["seed"] for row in result_rows}
                 sample_keys.append({**{k: first[k] for k in ("case_index", "n", "replicate")},
                                     "seed": [family_seeds[family] for family in UNCERTAINTY_FAMILIES]})
@@ -270,7 +290,8 @@ def run_experiment(config, output, previous_data=None, smoke=False):
         write_csv(data / "slope_results.csv", slopes)
         plot_results(data, output / "graph", config, smoke, raw_rows=rows)
         metadata.update(status="completed", summary_rows=len(points), slope_rows=len(slopes),
-                        max_discounted_residual=max(r["discounted_residual"] for r in rows))
+                        max_discounted_residual=max(r["discounted_residual"] for r in rows),
+                        max_nonrobust_discounted_residual=max(r["nonrobust_discounted_residual"] for r in rows))
     except BaseException as exc:
         metadata.update(status="failed", failure=f"{type(exc).__name__}: {exc}")
         raise
@@ -280,6 +301,7 @@ def run_experiment(config, output, previous_data=None, smoke=False):
         np.savez_compressed(data / "samples.npz",
             counts=np.asarray(counts, dtype=np.int64).reshape(-1, len(UNCERTAINTY_FAMILIES), env["states"], env["actions"], env["states"]),
             scaled_value=np.asarray(values).reshape(-1, len(MODEL_ORDER), env["states"]), model_names=np.asarray(MODEL_ORDER),
+            nonrobust_scaled_value=np.asarray(nonrobust_values).reshape(-1, len(UNCERTAINTY_FAMILIES), env["states"]),
             family_names=np.asarray(UNCERTAINTY_FAMILIES),
             model_family_index=np.asarray([UNCERTAINTY_FAMILIES.index(model.split("_", 1)[1]) for model in MODEL_ORDER]),
             **{k: np.asarray([s[k] for s in sample_keys], dtype=np.uint64 if k == "seed" else np.int64)
@@ -299,7 +321,7 @@ def check_existing_output(output):
         raise ValueError("output is not a complete unified experiment directory; choose a new --output")
     metadata = json.loads((output / "data" / "metadata.json").read_text())
     graph_files = {p.name for p in (output / "graph").iterdir()}
-    if metadata.get("schema_version") not in {1, 2, 3} or graph_files != {f"{m}.png" for m in MODEL_ORDER}:
+    if metadata.get("schema_version") not in {1, 2, 3, 4} or graph_files != {f"{m}.png" for m in MODEL_ORDER}:
         raise ValueError("output is not a complete unified experiment directory; choose a new --output")
 
 
